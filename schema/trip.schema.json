@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://paperplane/schema/trip.schema.json",
+  "title": "Paperplane trip",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "slug", "title", "timezone", "dates", "base", "days"],
+  "properties": {
+    "version": { "const": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+    "subtitle": { "type": "string", "maxLength": 80 },
+    "timezone": { "type": "string", "minLength": 3 },
+    "dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": { "type": "string", "format": "date" },
+        "end": { "type": "string", "format": "date" }
+      }
+    },
+    "travellers": { "type": "array", "items": { "type": "string" } },
+    "base": { "$ref": "#/definitions/place" },
+    "days": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/day" } },
+    "memories": { "type": "array", "maxItems": 0, "description": "v2 — Ricordo mode. Keep empty in v1." },
+    "generatedAt": { "type": "string", "format": "date-time" }
+  },
+  "definitions": {
+    "hhmm": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+    "place": {
+      "type": "object",
+      "required": ["name", "lat", "lng"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 }
+      }
+    },
+    "day": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "date", "title", "stops"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^d[0-9]+$" },
+        "date": { "type": "string", "format": "date" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "mood": { "enum": ["lento", "intenso"] },
+        "tips": { "type": "array", "items": { "type": "string" }, "description": "Shown under the day's flap (aletta)." },
+        "stops": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/stop" } }
+      }
+    },
+    "stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "archetype", "time", "lat", "lng", "indoor", "summary"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^d[0-9]+s[0-9]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "archetype": { "$ref": "#/definitions/archetype" },
+        "time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": { "start": { "$ref": "#/definitions/hhmm" }, "end": { "$ref": "#/definitions/hhmm" } }
+        },
+        "lat": { "type": "number", "minimum": -90, "maximum": 90 },
+        "lng": { "type": "number", "minimum": -180, "maximum": 180 },
+        "indoor": { "type": "boolean" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "details": { "type": "string" },
+        "booking": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required"],
+          "properties": {
+            "required": { "type": "boolean" },
+            "url": { "type": "string", "format": "uri" },
+            "notes": { "type": "string" }
+          }
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "planB": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "archetype", "lat", "lng", "summary"],
+          "properties": {
+            "name": { "type": "string" },
+            "archetype": { "$ref": "#/definitions/archetype" },
+            "lat": { "type": "number" },
+            "lng": { "type": "number" },
+            "summary": { "type": "string", "maxLength": 160 }
+          }
+        },
+        "legToNext": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "minutes", "mapsUrl"],
+          "properties": {
+            "mode": { "enum": ["walk", "transit", "drive", "taxi"] },
+            "minutes": { "type": "integer", "minimum": 0 },
+            "distanceKm": { "type": "number", "minimum": 0 },
+            "note": { "type": "string" },
+            "mapsUrl": { "type": "string", "format": "uri" }
+          }
+        }
+      }
+    },
+    "archetype": {
+      "enum": ["tower", "dome", "bridge", "arch", "castle", "lighthouse", "ferris-wheel", "colonnade", "house-row", "tree-cluster", "sea-waves", "mountain", "generic-building"]
+    }
+  }
+}

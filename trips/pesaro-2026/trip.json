@@ -1,0 +1,656 @@
+{
+  "version": 1,
+  "slug": "pesaro-2026",
+  "title": "Pesaro",
+  "subtitle": "Cinque giorni tra mare, colline e candele",
+  "timezone": "Europe/Rome",
+  "dates": {
+    "start": "2026-12-04",
+    "end": "2026-12-08"
+  },
+  "base": {
+    "name": "Pesaro centro",
+    "lat": 43.90941,
+    "lng": 12.91296
+  },
+  "days": [
+    {
+      "id": "d1",
+      "date": "2026-12-04",
+      "title": "Arrivo sul mare",
+      "mood": "lento",
+      "tips": [
+        "Il centro è quasi tutto ZTL: l'auto resta in hotel o in un parcheggio scambiatore.",
+        "La pizzetta Rossini (uovo sodo e maionese) qui si mangia anche a colazione. Non va piegata."
+      ],
+      "stops": [
+        {
+          "id": "d1s1",
+          "name": "Antica Pizzeria",
+          "archetype": "house-row",
+          "time": {
+            "start": "12:45",
+            "end": "14:00"
+          },
+          "indoor": true,
+          "summary": "Primo pranzo con la pizza Rossini: pizza XL in quattro gusti, sottile e ben condita.",
+          "details": "Pizzeria del centro preferita da un video del 2026 tra quelle provate. In alternativa, C'era Una Volta in via Cattaneo ha oltre 30 tipi di Rossini.",
+          "booking": {
+            "required": false,
+            "notes": "Verificare apertura e orari"
+          },
+          "tags": [
+            "pranzo",
+            "rossini"
+          ],
+          "lat": 43.91082,
+          "lng": 12.91193,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 8,
+            "distanceKm": 0.6,
+            "note": "Pausa in hotel per il riposo del bimbo",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.91082,12.91193&destination=43.91001,12.91727&travelmode=walking"
+          }
+        },
+        {
+          "id": "d1s2",
+          "name": "Rocca Costanza",
+          "archetype": "castle",
+          "time": {
+            "start": "15:30",
+            "end": "16:00"
+          },
+          "indoor": false,
+          "summary": "La fortezza degli Sforza (1474–1483) con torri cilindriche e fossato. Si ammira da fuori.",
+          "details": "Voluta da Costanzo Sforza, usata in passato come prigione. L'interno apre solo in giornate speciali, come quelle del FAI.",
+          "tags": [
+            "storia"
+          ],
+          "planB": {
+            "name": "Casa Rossini",
+            "archetype": "generic-building",
+            "summary": "Casa natale di Gioachino Rossini: museo compatto, incluso nel biglietto unico Pesaro Musei.",
+            "lat": 43.91073,
+            "lng": 12.91388
+          },
+          "lat": 43.91001,
+          "lng": 12.91727,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 8,
+            "distanceKm": 0.6,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.91001,12.91727&destination=43.91411,12.91844&travelmode=walking"
+          }
+        },
+        {
+          "id": "d1s3",
+          "name": "La Palla e il lungomare",
+          "archetype": "dome",
+          "time": {
+            "start": "16:15",
+            "end": "17:30"
+          },
+          "indoor": false,
+          "summary": "La Sfera Grande di Arnaldo Pomodoro, dove i pesaresi si danno appuntamento. Poi il tramonto sul lungomare.",
+          "details": "Sfera in bronzo del 1998 sopra uno specchio d'acqua. Accanto c'è il Villino Ruggeri, villa liberty del 1902–1907 visibile da fuori. A dicembre il sole tramonta verso le 16:35.",
+          "tags": [
+            "mare",
+            "tramonto"
+          ],
+          "planB": {
+            "name": "Museo Nazionale Rossini",
+            "archetype": "colonnade",
+            "summary": "Percorso narrato in cuffia con giochi, puzzle e quiz: adatto alle famiglie.",
+            "lat": 43.90874,
+            "lng": 12.90804
+          },
+          "lat": 43.91411,
+          "lng": 12.91844,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 13,
+            "distanceKm": 1,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.91411,12.91844&destination=43.90885,12.91253&travelmode=walking"
+          }
+        },
+        {
+          "id": "d1s4",
+          "name": "Osteria Pasqualon",
+          "archetype": "house-row",
+          "time": {
+            "start": "19:30",
+            "end": "21:00"
+          },
+          "indoor": true,
+          "summary": "Cena di cucina marchigiana: crescia tajeda, passatelli in brodo, tagliatelle al ragù bianco di cinghiale.",
+          "details": "La bistecca va richiesta alla prenotazione. Una recensione indica circa 35 euro a testa.",
+          "booking": {
+            "required": true,
+            "notes": "Prenotare. Venerdì solo cena: orari da verificare"
+          },
+          "tags": [
+            "cena",
+            "marchigiano"
+          ],
+          "lat": 43.90885,
+          "lng": 12.91253
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "date": "2026-12-05",
+      "title": "Centro e luci",
+      "mood": "lento",
+      "tips": [
+        "Biglietto unico Pesaro Musei: 10 euro, valido 7 giorni, un ingresso per sede.",
+        "La Sonosfera di Palazzo Mosca è al buio e consigliata dagli 8 anni: non adatta ai più piccoli.",
+        "Si racconta che la Medusa in ceramica della corte cadde sul suo autore, Ferruccio Mengaroni."
+      ],
+      "stops": [
+        {
+          "id": "d2s1",
+          "name": "Alberini by Santini",
+          "archetype": "house-row",
+          "time": {
+            "start": "09:00",
+            "end": "09:45"
+          },
+          "indoor": true,
+          "summary": "Colazione pesarese: cappuccino e pizzetta Rossini, segnalata da Gambero Rosso.",
+          "booking": {
+            "required": false,
+            "notes": "Verificare orari"
+          },
+          "tags": [
+            "colazione",
+            "rossini"
+          ],
+          "lat": 43.91082,
+          "lng": 12.91193,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 2,
+            "distanceKm": 0.1,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.91082,12.91193&destination=43.91108,12.9133&travelmode=walking"
+          }
+        },
+        {
+          "id": "d2s2",
+          "name": "Musei Civici di Palazzo Mosca",
+          "archetype": "colonnade",
+          "time": {
+            "start": "10:00",
+            "end": "11:30"
+          },
+          "indoor": true,
+          "summary": "La Pala di Pesaro di Giovanni Bellini, le maioliche rinascimentali e, in corte, la Libreria di carta.",
+          "details": "Tre corti in un palazzo nobiliare. Nella corte ad accesso libero ci sono la Libreria di carta, che piace ai bambini, e la Medusa di Mengaroni. Controllare su pesaromusei.it le attività per bambini di 2–6 anni.",
+          "booking": {
+            "required": false,
+            "notes": "Orari da verificare su pesaromusei.it"
+          },
+          "tags": [
+            "arte",
+            "bambini"
+          ],
+          "lat": 43.91108,
+          "lng": 12.9133,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 2,
+            "distanceKm": 0.1,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.91108,12.9133&destination=43.91181,12.91394&travelmode=walking"
+          }
+        },
+        {
+          "id": "d2s3",
+          "name": "Domus di via dell'Abbondanza",
+          "archetype": "arch",
+          "time": {
+            "start": "11:40",
+            "end": "12:20"
+          },
+          "indoor": true,
+          "summary": "Casa romana del primo impero scoperta nel 2004, con mosaici, terme del V secolo e proiezioni 3D.",
+          "booking": {
+            "required": false,
+            "notes": "Sabato 10:30–12:30 (orario da verificare). Inclusa nel biglietto unico"
+          },
+          "tags": [
+            "storia"
+          ],
+          "lat": 43.91181,
+          "lng": 12.91394,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 9,
+            "distanceKm": 0.7,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.91181,12.91394&destination=43.90756,12.91072&travelmode=walking"
+          }
+        },
+        {
+          "id": "d2s4",
+          "name": "C'era Una Volta",
+          "archetype": "house-row",
+          "time": {
+            "start": "12:30",
+            "end": "13:45"
+          },
+          "indoor": true,
+          "summary": "Pizzeria con oltre 200 pizze e più di 30 Rossini, compresa la Rossini al quadrato.",
+          "booking": {
+            "required": true,
+            "notes": "Prenotare. Lunedì chiuso"
+          },
+          "tags": [
+            "pranzo",
+            "rossini"
+          ],
+          "lat": 43.90756,
+          "lng": 12.91072,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 14,
+            "distanceKm": 1.1,
+            "note": "Pausa in hotel per il riposo del bimbo",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.90756,12.91072&destination=43.90438,12.90134&travelmode=walking"
+          }
+        },
+        {
+          "id": "d2s5",
+          "name": "Parco Miralfiore",
+          "archetype": "tree-cluster",
+          "time": {
+            "start": "15:30",
+            "end": "16:45"
+          },
+          "indoor": false,
+          "summary": "Il grande parco urbano, con i giardini all'italiana settecenteschi di Villa Miralfiore.",
+          "details": "Fontane, un ginkgo biloba e una quercia da sughero. Collegato alla stazione da un sottopasso.",
+          "tags": [
+            "bambini",
+            "verde"
+          ],
+          "planB": {
+            "name": "Museo Nazionale Rossini",
+            "archetype": "colonnade",
+            "summary": "Percorso in cuffia con aneddoti, giochi di memoria, puzzle e quiz a tema.",
+            "lat": 43.90874,
+            "lng": 12.90804
+          },
+          "lat": 43.90438,
+          "lng": 12.90134,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 19,
+            "distanceKm": 1.4,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.90438,12.90134&destination=43.90941,12.91296&travelmode=walking"
+          }
+        },
+        {
+          "id": "d2s6",
+          "name": "Accensione dell'albero",
+          "archetype": "tower",
+          "time": {
+            "start": "17:30",
+            "end": "19:00"
+          },
+          "indoor": false,
+          "summary": "Si apre il Natale pesarese: accensione dell'albero in Piazza del Popolo e attività nel centro.",
+          "details": "Orario non ancora pubblicato. Nelle edizioni precedenti l'accensione era in serata, verso le 18. Controllare comune.pesaro.pu.it nei giorni prima.",
+          "booking": {
+            "required": false,
+            "notes": "Verificare l'orario"
+          },
+          "tags": [
+            "natale",
+            "evento"
+          ],
+          "planB": {
+            "name": "Natale al Garden Center Florio",
+            "archetype": "tree-cluster",
+            "summary": "Casetta di Babbo Natale con letterina agli elfi, Grinch e Schiaccianoci dalle 16. Ingresso libero.",
+            "lat": 43.89947,
+            "lng": 12.88503
+          },
+          "lat": 43.90941,
+          "lng": 12.91296
+        }
+      ]
+    },
+    {
+      "id": "d3",
+      "date": "2026-12-06",
+      "title": "Urbino",
+      "mood": "lento",
+      "tips": [
+        "Prima domenica del mese: musei statali gratuiti (Palazzo Ducale, Rocca di Gradara). Aspettarsi più gente.",
+        "La domenica mattina molti panifici di Pesaro sono chiusi: la colazione è già decisa.",
+        "Il centro di Urbino ha salite e discese impegnative: meglio il marsupio del passeggino."
+      ],
+      "stops": [
+        {
+          "id": "d3s1",
+          "name": "Pasticceria Pagnini",
+          "archetype": "house-row",
+          "time": {
+            "start": "08:00",
+            "end": "08:40"
+          },
+          "indoor": true,
+          "summary": "Colazione della domenica: produzione continua di dolce e salato e pizzette locali.",
+          "booking": {
+            "required": false,
+            "notes": "Verificare apertura domenicale"
+          },
+          "tags": [
+            "colazione"
+          ],
+          "lat": 43.91514,
+          "lng": 12.9009,
+          "legToNext": {
+            "mode": "drive",
+            "minutes": 49,
+            "distanceKm": 36.1,
+            "note": "Parcheggi gratuiti fuori dalle mura",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.91514,12.9009&destination=43.7242,12.63614&travelmode=driving"
+          }
+        },
+        {
+          "id": "d3s2",
+          "name": "Palazzo Ducale di Urbino",
+          "archetype": "tower",
+          "time": {
+            "start": "09:30",
+            "end": "11:30"
+          },
+          "indoor": true,
+          "summary": "Il palazzo di Federico da Montefeltro e la Galleria Nazionale delle Marche. Presto c'è meno folla.",
+          "details": "Dalle 8:30 alle 10:30 è poco affollato, poi arrivano i gruppi. Con lo stesso biglietto non si esce e rientra. Il torricino può chiudere con il vento. Biglietto 12 euro, oggi forse gratuito.",
+          "booking": {
+            "required": false,
+            "notes": "Gratuità della prima domenica da confermare"
+          },
+          "tags": [
+            "rinascimento",
+            "arte"
+          ],
+          "lat": 43.7242,
+          "lng": 12.63614,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 4,
+            "distanceKm": 0.3,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.7242,12.63614&destination=43.7262,12.63629&travelmode=walking"
+          }
+        },
+        {
+          "id": "d3s3",
+          "name": "Le Vie dei Presepi",
+          "archetype": "house-row",
+          "time": {
+            "start": "11:30",
+            "end": "12:30"
+          },
+          "indoor": false,
+          "summary": "Centinaia di presepi tra vetrine, palazzi, chiese e finestre del centro, compreso quello di Brandani (1550).",
+          "details": "Mostra diffusa della Pro Loco con biglietto unico per i punti principali. Nel 2025 era aperta il 6 dicembre; le date 2026 sono da verificare su prourbino.it.",
+          "booking": {
+            "required": false,
+            "notes": "Verificare apertura 2026"
+          },
+          "tags": [
+            "natale"
+          ],
+          "lat": 43.7262,
+          "lng": 12.63629,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 3,
+            "distanceKm": 0.2,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.7262,12.63629&destination=43.72728,12.63522&travelmode=walking"
+          }
+        },
+        {
+          "id": "d3s4",
+          "name": "Pranzo in centro",
+          "archetype": "generic-building",
+          "time": {
+            "start": "12:45",
+            "end": "14:00"
+          },
+          "indoor": true,
+          "summary": "Pranzo libero nel centro storico: la knowledge base non ha ancora un indirizzo a Urbino.",
+          "tags": [
+            "pranzo"
+          ],
+          "lat": 43.72728,
+          "lng": 12.63522,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 3,
+            "distanceKm": 0.3,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.72728,12.63522&destination=43.72626,12.63321&travelmode=walking"
+          }
+        },
+        {
+          "id": "d3s5",
+          "name": "Fortezza Albornoz",
+          "archetype": "castle",
+          "time": {
+            "start": "14:15",
+            "end": "15:15"
+          },
+          "indoor": false,
+          "summary": "Vista su Urbino dalla fortezza e giochi per bambini nel Parco della Resistenza.",
+          "tags": [
+            "vista",
+            "bambini"
+          ],
+          "planB": {
+            "name": "Palazzo Ducale di Urbino",
+            "archetype": "tower",
+            "summary": "Se piove, allungare la visita del mattino e rientrare a Pesaro prima.",
+            "lat": 43.7242,
+            "lng": 12.63614
+          },
+          "lat": 43.72626,
+          "lng": 12.63321
+        }
+      ]
+    },
+    {
+      "id": "d4",
+      "date": "2026-12-07",
+      "title": "Colline e candele",
+      "mood": "intenso",
+      "tips": [
+        "Lunedì: chiusi i Musei Civici di Pesaro e il Palazzo Ducale di Urbino. Oggi si sta all'aperto.",
+        "Dante cita il vento di Focara nel canto XXVIII dell'Inferno: i versi sono sulla lapide del portale.",
+        "Candelara: la navetta gratuita parte da Piazzale Matteotti. Sotto i 10 anni si entra gratis."
+      ],
+      "stops": [
+        {
+          "id": "d4s1",
+          "name": "Fiorenzuola di Focara",
+          "archetype": "mountain",
+          "time": {
+            "start": "09:45",
+            "end": "11:00"
+          },
+          "indoor": false,
+          "summary": "Borgo medievale a picco sul mare lungo la Panoramica del San Bartolo. Solo con tempo asciutto.",
+          "details": "Il Parco San Bartolo raccomanda scarpe con buona aderenza: la falesia è fragile. Il sentiero verso il Tetto del Mondo (2,8 km) è fattibile con il marsupio. Con nuvole e vento il panorama delude.",
+          "tags": [
+            "vista",
+            "borghi"
+          ],
+          "planB": {
+            "name": "Domus di via dell'Abbondanza",
+            "archetype": "arch",
+            "summary": "Al coperto in centro, se aperta il lunedì (verificare). Mosaici romani e proiezioni 3D.",
+            "lat": 43.91181,
+            "lng": 12.91394
+          },
+          "lat": 43.9512,
+          "lng": 12.82195,
+          "legToNext": {
+            "mode": "drive",
+            "minutes": 9,
+            "distanceKm": 2,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.9512,12.82195&destination=43.95755,12.80581&travelmode=driving"
+          }
+        },
+        {
+          "id": "d4s2",
+          "name": "Taverna del Pescatore",
+          "archetype": "house-row",
+          "time": {
+            "start": "12:00",
+            "end": "13:30"
+          },
+          "indoor": true,
+          "summary": "Pranzo nel ristorante storico di Casteldimezzo, borgo a 200 metri sul mare.",
+          "details": "Casteldimezzo, anticamente Castrum Medii, custodisce un Crocifisso attribuito a Jacobello del Fiore.",
+          "booking": {
+            "required": true,
+            "notes": "Prenotare e verificare apertura di lunedì"
+          },
+          "tags": [
+            "pranzo",
+            "borghi"
+          ],
+          "lat": 43.95755,
+          "lng": 12.80581,
+          "legToNext": {
+            "mode": "drive",
+            "minutes": 19,
+            "distanceKm": 5.8,
+            "note": "Il bimbo dorme in auto verso Gradara",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.95755,12.80581&destination=43.94277,12.77439&travelmode=driving"
+          }
+        },
+        {
+          "id": "d4s3",
+          "name": "Castello di Natale a Gradara",
+          "archetype": "castle",
+          "time": {
+            "start": "14:30",
+            "end": "16:15"
+          },
+          "indoor": false,
+          "summary": "Il borgo medievale in festa: mercatini, Casa di Babbo Natale con gli elfi e spettacoli itineranti.",
+          "details": "Entrare dalla Porta dell'Orologio e salire per via Umberto I. Salita ripida: marsupio, non passeggino. Nonno Bolle e la Casa di Babbo Natale ci sono il 5, 6 e 7 dicembre. La Rocca il lunedì è chiusa.",
+          "booking": {
+            "required": false,
+            "notes": "Programma giornaliero su gradara.org"
+          },
+          "tags": [
+            "natale",
+            "borghi"
+          ],
+          "lat": 43.94277,
+          "lng": 12.77439,
+          "legToNext": {
+            "mode": "drive",
+            "minutes": 35,
+            "distanceKm": 21,
+            "note": "Parcheggio difficile a Candelara: valutare la navetta da Pesaro",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.94277,12.77439&destination=43.8586,12.88975&travelmode=driving"
+          }
+        },
+        {
+          "id": "d4s4",
+          "name": "Candele a Candelara",
+          "archetype": "house-row",
+          "time": {
+            "start": "17:00",
+            "end": "18:45"
+          },
+          "indoor": false,
+          "summary": "Il borgo illuminato solo dalle candele: luci spente alle 17:30 e alle 18:30 per 15 minuti.",
+          "details": "Arrivare prima delle 17 per un posto lungo le mura e restare per il secondo spegnimento. Laboratori per bambini, Bottega degli Elfi, Babbo Natale. Ingresso 6 euro dopo le 13, gratis sotto i 10 anni.",
+          "booking": {
+            "required": false,
+            "notes": "Pro Loco 0721 286693"
+          },
+          "tags": [
+            "natale",
+            "candele"
+          ],
+          "lat": 43.8586,
+          "lng": 12.88975
+        }
+      ]
+    },
+    {
+      "id": "d5",
+      "date": "2026-12-08",
+      "title": "Fano e ritorno",
+      "mood": "lento",
+      "tips": [
+        "Brodetto alla fanese: la Confraternita ammette solo 10 pesci. Dopo si beve la moretta (caffè, rum, anice e brandy).",
+        "8 dicembre, Immacolata: verificare le aperture dei locali."
+      ],
+      "stops": [
+        {
+          "id": "d5s1",
+          "name": "Arco d'Augusto e Pincio",
+          "archetype": "arch",
+          "time": {
+            "start": "10:00",
+            "end": "11:45"
+          },
+          "indoor": false,
+          "summary": "L'antica Fanum Fortunae: l'arco del 9 d.C., le mura augustee e i giardini del Pincio con il villaggio di Natale.",
+          "details": "Il Pincio è la zona per i bambini piccoli. Programma natalizio 2026 non ancora trovato: aspettarsi folla.",
+          "tags": [
+            "storia",
+            "natale"
+          ],
+          "planB": {
+            "name": "Fano sotterranea",
+            "archetype": "arch",
+            "summary": "Resti di una villa romana sotto la città. Solo su prenotazione con l'Archeoclub di Fano.",
+            "lat": 43.8457,
+            "lng": 13.01771
+          },
+          "lat": 43.84307,
+          "lng": 13.01451,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 15,
+            "distanceKm": 1.1,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.84307,13.01451&destination=43.85049,13.01807&travelmode=walking"
+          }
+        },
+        {
+          "id": "d5s2",
+          "name": "Trattoria La Quinta",
+          "archetype": "sea-waves",
+          "time": {
+            "start": "12:15",
+            "end": "13:45"
+          },
+          "indoor": true,
+          "summary": "Ultimo pranzo di pesce: tagliolini allo scoglio, fritto misto o un brodetto alla fanese.",
+          "details": "Menu fissi da 35 a 45 euro secondo una recensione di febbraio 2026. Fonti divergenti sul conto.",
+          "booking": {
+            "required": true,
+            "notes": "Prenotare. Pranzo mar–dom: verificare l'apertura dell'8 dicembre"
+          },
+          "tags": [
+            "pranzo",
+            "pesce"
+          ],
+          "lat": 43.85049,
+          "lng": 13.01807
+        }
+      ]
+    }
+  ],
+  "memories": [],
+  "generatedAt": "2026-11-28T22:31:05.311Z"
+}

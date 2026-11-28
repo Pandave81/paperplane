@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://paperplane/schema/theme.schema.json",
+  "title": "Paperplane theme",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "palette", "paper", "typography", "terrain", "ornament", "cover"],
+  "properties": {
+    "version": { "const": 1 },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["paper", "ink", "accent", "secondary", "shadow"],
+      "properties": {
+        "paper": { "$ref": "#/definitions/hex" },
+        "ink": { "$ref": "#/definitions/hex" },
+        "accent": { "$ref": "#/definitions/hex" },
+        "secondary": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "$ref": "#/definitions/hex" } },
+        "shadow": { "$ref": "#/definitions/hex" }
+      }
+    },
+    "paper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["texture", "grain", "thicknessMm"],
+      "properties": {
+        "texture": { "enum": ["cotton", "kraft", "watercolor", "linen"] },
+        "grain": { "type": "number", "minimum": 0, "maximum": 1 },
+        "thicknessMm": { "type": "number", "minimum": 0.2, "maximum": 2 }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display", "body"],
+      "properties": { "display": { "type": "string" }, "body": { "type": "string" } }
+    },
+    "terrain": { "enum": ["flat", "hills", "coast", "coast-hills", "mountains", "lagoon"] },
+    "ornament": { "enum": ["none", "maiolica", "azulejo", "waves", "stripes"] },
+    "cover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["material", "emboss"],
+      "properties": {
+        "material": { "enum": ["cloth", "board", "kraft"] },
+        "emboss": { "type": "boolean" },
+        "image": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "definitions": {
+    "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+  }
+}

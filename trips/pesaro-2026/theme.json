@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "palette": {
+    "paper": "#F2EFE6",
+    "ink": "#2A2220",
+    "accent": "#2B4C8C",
+    "secondary": ["#D9A23A", "#5E8A5A", "#C46A2B"],
+    "shadow": "#2E2420"
+  },
+  "paper": { "texture": "cotton", "grain": 0.35, "thicknessMm": 0.6 },
+  "typography": { "display": "Alegreya", "body": "Alegreya Sans" },
+  "terrain": "coast-hills",
+  "ornament": "maiolica",
+  "cover": { "material": "cloth", "emboss": true, "image": null }
+}
