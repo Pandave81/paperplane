@@ -3,9 +3,9 @@
 import type { Day, Trip } from '../types.ts';
 import type { PanelDef } from '../popups/archetypes.ts';
 import { dayLayout, dayMapFrame, E, FOOT, K, S } from './layout.ts';
-import { daySea, drawPathOverlay, mapBoxes } from './art.ts';
+import { baseMarks, daySea, drawPathOverlay, mapBoxes } from './art.ts';
 
-export type PropKind = 'tree' | 'pine' | 'boat' | 'house';
+export type PropKind = 'tree' | 'pine' | 'boat' | 'house' | 'flag';
 export interface Prop { kind: PropKind; x: number; d: number; s: number; v: number }
 
 const GREENS = ['#6FB386', '#8CC79B', '#5AA273', '#9BCF8A'];
@@ -31,6 +31,8 @@ export const PROP_PANELS: Record<PropKind, (v: number) => PanelDef[]> = {
     { hinge: 'parallel', path: v % 2 ? 'M10,100 V46 L50,14 L90,46 V100 Z' : 'M8,100 V50 L26,22 H74 L92,50 V100 Z', w: 0.4, h: 0.21, color: 'paper', hex: CARDS[v % CARDS.length], deep: 0.3, roof: ROOFS[v % ROOFS.length],
       ink: 'M20,58 h14 v14 h-14 Z M66,58 h14 v14 h-14 Z M43,76 h14 v24 h-14 Z' },
   ],
+  // the base's marker: a pennant on a pole
+  flag: () => [{ hinge: 'parallel', path: 'M47,100 V2 H53 V4 L98,13 L53,22 V100 Z', w: 0.5, h: 0.84, color: 'accent', hex: '#F2673F' }], // taller than the buildings: seen from anywhere
   boat: (v) => [
     { hinge: 'parallel', path: 'M50,0 V76 H92 Z M44,12 V76 H12 Z', w: 0.3, h: 0.3, color: 'paper', hex: '#FFFFFF' },
     { hinge: 'parallel', path: 'M0,0 H100 L84,100 H16 Z', w: 0.36, h: 0.06, dz: 0.004, color: 'accent', hex: v % 2 ? '#E0574F' : '#2F5DA8' },
@@ -130,6 +132,9 @@ export function dayProps(day: Day, trip: Trip): { props: Prop[]; parks: Park[] }
     const x = (r() - 0.5) * 0.9, d = 0.1 + r() * (E - 0.2);
     if (wet(x, d) && fromShore(x, d) > 0.06 && free(x, d) && props.every((p) => p.kind !== 'boat' || Math.hypot(p.x - x, p.d - d) > 0.12)) { props.push({ kind: 'boat', x, d, s: 0.9 + r() * 0.3, v: n++ }); }
   }
+  // a pennant stands on the base when it is on the page
+  const bm = baseMarks.get(day);
+  if (bm?.inside) props.push({ kind: 'flag', x: bm.x / K - S / 2, d: bm.y / K - 0.026, s: 1, v: 0 });
   const out = { props, parks };
   memo.set(day, out);
   return out;

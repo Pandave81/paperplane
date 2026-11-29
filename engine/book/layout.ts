@@ -117,7 +117,8 @@ function dayMapLayout(day: Day, trip: Trip): StopSlot[] {
   for (const s of slots) s.ext = extentOf(day, s.index, scale, trip);
   // relax overlaps: models side by side need about a footprint between them, one behind the other needs depth
   const minX = w + 0.02, minD = 0.2;
-  for (let it = 0; it < 160; it++) {
+  const [bx, bd] = f.proj(trip.base);
+  for (let it = 0; it < 500; it++) {
     let moved = false;
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
       const a = slots[i], b = slots[j];
@@ -132,7 +133,9 @@ function dayMapLayout(day: Day, trip: Trip): StopSlot[] {
     // further back must stay clear of it, so the two step apart sideways
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       const fr = slots[i], bk = slots[j], gap = fr.d - bk.d;
-      if (i === j || gap <= 0.03 || gap > fr.ext!.back + fr.ext!.h * HIDE + 0.1) continue;
+      // the name's strip of floor (just in front of the model behind) against what the nearer model covers
+      const top = bk.d + bk.ext!.front + 0.012;
+      if (i === j || gap <= 0 || fr.d + fr.ext!.front < top || fr.d - fr.ext!.back - fr.ext!.h * HIDE > top + 0.07) continue;
       const half = nameWidth(bk.stop.name) / 2, nx = Math.max(-0.49 + half, Math.min(0.49 - half, bk.x + (bk.ext!.l + bk.ext!.r) / 2)); // the name stays on the page
       const ox = Math.min(nx + half, fr.x + fr.ext!.r + 0.015) - Math.max(nx - half, fr.x + fr.ext!.l - 0.015) - 0.02; // it can slide a little
       if (ox <= 0) continue;
@@ -140,8 +143,17 @@ function dayMapLayout(day: Day, trip: Trip): StopSlot[] {
       const s = (fr.x + (fr.ext!.l + fr.ext!.r) / 2 >= nx ? 1 : -1) * Math.min(0.012, ox / 2);
       if (!fr.edge) fr.x += s; if (!bk.edge) bk.x -= s;
     }
+    // the base is the page's fixed reference (a tall pennant marks it): no model may stand on it
     for (const s of slots) {
-      if (!s.edge && s.ax != null && s.ad != null) { s.x += (s.ax - s.x) * 0.02; s.d += (s.ad - s.d) * 0.02; } // drift back toward the true point
+      const e = s.ext!;
+      if (s.edge || bd < s.d - e.back - 0.03 || bd > s.d + e.front + 0.06) continue;
+      const l = s.x + e.l - 0.03, r = s.x + e.r + 0.03;
+      if (bx <= l || bx >= r) continue;
+      moved = true;
+      s.x += (bx - l < r - bx ? 1 : -1) * 0.01;
+    }
+    for (const s of slots) {
+      if (!s.edge && s.ax != null && s.ad != null) { s.x += (s.ax - s.x) * 0.008; s.d += (s.ad - s.d) * 0.008; } // drift back toward the true point
       s.x = Math.max(-0.47 - s.ext!.l, Math.min(0.47 - s.ext!.r, Math.max(-MAP_X, Math.min(MAP_X, s.x))));
       s.d = Math.max(MAP_D0, Math.min(MAP_D1, s.d));
     }

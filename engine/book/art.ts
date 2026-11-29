@@ -565,6 +565,8 @@ function legIcon(g: CanvasRenderingContext2D, mode: string, x: number, y: number
 
 /** Where each stop's name is printed on the day's map (floor-canvas px, by stop index): the selection lights it up. */
 export const nameBoxes = new WeakMap<Day, { x0: number; y0: number; x1: number; y1: number }[]>();
+/** Where the base is marked on the day's map (floor-canvas px); inside = it lies on the page, else the mark sits at the edge toward it. */
+export const baseMarks = new WeakMap<Day, { x: number; y: number; inside: boolean }>();
 /** Text the day's map printed (town names, minute pills), in floor-canvas px: props keep clear of it. */
 export const mapBoxes = new WeakMap<Day, { x0: number; y0: number; x1: number; y1: number }[]>();
 
@@ -648,8 +650,14 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     return { x0: x - half, x1: x + half, y0: y - px(0.34), y1: y + 45 };
   });
   const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
-  const placed: Box[] = [{ x0: 30, x1: 250, y0: H - 230, y1: H - 30 }]; // the compass
-  const cost = (b: Box) => hidden.reduce((a, h) => a + overlap(b, h), 0) * 8 + placed.reduce((a, h) => a + overlap(b, h), 0) * 10
+  const placed: Box[] = [{ x0: 50, x1: 235, y0: H - 200, y1: H - 62 }]; // the compass
+  // the base: the same reference on every day's map (at the page edge, with an arrow, when it lies beyond it)
+  const [rbx, rby] = P(trip.base), BM = 80;
+  const base = { x: Math.max(BM, Math.min(PX - BM, rbx)), y: Math.max(BM + 40, Math.min(H - BM - 30, rby)), inside: rbx > BM && rbx < PX - BM && rby > BM && rby < H - BM };
+  baseMarks.set(day, base);
+  placed.push({ x0: base.x - 60, x1: base.x + 60, y0: base.y - 44, y1: base.y + 84 });
+  const fixed = () => placed.slice(0, 2); // the compass and the base mark: nothing is printed over them
+  const cost = (b: Box) => hidden.reduce((a, h) => a + overlap(b, h), 0) * 8 + placed.reduce((a, h) => a + overlap(b, h), 0) * 10 + fixed().reduce((a, h) => a + overlap(b, h), 0) * 60
     + (b.x0 < 10 || b.x1 > PX - 10 || b.y0 < 10 || b.y1 > H - 10 ? 1e7 : 0);
 
   // town names, quiet, behind everything else
@@ -685,7 +693,7 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     for (const dy of [front, front + 30]) for (const dx of [0, -50, 50, -100, 100, -150, 150, -210, 210]) {
       const c0 = Math.max(w / 2 + 8, Math.min(PX - w / 2 - 8, x + mid + dx)), top = Math.min(H - h - 8, y + dy);
       const b = { x0: c0 - w / 2, x1: c0 + w / 2, y0: top, y1: top + h };
-      const c = hidden.reduce((a, hb, k) => a + (k === si ? 0 : overlap(b, hb)), 0) * 6 + placed.reduce((a, pb) => a + overlap(b, pb), 0) * 4 + Math.abs(dx) * 25 + dy * 10;
+      const c = hidden.reduce((a, hb, k) => a + (k === si ? 0 : overlap(b, hb)), 0) * 6 + placed.reduce((a, pb) => a + overlap(b, pb), 0) * 4 + fixed().reduce((a, pb) => a + overlap(b, pb), 0) * 60 + Math.abs(dx) * 25 + dy * 10;
       if (c < bestC) { bestC = c; box = b; cx = c0; }
     }
     placed.push(box);
@@ -772,6 +780,24 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     const glow = g.createRadialGradient(x, y + 20, 4, x, y + 20, px(0.09));
     glow.addColorStop(0, 'rgba(255,255,255,0.4)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = glow; g.fillRect(x - px(0.1), y + 20 - px(0.1), px(0.2), px(0.2));
+  }
+
+  // the base mark: a white disc with a little house, "Base" under it
+  {
+    const { x, y, inside } = base, acc = '#F2673F';
+    if (!inside) { // an arrow toward it
+      const a = Math.atan2(rby - y, rbx - x);
+      g.save(); g.translate(x + Math.cos(a) * 48, y + Math.sin(a) * 48); g.rotate(a);
+      g.fillStyle = acc; g.beginPath(); g.moveTo(16, 0); g.lineTo(-8, -14); g.lineTo(-8, 14); g.closePath(); g.fill(); g.restore();
+    }
+    g.fillStyle = 'rgba(40,30,70,0.22)'; g.beginPath(); g.arc(x + 3, y + 5, 32, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x, y, 32, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = acc; g.lineWidth = 5; g.beginPath(); g.arc(x, y, 29, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = acc; g.beginPath(); g.moveTo(x - 19, y - 2); g.lineTo(x, y - 19); g.lineTo(x + 19, y - 2); g.lineTo(x + 13, y - 2); g.lineTo(x + 13, y + 15); g.lineTo(x + 4, y + 15); g.lineTo(x + 4, y + 4); g.lineTo(x - 4, y + 4); g.lineTo(x - 4, y + 15); g.lineTo(x - 13, y + 15); g.lineTo(x - 13, y - 2); g.closePath(); g.fill();
+    font(g, 36, 'body', 700); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const ly = !inside && rby > y ? y - 56 : y + 58; // clear of the arrow
+    g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 10; g.lineJoin = 'round'; g.strokeText('Base', x, ly);
+    g.fillStyle = acc; g.fillText('Base', x, ly);
   }
 
   // the stops' names
