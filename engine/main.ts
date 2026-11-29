@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Stage } from './core/stage.ts';
 import { Book, type ArtProvider, type Hit, type SpreadFactory } from './book/Book.ts';
 import * as art from './book/art.ts';
-import { E, PX, K, spreadKind, setMapPages, setCraft } from './book/layout.ts';
+import { E, PX, K, spreadKind, setMapPages, setCraft, craft } from './book/layout.ts';
 import { fmtDayLong, nextStop, todayDay, toMin, tripMode, zoned } from './core/time.ts';
 import { store } from './core/store.ts';
 import { TimeOfDay } from './core/tod.ts';
@@ -184,9 +184,13 @@ async function boot() {
   const applyTod = () => {
     if (!tod) return;
     const s = tod.state;
-    stage.lamp.position.copy(s.lightPos); stage.lamp.color.copy(s.light); stage.lamp.intensity = s.lightIntensity;
-    if (stage.hemi) { stage.hemi.color.copy(s.fillSky); stage.hemi.groundColor.copy(s.fillGround); stage.hemi.intensity = s.hemi; }
-    if (stage.ambient) stage.ambient.intensity = s.ambient;
+    // paper craft: a stronger key and less fill, so every card throws a readable shadow
+    const kKey = craft() ? 1.25 : 1, kFill = craft() ? 0.6 + 0.5 * s.night : 1;
+    stage.lamp.position.copy(s.lightPos); stage.lamp.color.copy(s.light); stage.lamp.intensity = s.lightIntensity * kKey;
+    // ...and it comes from the side, lower, so the shadows lie across the ground where they can be seen
+    if (craft()) { const p = stage.lamp.position; p.set(Math.sign(p.x || -1) * Math.max(1.5, Math.abs(p.x) * 1.9), p.y * 0.72, 0.95); }
+    if (stage.hemi) { stage.hemi.color.copy(s.fillSky); stage.hemi.groundColor.copy(s.fillGround); stage.hemi.intensity = s.hemi * kFill; }
+    if (stage.ambient) stage.ambient.intensity = s.ambient * kFill;
   };
   const runTod = () => {
     if (!tod || todRunning) return;

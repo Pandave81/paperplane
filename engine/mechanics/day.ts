@@ -16,6 +16,10 @@ import type { DragHandler, SpreadRig } from '../book/Book.ts';
 import type { TimeOfDay } from '../core/tod.ts';
 import { applySky, skyMaterial } from '../materials/sky.ts';
 import { drawPathOverlay, nameBoxes } from '../book/art.ts';
+import { dayGround, PARK_TOP } from '../book/ground.ts';
+
+const GROUND: Record<string, string> = { sea: '#5B82CF', sand: '#F3E2BF', land: '#F4F1EA', park: '#A9D6A0' };
+const GROUND_NIGHT: Record<string, string> = { sea: '#3A4E9A', sand: '#BDB3D6', land: '#CFC8EC', park: '#86B8A6' };
 
 const X = new THREE.Vector3(1, 0, 0);
 const RX_PI = new THREE.Quaternion().setFromAxisAngle(X, Math.PI);
@@ -94,6 +98,8 @@ export class DaySpread implements SpreadRig {
   private skyPanel: THREE.Mesh | null = null;
   private pathOverlay: THREE.Mesh | null = null;
   private windows: THREE.MeshStandardMaterial[] = [];
+  private ground: THREE.Group | null = null; // paper craft: the floor as stacked cards
+  private skyCards: THREE.Group | null = null; // paper craft: sun and clouds standing off the sky
 
   readonly day: Day; readonly dayIndex: number; readonly ctx: DayContext;
 
@@ -191,6 +197,47 @@ export class DaySpread implements SpreadRig {
       const pathTex = canvasTexture(drawPathOverlay(day, t), 8); this.textures.push(pathTex);
       this.pathOverlay = new THREE.Mesh(new THREE.PlaneGeometry(S, E), new THREE.MeshBasicMaterial({ map: pathTex, transparent: true, depthWrite: false }));
       this.group.add(this.skyPanel, this.pathOverlay);
+      const trip = mapPages();
+      if (craft() && trip) {
+        this.ground = new THREE.Group();
+        for (const c of dayGround(day, trip)) {
+          const geo = new THREE.ExtrudeGeometry(c.shape, { depth: c.z1 - c.z0, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, c.z0);
+          // the card's face in its colour, its cut sides paler
+          const face = paperMaterial({ color: GROUND[c.kind], grain: c.kind === 'sea' ? 0.8 : 1.5 });
+          const m = new THREE.Mesh(geo, [face, paperMaterial({ color: new THREE.Color(GROUND[c.kind]).lerp(new THREE.Color('#FFFFFF'), 0.55), grain: 1 })]);
+          m.userData.kind = c.kind; m.castShadow = c.kind !== 'sea'; m.receiveShadow = true;
+          this.ground.add(m);
+        }
+        this.group.add(this.ground);
+        // sun and clouds: cut cards a finger off the sky, each with the shadow it would throw on it
+        this.skyCards = new THREE.Group();
+        const card = (shape: THREE.Shape | THREE.Shape[], z: number, name: string) => {
+          const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.004, bevelEnabled: false, curveSegments: 16 });
+          // they face the reader, away from the low side light: a self-lift keeps the white card white
+          const m = new THREE.Mesh(geo, [paperMaterial({ color: '#FFFFFF', grain: 1, lift: 0.42 }), paperMaterial({ color: '#E9E6F2', grain: 1, lift: 0.3 })]);
+          m.position.z = z; m.name = name;
+          const sh = new THREE.Mesh(new THREE.ShapeGeometry(shape, 16), new THREE.MeshBasicMaterial({ color: '#2A2440', transparent: true, opacity: 0.13, depthWrite: false }));
+          sh.position.set(z * 0.55, -z * 0.7, -z + 0.0006); sh.userData.noAO = true; m.add(sh);
+          this.skyCards!.add(m);
+          return m;
+        };
+        const cloud = (w: number) => {
+          const s = new THREE.Shape(), u = w / 100;
+          s.moveTo(12 * u, 0); s.lineTo(88 * u, 0);
+          s.absarc(88 * u, 11 * u, 11 * u, -Math.PI / 2, Math.PI / 2.4, false);
+          s.absarc(66 * u, 22 * u, 17 * u, 0.25, Math.PI * 0.82, false);
+          s.absarc(38 * u, 20 * u, 14 * u, 0.5, Math.PI * 0.95, false);
+          s.absarc(14 * u, 12 * u, 12 * u, Math.PI * 0.55, Math.PI * 1.5, false);
+          s.closePath();
+          return s;
+        };
+        card(new THREE.Shape().absarc(0, 0, 0.075 * E, 0, Math.PI * 2, false), 0.008, 'sun');
+        ([[-0.36, 0.6, 0.24, 0.022], [-0.02, 0.68, 0.17, 0.014], [0.2, 0.52, 0.13, 0.028], [-0.2, 0.47, 0.1, 0.012]] as const)
+          .forEach(([x, y, w, z]) => { card(cloud(w), z, 'cloud').position.set(x, y * E, z); });
+        (this.skyPanel.material as THREE.ShaderMaterial).uniforms.uPaper.value = 1;
+        this.group.add(this.skyCards);
+        this.pathOverlay.userData.noAO = true; this.halo.userData.noAO = true;
+      }
       this.popups.group.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
         if (m?.name === 'window') this.windows.push(m);
@@ -307,7 +354,29 @@ export class DaySpread implements SpreadRig {
       this.skyPanel.position.copy(front).multiplyScalar(0.0009);
       this.skyPanel.quaternion.copy(qB);
       applySky(this.skyPanel.material as THREE.ShaderMaterial, s);
-      this.pathOverlay.position.copy(a).multiplyScalar(E / 2).addScaledVector(up, 0.0007);
+      if (this.skyCards) {
+        this.skyCards.position.copy(this.skyPanel.position); this.skyCards.quaternion.copy(qB);
+        this.skyCards.scale.z = Math.max(0.02, THREE.MathUtils.smoothstep(theta, 0.2, 1.2));
+        for (const m of this.skyCards.children as THREE.Mesh[]) {
+          const mats = m.material as THREE.MeshStandardMaterial[];
+          if (m.name === 'sun') {
+            m.position.set((s.sunX - 0.5) * S, s.sunY * E, 0.008); m.visible = s.night < 0.5; // the moon stays painted on the night sky
+            mats[0].color.copy(s.sun); mats[1].color.copy(s.sun).multiplyScalar(0.92);
+          } else { mats[0].color.set('#FFFFFF').lerp(s.skyTop, 0.55 * s.night); mats[1].color.copy(mats[0].color).multiplyScalar(0.93); }
+        }
+      }
+      // paper craft: the ground cards rise as the page opens; the print lies on the topmost one
+      const rise = this.ground ? THREE.MathUtils.smoothstep(theta, 0.2, 1.2) : 0;
+      if (this.ground) {
+        this.ground.position.copy(a).multiplyScalar(E / 2); this.ground.quaternion.copy(floorQ); this.ground.scale.z = Math.max(0.02, rise);
+        for (const m of this.ground.children as THREE.Mesh[]) {
+          const k = m.userData.kind as string, mats = m.material as THREE.MeshStandardMaterial[];
+          mats[0].color.set(GROUND[k]).lerp(new THREE.Color(GROUND_NIGHT[k]), s.night);
+          mats[1].color.copy(mats[0].color).lerp(new THREE.Color('#FFFFFF'), 0.55 - 0.3 * s.night);
+        }
+        this.halo.position.addScaledVector(up, PARK_TOP * rise - 0.0002);
+      }
+      this.pathOverlay.position.copy(a).multiplyScalar(E / 2).addScaledVector(up, 0.0007 + (this.ground ? PARK_TOP * rise : 0));
       (this.pathOverlay.material as THREE.MeshBasicMaterial).color.setScalar(1 - 0.45 * s.night); // the printed map dims at night too
       this.pathOverlay.quaternion.copy(floorQ);
       this.popups.setTerrainColors([s.hills[0], s.hills[1], s.sea]);
@@ -322,6 +391,6 @@ export class DaySpread implements SpreadRig {
     this.unsub();
     this.popups.dispose();
     for (const t of this.textures) t.dispose();
-    this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.geometry.userData.cached) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+    this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.geometry.userData.cached) { m.geometry.dispose(); for (const mat of ([] as THREE.Material[]).concat(m.material)) mat.dispose(); } });
   }
 }

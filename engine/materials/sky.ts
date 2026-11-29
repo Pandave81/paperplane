@@ -8,12 +8,13 @@ export function skyMaterial(aspect: number) {
     uniforms: {
       uTop: { value: new THREE.Color() }, uBottom: { value: new THREE.Color() }, uSun: { value: new THREE.Color() },
       uSunPos: { value: new THREE.Vector2(0.7, 0.7) }, uNight: { value: 0 }, uAspect: { value: aspect },
+      uPaper: { value: 0 }, // paper craft: the sun and the clouds are cards in front of the sky, not painted on it
     },
     vertexShader: /* glsl */ `
       varying vec2 vUv;
       void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
-      uniform vec3 uTop, uBottom, uSun; uniform vec2 uSunPos; uniform float uNight, uAspect;
+      uniform vec3 uTop, uBottom, uSun; uniform vec2 uSunPos; uniform float uNight, uAspect, uPaper;
       varying vec2 vUv;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float cloud(vec2 p, vec2 c, vec2 r) { vec2 d = (p - c) / r; return smoothstep(1.0, 0.55, dot(d, d)); }
@@ -38,11 +39,11 @@ export function skyMaterial(aspect: number) {
         col += uSun * smoothstep(r * 4.5, r, d) * mix(0.35, 0.18, uNight);          // glow
         // sun disc by day; at night the moon is that disc minus an offset one: a clean crescent
         float body = disc(d, r) * (1.0 - uNight * disc(distance(p, s + vec2(r * 0.55, r * 0.25)), r));
-        col = mix(col, uSun, body);
+        col = mix(col, uSun, body * mix(1.0, uNight, uPaper));
         // clouds: white by day, dusky violet at night
         float cl = max(max(cloud(p, vec2(0.18 * uAspect, 0.80), vec2(0.17, 0.035)), cloud(p, vec2(0.27 * uAspect, 0.84), vec2(0.1, 0.03))),
                        max(cloud(p, vec2(0.52 * uAspect, 0.88), vec2(0.12, 0.025)), cloud(p, vec2(0.38 * uAspect, 0.66), vec2(0.09, 0.02))));
-        col = mix(col, mix(vec3(1.0), uTop * 1.5, uNight), cl * mix(0.5, 0.35, uNight));
+        col = mix(col, mix(vec3(1.0), uTop * 1.5, uNight), cl * mix(0.5, 0.35, uNight) * (1.0 - uPaper));
         gl_FragColor = vec4(col, 1.0);
         #include <colorspace_fragment>
       }`,

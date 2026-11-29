@@ -9,7 +9,7 @@
 // (the floor), unflipped ones stand at αU (π/2 on the 90° book).
 import * as THREE from 'three';
 import type { Theme, Trip } from '../types.ts';
-import { E, S, leafCount, spreadKind, spreadCount, type SpreadKind } from './layout.ts';
+import { craft, E, S, leafCount, spreadKind, spreadCount, type SpreadKind } from './layout.ts';
 import { canvasTexture, paperMaterial } from '../materials/paper.ts';
 import { dir, leafQuat } from '../popups/fold.ts';
 import { Spring, easeInOutCubic, easeOutCubic, reducedMotion } from '../core/spring.ts';
@@ -200,7 +200,7 @@ export class Book {
     const open = THREE.MathUtils.smoothstep(this.p.value, 0, 1);
     const target = this.camTarget.set(0, 0.24 * open, -E * 0.5 * (1 - open) + E * 0.28 * open);
     const diorama = !!this.theme.look;
-    const elev = THREE.MathUtils.lerp(1.15, diorama ? 0.58 : 0.62, open); // radians above the desk (diorama: high enough to read the floor)
+    const elev = THREE.MathUtils.lerp(1.15, craft() ? 0.74 : diorama ? 0.58 : 0.62, open); // radians above the desk (diorama: high enough to read the floor)
     const hHalf = Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect);
     const vHalf = THREE.MathUtils.degToRad(cam.fov / 2);
     // Keep the book in the free area left by the UI (header, bottom panel, right column on desktop).

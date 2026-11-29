@@ -39,7 +39,8 @@ function silhouette(path: string, w: number, h: number): THREE.ShapeGeometry {
   return geo;
 }
 
-const volCache = new Map<string, { body: THREE.BufferGeometry; windows: THREE.BufferGeometry | null; lines: THREE.BufferGeometry | null }>();
+interface Volume { body: THREE.BufferGeometry; windows: THREE.BufferGeometry | null; lines: THREE.BufferGeometry | null; frames: THREE.BufferGeometry | null; roofs: THREE.BufferGeometry | null }
+const volCache = new Map<string, Volume>();
 
 /** Path box (y down, base at 100) → panel space: x centred, y up from the base, z backwards. */
 function toPanelSpace(geo: THREE.BufferGeometry, w: number, h: number, zScale: number) {
@@ -55,9 +56,9 @@ function toPanelSpace(geo: THREE.BufferGeometry, w: number, h: number, zScale: n
 }
 
 /** Diorama volume: the silhouette extruded with a soft bevel, plus cut windows as closed ink shapes. */
-function volume(path: string, ink: string | undefined, w: number, h: number, depth: number) {
+function volume(path: string, ink: string | undefined, w: number, h: number, depth: number, box = false): Volume {
   const bev = craft() ? 0.22 : 0.8; // paper craft: crisp folded edges instead of a soft toy bevel
-  const key = `${path}|${ink}|${w}|${h}|${depth}|${bev}`;
+  const key = `${path}|${ink}|${w}|${h}|${depth}|${bev}|${box}`;
   const hit = volCache.get(key);
   if (hit) return hit;
   const loader = new SVGLoader();
@@ -85,13 +86,55 @@ function volume(path: string, ink: string | undefined, w: number, h: number, dep
       if (merged) { lines = toPanelSpace(merged, w, h, 0); lines.translate(0, 0, bev * (depth / D) + 0.0006); lines.userData.cached = true; }
     }
   }
+  // paper craft boxes (a building's body): pale frames behind the windows, the faces that look up split off as
+  // the roof's own group, and a roof card laid over every top edge with a small overhang
+  let frames: THREE.BufferGeometry | null = null, roofs: THREE.BufferGeometry | null = null;
+  if (box) {
+    if (ink) {
+      const fr = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${ink}"/></svg>`).paths
+        .flatMap((p) => { p.subPaths = p.subPaths.filter((sp) => sp.autoClose); return p.toShapes(); })
+        .map((sh) => {
+          const g = new THREE.ExtrudeGeometry(sh, { depth: 1, bevelEnabled: false, curveSegments: 4 }); g.computeBoundingBox();
+          const b = g.boundingBox!, cx = (b.min.x + b.max.x) / 2, cy = (b.min.y + b.max.y) / 2, m = 1.5;
+          return g.translate(-cx, -cy, 0).scale(1 + (2 * m) / Math.max(1, b.max.x - b.min.x), 1 + (2 * m) / Math.max(1, b.max.y - b.min.y), 1).translate(cx, cy, 0);
+        });
+      if (fr.length) { frames = toPanelSpace(mergeGeometries(fr)!, w, h, 0.001); frames.translate(0, 0, bev * (depth / D) + 0.0002); frames.userData.cached = true; }
+    }
+    // regroup: 0 faces, 1 walls, 2 roof (side faces whose normal points up)
+    const pos = body.attributes.position as THREE.BufferAttribute, nor = body.attributes.normal as THREE.BufferAttribute, uvA = body.attributes.uv as THREE.BufferAttribute;
+    const buckets: number[][] = [[], [], []];
+    for (const gr of body.groups) for (let i = gr.start; i < gr.start + gr.count; i += 3) buckets[gr.materialIndex === 0 ? 0 : nor.getY(i) > 0.3 ? 2 : 1].push(i);
+    const order = buckets.flat(), P = new Float32Array(order.length * 9), N = new Float32Array(order.length * 9), U = new Float32Array(order.length * 6);
+    order.forEach((i, k) => { for (let j = 0; j < 3; j++) {
+      P.set([pos.getX(i + j), pos.getY(i + j), pos.getZ(i + j)], k * 9 + j * 3); N.set([nor.getX(i + j), nor.getY(i + j), nor.getZ(i + j)], k * 9 + j * 3); U.set([uvA.getX(i + j), uvA.getY(i + j)], k * 6 + j * 2);
+    } });
+    body.setAttribute('position', new THREE.BufferAttribute(P, 3)); body.setAttribute('normal', new THREE.BufferAttribute(N, 3)); body.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+    body.clearGroups(); let at = 0; buckets.forEach((b, m) => { body.addGroup(at, b.length * 3, m); at += b.length * 3; });
+    // roof cards
+    const slabs: THREE.BufferGeometry[] = [], o = 0.0075, th = 0.0035;
+    for (const sh of shapes) {
+      const pts = sh.getPoints(8).map((p) => new THREE.Vector2((p.x / 100 - 0.5) * w, (1 - p.y / 100) * h));
+      let area = 0; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length]; area += p.x * q.y - q.x * p.y; });
+      pts.forEach((p, i) => {
+        const q = pts[(i + 1) % pts.length], e = q.clone().sub(p), len = e.length();
+        if (len < Math.max(0.012, w * 0.12)) return;
+        const n = new THREE.Vector2(e.y, -e.x).multiplyScalar((area > 0 ? 1 : -1) / len);
+        if (n.y < 0.35) return;
+        const g = new THREE.BoxGeometry(len + 2 * o, th, depth + 2 * o);
+        g.rotateZ(Math.atan2(e.y, e.x)); g.translate((p.x + q.x) / 2 + n.x * th * 0.45, (p.y + q.y) / 2 + n.y * th * 0.45, -depth / 2);
+        slabs.push(g);
+      });
+    }
+    if (slabs.length) { roofs = mergeGeometries(slabs)!; roofs.userData.cached = true; }
+  }
   body.userData.cached = true;
   if (windows) windows.userData.cached = true;
-  const v = { body, windows, lines };
+  const v = { body, windows, lines, frames, roofs };
   volCache.set(key, v);
   return v;
 }
 
+const WHITE = new THREE.Color('#FFFFFF');
 const shade = (hex: string, toward: string, k: number) => new THREE.Color(hex).lerp(new THREE.Color(toward), k);
 
 const colorOf = (t: Theme, slot: ColorSlot) =>
@@ -108,11 +151,17 @@ function buildPanels(panels: PanelDef[], slot: { x: number; d: number; scale?: n
     if (t.look) {
       const terrain = p.w > 2;
       const base = p.hex ?? colorOf(t, p.color);
-      const v = volume(p.path, terrain ? undefined : p.ink, w, h, terrain ? 0.006 : FOOT * 0.13);
-      // paper craft: coloured card with a pale core showing on every cut edge (extrude groups: 0 faces, 1 sides)
+      const box = craft() && !terrain && !!p.deep;
+      const v = volume(p.path, terrain ? undefined : p.ink, w, h, terrain ? 0.006 : box ? p.deep! * FOOT * k : craft() ? 0.008 : FOOT * 0.13, box);
+      // paper craft: coloured card with a pale core showing on every cut edge (extrude groups: 0 faces, 1 sides);
+      // a box is the same card all round, its upward faces in the roof's colour
+      const roof = p.roof ?? shade(base, t.palette.shadow, 0.16);
       mesh = new THREE.Mesh(v.body, !craft() ? new THREE.MeshStandardMaterial({ color: base, roughness: 0.82, metalness: 0 })
-        : terrain ? paperMaterial({ color: base, grain: 1.6 })
+        : terrain ? [paperMaterial({ color: base, grain: 1.6 }), paperMaterial({ color: shade(base, '#FFFFFF', 0.5), grain: 1.2 })]
+        : box ? [paperMaterial({ color: base, grain: 1.8 }), paperMaterial({ color: base, grain: 1.8 }), paperMaterial({ color: roof, grain: 1.8 })]
         : [paperMaterial({ color: base, grain: 1.8 }), paperMaterial({ color: shade(base, '#FFFFFF', 0.72), grain: 1.2 })]);
+      if (v.frames) mesh.add(new THREE.Mesh(v.frames, paperMaterial({ color: shade(base, '#FFFFFF', 0.8), grain: 1.2 })));
+      if (v.roofs) { const r = new THREE.Mesh(v.roofs, paperMaterial({ color: roof, grain: 1.8 })); r.castShadow = true; r.receiveShadow = true; mesh.add(r); }
       if (v.lines) mesh.add(new THREE.Mesh(v.lines, new THREE.MeshStandardMaterial({ color: shade(base, t.palette.shadow, 0.3), roughness: 0.95, side: THREE.DoubleSide })));
       if (v.windows) {
         const winMat = new THREE.MeshStandardMaterial({ color: shade(base, t.palette.shadow, craft() ? 0.5 : 0.28), roughness: 0.9, emissive: '#FFD27A', emissiveIntensity: 0 });
@@ -149,6 +198,9 @@ function hitProxy(panels: PanelRig[]) {
   proxy.userData.hit = big.mesh.userData.hit;
   big.mesh.add(proxy);
 }
+
+/** Paper craft boxes are flat while the page is nearly shut and reach their depth as it opens. */
+const boxDepth = (theta: number) => Math.max(0.05, THREE.MathUtils.smoothstep(theta, 0.25, 1.3));
 
 export class StopRig {
   readonly group = new THREE.Group();
@@ -233,6 +285,7 @@ export class StopRig {
           continue;
         }
         parallelPose(a, qBEff, r.d, r.x, r.mesh.position, r.mesh.quaternion);
+        if (r.def.deep && craft()) r.mesh.scale.z = boxDepth(th); // a box unfolds to its depth as the page opens
         if (r.strut) {
           strutPose(bEff, qA, r.s, r.x, r.strut.position, r.strut.quaternion);
           r.strut.scale.set(1, Math.max(1e-4, r.d), 1);
@@ -294,16 +347,21 @@ export class DayPopups {
     this.terrain = terrainPanels({ ...t, terrain }).flatMap((p) => buildPanels([p], { x: 0, d: p.d }, t, this.group, null));
     // paper craft: cut-out trees on the land and boats on the sea, standing like the backdrop layers
     const trip = mapPages();
-    if (craft() && trip) for (const pr of dayProps(day, trip)) this.props.push(...buildPanels(PROP_PANELS[pr.kind](pr.v), { x: pr.x, d: pr.d, scale: pr.s }, t, this.group, null));
+    if (craft() && trip) for (const pr of dayProps(day, trip).props) this.props.push(...buildPanels(PROP_PANELS[pr.kind](pr.v), { x: pr.x, d: pr.d, scale: pr.s }, t, this.group, null));
   }
   /** Diorama: recolour the backdrop layers (back ridge, front ridge, sea). */
   setTerrainColors(colors: THREE.Color[]) {
-    this.terrain.forEach((r, i) => { if (colors[i]) (r.mesh.material as THREE.MeshStandardMaterial).color.copy(colors[i]); });
+    this.terrain.forEach((r, i) => {
+      if (!colors[i]) return;
+      const m = ([] as THREE.Material[]).concat(r.mesh.material) as THREE.MeshStandardMaterial[];
+      m[0].color.copy(colors[i]);
+      if (m[1]) m[1].color.copy(colors[i]).lerp(WHITE, 0.45); // paper craft: the ridge's cut edge
+    });
   }
 
   pose(a: THREE.Vector3, b: THREE.Vector3, qA: THREE.Quaternion, qB: THREE.Quaternion, theta: number, thetaMax: number, dt: number): boolean {
     let moving = false;
-    for (const r of [...this.terrain, ...this.props]) parallelPose(a, qB, r.d, r.x, r.mesh.position, r.mesh.quaternion);
+    for (const r of [...this.terrain, ...this.props]) { parallelPose(a, qB, r.d, r.x, r.mesh.position, r.mesh.quaternion); if (r.def.deep) r.mesh.scale.z = boxDepth(theta); }
     for (const r of this.rigs) moving = r.pose(a, b, qA, qB, theta, thetaMax, dt) || moving;
     return moving;
   }

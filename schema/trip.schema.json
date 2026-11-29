@@ -160,7 +160,9 @@
         "dx": { "type": "number", "minimum": -1, "maximum": 1 },
         "dz": { "type": "number", "minimum": -0.1, "maximum": 0.1 },
         "color": { "enum": [0, 1, 2, "accent", "paper", "ink"] },
-        "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+        "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "deep": { "type": "number", "minimum": 0, "maximum": 1.5 },
+        "roof": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
       }
     }
   }

@@ -3,6 +3,7 @@
 // stage.animate() keep the loop alive while they return true.
 import * as THREE from 'three';
 import type { Look } from '../types.ts';
+import { craft } from '../book/layout.ts';
 
 export type Animator = (dt: number, now: number) => boolean; // return true while still moving
 
@@ -29,6 +30,10 @@ export class Stage {
   private dirty = true;
   private running = false;
   private last = 0;
+  /** Paper craft: the frame goes through an ambient-occlusion pass (creases between the cards go dark). */
+  private composer: { render(): void; setSize(w: number, h: number): void; setPixelRatio(r: number): void } | null = null;
+  private ao: { enabled: boolean; blendIntensity: number } | null = null;
+  private aoK = 0; // the occlusion pass rests while things move (it is the costly one) and fades back in when they stop
   onResize: ((w: number, h: number) => void) | null = null;
   beforeRender: (() => void) | null = null;
 
@@ -78,6 +83,8 @@ export class Stage {
       this.scene.add(makeDesk(desk));
     }
 
+    if (look && craft() && this.quality.shadows) void this.craftPasses();
+
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(canvas);
     this.resize();
@@ -87,9 +94,34 @@ export class Stage {
     const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
+    this.composer?.setSize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.onResize?.(w, h);
+    this.invalidate();
+  }
+
+  private async craftPasses() {
+    const [{ EffectComposer }, { RenderPass }, { GTAOPass }, { OutputPass }] = await Promise.all([
+      import('three/examples/jsm/postprocessing/EffectComposer.js'), import('three/examples/jsm/postprocessing/RenderPass.js'),
+      import('three/examples/jsm/postprocessing/GTAOPass.js'), import('three/examples/jsm/postprocessing/OutputPass.js'),
+    ]);
+    const w = this.canvas.clientWidth || 1, h = this.canvas.clientHeight || 1;
+    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
+    const composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(size.x, size.y, { samples: 4, type: THREE.HalfFloatType }));
+    composer.setPixelRatio(this.quality.dpr); composer.setSize(w, h);
+    composer.addPass(new RenderPass(this.scene, this.camera));
+    const ao = new GTAOPass(this.scene, this.camera, w, h);
+    ao.updateGtaoMaterial({ radius: 0.07, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 16, distanceFallOff: 1, screenSpaceRadius: false });
+    ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, radiusExponent: 1, rings: 2, samples: 16 });
+    ao.blendIntensity = 1;
+    composer.addPass(ao);
+    composer.addPass(new OutputPass());
+    this.composer = composer;
+    this.ao = ao;
+    // printed overlays lie over the ground cards: the occlusion pass must see the cards, not the print
+    const hide = (ao as unknown as { _overrideVisibility(): void })._overrideVisibility.bind(ao), cache = (ao as unknown as { _visibilityCache: THREE.Object3D[] })._visibilityCache;
+    (ao as unknown as { _overrideVisibility(): void })._overrideVisibility = () => { hide(); this.scene.traverse((o) => { if (o.userData.noAO && o.visible) { o.visible = false; cache.push(o); } }); };
     this.invalidate();
   }
 
@@ -118,12 +150,17 @@ export class Stage {
       if (!fn(dt, now)) this.animators.delete(fn);
       this.dirty = true;
     }
+    if (this.ao) {
+      if (this.animators.size) this.aoK = 0;
+      else if (this.aoK < 1) { this.aoK = Math.min(1, this.aoK + dt * 5); this.dirty = true; }
+      this.ao.enabled = this.aoK > 0; this.ao.blendIntensity = this.aoK;
+    }
     if (this.dirty) {
       this.beforeRender?.();
-      this.renderer.render(this.scene, this.camera);
+      if (this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
       this.dirty = false;
     }
-    if (this.animators.size) requestAnimationFrame(this.frame);
+    if (this.animators.size || (this.ao && this.aoK < 1)) requestAnimationFrame(this.frame);
     else this.running = false;
   };
 }

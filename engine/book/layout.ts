@@ -1,6 +1,7 @@
 // Page geometry and the shared layout used by both the printed art and the
 // pop-up rig, so a stop's label always sits under its model.
 import type { Day, Stop, Trip } from '../types.ts';
+import { archetypePanels } from '../popups/archetypes.ts';
 
 export const S = 1.0;        // spine length (page width on mobile), world units
 export const E = 0.78;       // page extent from the spine
@@ -13,7 +14,27 @@ export const K = PX / S;     // pixels per world unit
  * Map pages also give ax/ad, the stop's true point on the map when the model had to step aside,
  * and edge: the model stands at the page edge for a place beyond it (a stop on the drive).
  */
-export interface StopSlot { stop: Stop; index: number; x: number; d: number; scale: number; ax?: number; ad?: number; edge?: boolean }
+export interface StopSlot { stop: Stop; index: number; x: number; d: number; scale: number; ax?: number; ad?: number; edge?: boolean; ext?: Extent }
+/** A model's reach around its slot (world units): left/right of x, height, depth behind and in front of d. */
+export interface Extent { l: number; r: number; h: number; back: number; front: number }
+/** How far behind a standing model the floor is hidden from the reader, per unit of the model's height. */
+export const HIDE = 1.1;
+
+function extentOf(day: Day, index: number, scale: number, trip: Trip): Extent {
+  const stop = day.stops[index], di = trip.days.indexOf(day);
+  const variant = di + day.stops.slice(0, index).filter((s) => s.archetype === stop.archetype).length;
+  const e: Extent = { l: 0, r: 0, h: 0, back: 0.01, front: 0 };
+  for (const p of archetypePanels(stop.archetype, variant)) {
+    if (p.hinge === 'layer') continue;
+    const w = p.w * FOOT * scale, c = (p.dx ?? 0) * FOOT * scale, dz = (p.dz ?? 0) * scale;
+    e.l = Math.min(e.l, c - w / 2); e.r = Math.max(e.r, c + w / 2);
+    e.h = Math.max(e.h, p.h * FOOT * scale * 2);
+    e.back = Math.max(e.back, (p.deep ?? 0) * FOOT * scale - dz); e.front = Math.max(e.front, dz);
+  }
+  return e;
+}
+/** Rough width of a stop's printed name (two lines when long), world units. */
+export const nameWidth = (name: string) => { const n = name.length; return (n > 15 ? Math.ceil(n / 2) + 2 : n) * 0.0155 + 0.03; };
 
 // ── map pages ───────────────────────────────────────────────────────
 // With map pages on, each day's floor is a map of that day: models stand where the places are.
@@ -30,7 +51,7 @@ export const craft = () => craftOn;
 type LL = { lat: number; lng: number };
 /** north: the direction of north on the page, as an angle from "away from the reader" (radians, clockwise) */
 export interface MapFrame { proj(p: LL): [number, number]; center: LL; north: number }
-const MAP_X = 0.36, MAP_D0 = 0.14, MAP_D1 = 0.68; // usable floor: |x| <= MAP_X, d in [MAP_D0, MAP_D1]
+const MAP_X = 0.37, MAP_D0 = 0.15, MAP_D1 = 0.66; // usable floor: |x| <= MAP_X, d in [MAP_D0, MAP_D1]
 const kmBetween = (a: LL, b: LL) => {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
@@ -93,6 +114,7 @@ function dayMapLayout(day: Day, trip: Trip): StopSlot[] {
     const [x, d] = f.proj(stop);
     return { stop, index, scale, x, d, ax: x, ad: d };
   });
+  for (const s of slots) s.ext = extentOf(day, s.index, scale, trip);
   // relax overlaps: models side by side need about a footprint between them, one behind the other needs depth
   const minX = w + 0.02, minD = 0.2;
   for (let it = 0; it < 160; it++) {
@@ -106,9 +128,21 @@ function dayMapLayout(day: Day, trip: Trip): StopSlot[] {
       if (ox * 1.2 < od) { const s = (a.x <= b.x ? -1 : 1) * (ox / 2 + 0.002); if (!a.edge) a.x += s; if (!b.edge) b.x -= s; }
       else { const s = (a.d <= b.d ? -1 : 1) * (od / 2 + 0.002); if (!a.edge) a.d += s; if (!b.edge) b.d -= s; }
     }
+    // a model standing nearer the reader hides the floor behind it: the name printed in front of a model
+    // further back must stay clear of it, so the two step apart sideways
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      const fr = slots[i], bk = slots[j], gap = fr.d - bk.d;
+      if (i === j || gap <= 0.03 || gap > fr.ext!.back + fr.ext!.h * HIDE + 0.1) continue;
+      const half = nameWidth(bk.stop.name) / 2;
+      const ox = Math.min(bk.x + half, fr.x + fr.ext!.r) - Math.max(bk.x - half, fr.x + fr.ext!.l) - 0.05; // the name can slide a little
+      if (ox <= 0) continue;
+      moved = true;
+      const s = (fr.x + (fr.ext!.l + fr.ext!.r) / 2 >= bk.x ? 1 : -1) * Math.min(0.012, ox / 2);
+      if (!fr.edge) fr.x += s; if (!bk.edge) bk.x -= s;
+    }
     for (const s of slots) {
       if (!s.edge && s.ax != null && s.ad != null) { s.x += (s.ax - s.x) * 0.02; s.d += (s.ad - s.d) * 0.02; } // drift back toward the true point
-      s.x = Math.max(-MAP_X, Math.min(MAP_X, s.x));
+      s.x = Math.max(-0.47 - s.ext!.l, Math.min(0.47 - s.ext!.r, Math.max(-MAP_X, Math.min(MAP_X, s.x))));
       s.d = Math.max(MAP_D0, Math.min(MAP_D1, s.d));
     }
     if (!moved && it > 20) break;

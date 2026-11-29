@@ -14,14 +14,22 @@ const CARDS = ['#EBD9BE', '#F2CDB6', '#CFE0EC', '#EFD9A0'];
 const ROOFS = ['#E58A6E', '#7FB7B0', '#D9A441', '#C97B84'];
 const PINE = 'M45,100 V86 H16 L36,58 H24 L50,0 L76,58 H64 L84,86 H55 V100 Z';
 
+const CROWN = 'M50,6 C70,2 90,18 86,38 C98,50 86,70 66,66 C54,78 30,74 24,60 C6,56 6,32 22,24 C26,10 40,4 50,6 Z';
+const darker = (hex: string, k: number) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - k)).toString(16).padStart(2, '0')).join('');
+
 export const PROP_PANELS: Record<PropKind, (v: number) => PanelDef[]> = {
-  tree: (v) => [{ hinge: 'parallel', path: TREE, w: 0.3, h: 0.22, color: 1, hex: GREENS[v % GREENS.length] }],
-  pine: (v) => [{ hinge: 'parallel', path: PINE, w: 0.2, h: 0.3, color: 1, hex: GREENS[(v + 2) % GREENS.length] }],
+  // two cards: a darker crown on its trunk, a lighter one glued in front, lower and to one side
+  tree: (v) => [
+    { hinge: 'parallel', path: TREE, w: 0.34, h: 0.27, color: 1, hex: darker(GREENS[v % GREENS.length], 0.14) },
+    { hinge: 'parallel', path: CROWN, w: 0.24, h: 0.2, dz: 0.007, dx: v % 2 ? 0.07 : -0.07, color: 1, hex: GREENS[(v + 1) % GREENS.length] },
+  ],
+  pine: (v) => [
+    { hinge: 'parallel', path: PINE, w: 0.22, h: 0.33, color: 1, hex: darker(GREENS[(v + 2) % GREENS.length], 0.16) },
+    { hinge: 'parallel', path: 'M50,14 L74,58 H62 L80,84 H20 L38,58 H26 Z', w: 0.2, h: 0.27, dz: 0.007, color: 1, hex: GREENS[(v + 2) % GREENS.length] },
+  ],
   house: (v) => [
-    { hinge: 'parallel', path: 'M10,100 V42 H90 V100 Z', w: 0.36, h: 0.2, color: 'paper', hex: CARDS[v % CARDS.length],
-      ink: 'M20,54 h14 v16 h-14 Z M43,54 h14 v16 h-14 Z M66,54 h14 v16 h-14 Z M43,78 h14 v22 h-14 Z' },
-    // the roof: a second card glued in front of the wall's top (it floats in its box, no base on the floor)
-    { hinge: 'parallel', path: v % 2 ? 'M2,46 L16,10 H84 L98,46 Z' : 'M2,46 L50,6 L98,46 Z', w: 0.36, h: 0.2, dz: 0.004, color: 'accent', hex: ROOFS[v % ROOFS.length] },
+    { hinge: 'parallel', path: v % 2 ? 'M10,100 V46 L50,14 L90,46 V100 Z' : 'M8,100 V50 L26,22 H74 L92,50 V100 Z', w: 0.4, h: 0.21, color: 'paper', hex: CARDS[v % CARDS.length], deep: 0.3, roof: ROOFS[v % ROOFS.length],
+      ink: 'M20,58 h14 v14 h-14 Z M66,58 h14 v14 h-14 Z M43,76 h14 v24 h-14 Z' },
   ],
   boat: (v) => [
     { hinge: 'parallel', path: 'M50,0 V76 H92 Z M44,12 V76 H12 Z', w: 0.3, h: 0.3, color: 'paper', hex: '#FFFFFF' },
@@ -41,7 +49,13 @@ const segDist = (px: number, py: number, ax: number, ay: number, bx: number, by:
   return Math.hypot(px - (ax + u * dx), py - (ay + u * dy));
 };
 
-export function dayProps(day: Day, trip: Trip): Prop[] {
+export interface Park { x: number; d: number; r: number; seed: number }
+const memo = new WeakMap<Day, { props: Prop[]; parks: Park[] }>();
+
+/** The day's scenery: green park cards with groves of trees, little clusters of houses, boats on the sea. */
+export function dayProps(day: Day, trip: Trip): { props: Prop[]; parks: Park[] } {
+  const hit = memo.get(day);
+  if (hit) return hit;
   const f = dayMapFrame(day, trip);
   const slots = dayLayout(day);
   const water = daySea(day, trip);
@@ -59,31 +73,64 @@ export function dayProps(day: Day, trip: Trip): Prop[] {
   const boxes = (mapBoxes.get(day) ?? []).map((b) => ({ x0: b.x0 / K - S / 2, x1: b.x1 / K - S / 2, d0: b.y0 / K, d1: b.y1 / K }));
   const shore = water?.shore.map(([px, py]) => [px / K - S / 2, py / K] as const) ?? [];
   const fromShore = (x: number, d: number) => shore.reduce((m, p) => Math.min(m, Math.hypot(p[0] - x, p[1] - d)), Infinity);
-  const free = (x: number, d: number) =>
-    !slots.some((s) => Math.abs(x - s.x) < (FOOT * s.scale) / 2 + 0.04 && d > s.d - 0.1 && d < s.d + 0.12) // around a model
-    && !nearRoute(x, d, 0.05)
+  const onPage = (x: number, d: number, m = 0.03) => Math.abs(x) < S / 2 - m && d > 0.05 && d < E - m;
+  const free = (x: number, d: number) => onPage(x, d)
+    && !slots.some((s) => Math.abs(x - s.x) < (FOOT * s.scale) / 2 + 0.045 && d > s.d - 0.13 && d < s.d + 0.12) // around a model
+    && !nearRoute(x, d, 0.04)
     // printed text: not on it, nor just in front of it (a standing prop hides the floor behind it)
-    && !boxes.some((b) => x > b.x0 - 0.03 && x < b.x1 + 0.03 && d > b.d0 - 0.02 && d < b.d1 + 0.08)
+    && !boxes.some((b) => x > b.x0 - 0.025 && x < b.x1 + 0.025 && d > b.d0 - 0.02 && d < b.d1 + 0.085)
     && !(x < -S / 2 + 0.17 && d > E - 0.16); // the compass
+  const dry = (x: number, d: number) => free(x, d) && !wet(x, d) && fromShore(x, d) > 0.035;
+  /** How wide a circle of open land fits here (0 when the point itself is taken). */
+  const room = (x: number, d: number) => {
+    if (!dry(x, d)) return 0;
+    let r = 0.025;
+    for (; r < 0.11; r += 0.0125) for (let k = 0; k < 8; k++) if (!dry(x + Math.cos(k * 0.785) * r * 1.2, d + Math.sin(k * 0.785) * r * 0.8)) return r - 0.0125;
+    return r;
+  };
 
   const r = rng(day.date.split('-').reduce((a, n) => a * 31 + +n, 7));
-  const out: Prop[] = [];
-  const step = 0.075;
-  for (let d = 0.06; d < E - 0.05; d += step) {
-    for (let x = -0.46; x < 0.46; x += step) {
-      const jx = x + (r() - 0.5) * step * 0.8, jd = d + (r() - 0.5) * step * 0.8;
-      const roll = r();
-      if (wet(jx, jd)) {
-        if (out.filter((p) => p.kind === 'boat').length < 2 && roll < 0.12 && fromShore(jx, jd) > 0.07 && free(jx, jd)) out.push({ kind: 'boat', x: jx, d: jd, s: 0.9 + r() * 0.3, v: out.length });
-        continue;
+  const props: Prop[] = [], parks: Park[] = [];
+  // a park under every green stop
+  for (const s of slots) if (/playground|tree|park/.test(s.stop.archetype)) parks.push({ x: s.x, d: s.d - 0.015, r: 0.105, seed: s.index });
+
+  // open spots, widest first
+  const spots: { x: number; d: number; r: number }[] = [];
+  for (let d = 0.08; d < E - 0.05; d += 0.03) for (let x = -0.46; x <= 0.46; x += 0.03) { const w = room(x, d); if (w >= 0.035) spots.push({ x, d, r: w }); }
+  spots.sort((a, b) => b.r - a.r || a.d - b.d);
+  const taken: { x: number; d: number; r: number }[] = [];
+  const far = (x: number, d: number, gap: number) => taken.every((t) => Math.hypot(t.x - x, t.d - d) > t.r + gap);
+  let groves = 0, hamlets = 0;
+  for (const sp of spots) {
+    if (!far(sp.x, sp.d, sp.r + 0.02)) continue;
+    const grove = hamlets >= groves || sp.r > 0.08;
+    if (grove ? groves >= 4 : hamlets >= 4) continue;
+    taken.push(sp);
+    if (grove) {
+      groves++;
+      parks.push({ x: sp.x, d: sp.d, r: sp.r * 0.95, seed: r() * 6 });
+      const n = sp.r > 0.07 ? 5 : sp.r > 0.05 ? 3 : 2;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2 + r(), rr = n === 2 ? sp.r * 0.45 : k === 0 ? 0 : sp.r * 0.62;
+        const x = sp.x + Math.cos(a) * rr * 1.2, d = sp.d + Math.sin(a) * rr * 0.75;
+        if (dry(x, d)) props.push({ kind: r() < 0.3 ? 'pine' : 'tree', x, d, s: 0.8 + r() * 0.35, v: Math.floor(r() * 4) });
       }
-      if (roll < 0.55 || !free(jx, jd) || fromShore(jx, jd) < 0.03) continue;
-      if (out.some((p) => Math.hypot(p.x - jx, p.d - jd) < 0.05)) continue;
-      const nearStop = slots.some((s) => Math.hypot(s.x - jx, s.d - jd) < 0.2);
-      const pick = r(), v = Math.floor(r() * 4);
-      if (nearStop && pick < 0.45) out.push({ kind: 'house', x: jx, d: jd, s: 0.7 + r() * 0.25, v });
-      else out.push({ kind: pick > 0.8 ? 'pine' : 'tree', x: jx, d: jd, s: 0.65 + r() * 0.3, v });
+    } else {
+      hamlets++;
+      const n = sp.r > 0.055 ? 3 : 2;
+      for (let k = 0; k < n; k++) {
+        const x = sp.x + (k - (n - 1) / 2) * 0.062 + (r() - 0.5) * 0.01, d = sp.d + (k % 2 ? 0.022 : -0.012);
+        if (dry(x, d)) props.push({ kind: 'house', x, d, s: 0.62 + r() * 0.2, v: Math.floor(r() * 4) });
+      }
+      if (dry(sp.x - 0.07 - n * 0.02, sp.d + 0.02)) props.push({ kind: 'tree', x: sp.x - 0.07 - n * 0.02, d: sp.d + 0.02, s: 0.7, v: Math.floor(r() * 4) });
     }
   }
-  return out.slice(0, 18);
+  // boats out at sea
+  for (let k = 0, n = 0; k < 400 && n < 3; k++) {
+    const x = (r() - 0.5) * 0.9, d = 0.1 + r() * (E - 0.2);
+    if (wet(x, d) && fromShore(x, d) > 0.06 && free(x, d) && props.every((p) => p.kind !== 'boat' || Math.hypot(p.x - x, p.d - d) > 0.12)) { props.push({ kind: 'boat', x, d, s: 0.9 + r() * 0.3, v: n++ }); }
+  }
+  const out = { props, parks };
+  memo.set(day, out);
+  return out;
 }

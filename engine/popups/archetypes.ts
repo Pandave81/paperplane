@@ -19,6 +19,10 @@ export interface PanelDef {
   dz?: number;
   color: ColorSlot;
   hex?: string; // explicit colour (terrain layers in the diorama look)
+  /** Paper craft: the piece is a box this deep (footprint units) instead of a flat card: a building's body. */
+  deep?: number;
+  /** Paper craft: colour of the roof cards laid on the body's top edges (needs deep). */
+  roof?: string;
 }
 export interface ArchetypeDef { id: ArchetypeId; panels: PanelDef[] }
 
@@ -147,7 +151,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   'generic-building': {
     id: 'generic-building',
     panels: [
-      { hinge: 'parallel', w: 0.66, h: 0.62, color: 2,
+      { hinge: 'parallel', w: 0.66, h: 0.62, color: 2, deep: 0.5, roof: '#E07A5F',
         path: 'M10,100 V34 L50,12 L90,34 V100 Z',
         ink: 'M24,46 h10 v12 h-10 z M45,46 h10 v12 h-10 z M66,46 h10 v12 h-10 z M24,68 h10 v12 h-10 z M66,68 h10 v12 h-10 z M44,100 V72 h12 V100' },
     ],
@@ -156,7 +160,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   cafe: {
     id: 'cafe',
     panels: [
-      { hinge: 'parallel', w: 0.6, h: 0.5, color: 'paper',
+      { hinge: 'parallel', w: 0.6, h: 0.5, color: 'paper', deep: 0.42, roof: '#8FB8C9',
         path: 'M10,100 V24 H6 V16 H94 V24 H90 V100 Z',
         ink: 'M22,32 h14 v14 h-14 z M43,32 h14 v14 h-14 z M64,32 h14 v14 h-14 z M18,74 h36 v22 h-36 z M62,72 h16 v28 h-16 z' },
       // striped awning over the shop window: same box as the facade, floating at its height
@@ -222,7 +226,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   restaurant: {
     id: 'restaurant',
     panels: [
-      { hinge: 'parallel', w: 0.8, h: 0.55, color: 0,
+      { hinge: 'parallel', w: 0.8, h: 0.55, color: 0, deep: 0.5, roof: '#C8553D',
         path: 'M8,100 V42 H2 L50,12 L80,30.75 V18 H88 V35.75 L98,42 H92 V100 Z',
         ink: 'M46,30 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 z M20,48 h12 v14 h-12 z M44,48 h12 v14 h-12 z M68,48 h12 v14 h-12 z M16,82 h16 v12 h-16 z M68,82 h16 v12 h-16 z M42,80 h16 v20 h-16 z' },
       { hinge: 'parallel', w: 0.8, h: 0.55, dz: 0.02, color: 1,
@@ -249,7 +253,7 @@ const VARIANTS: Record<string, PanelDef[][]> = {
   restaurant: [
     // osteria: flat cornice, arched door, short awning, a potted tree out front
     [
-      { hinge: 'parallel', w: 0.78, h: 0.58, color: 2,
+      { hinge: 'parallel', w: 0.78, h: 0.58, color: 2, deep: 0.45, roof: '#C8553D',
         path: 'M6,100 V30 H2 V22 H98 V30 H94 V100 Z',
         ink: 'M18,38 h14 v16 h-14 z M43,38 h14 v16 h-14 z M68,38 h14 v16 h-14 z M40,100 V82 Q50,70 60,82 V100 Z M14,80 h18 v14 h-18 z M68,80 h18 v14 h-18 z' },
       { hinge: 'parallel', w: 0.78, h: 0.58, dz: 0.02, color: 'accent',
@@ -260,7 +264,7 @@ const VARIANTS: Record<string, PanelDef[][]> = {
     ],
     // trattoria: low hipped roof, timber pergola, sign on the right
     [
-      { hinge: 'parallel', w: 0.92, h: 0.46, color: 1,
+      { hinge: 'parallel', w: 0.92, h: 0.46, color: 1, deep: 0.5, roof: '#E9C46A',
         path: 'M6,100 V46 L20,24 H80 L94,46 V100 Z',
         ink: 'M24,33 h52 v3 h-52 z M16,56 h12 v14 h-12 z M72,56 h12 v14 h-12 z M42,100 V62 h16 V100 Z' },
       { hinge: 'parallel', w: 0.92, h: 0.46, dz: 0.05, color: 'paper',
@@ -273,7 +277,7 @@ const VARIANTS: Record<string, PanelDef[][]> = {
   cafe: [
     // pasticceria: curved Liberty top, arched shop windows, short awning, the table in the other colour
     [
-      { hinge: 'parallel', w: 0.6, h: 0.52, color: 2,
+      { hinge: 'parallel', w: 0.6, h: 0.52, color: 2, deep: 0.42, roof: '#B5838D',
         path: 'M10,100 V28 Q50,6 90,28 V100 Z',
         ink: 'M22,36 h14 v12 h-14 z M43,30 h14 v14 h-14 z M64,36 h14 v12 h-14 z M14,100 V80 Q25,68 36,80 V100 Z M64,100 V80 Q75,68 86,80 V100 Z M42,100 V74 h16 V100 Z' },
       { hinge: 'parallel', w: 0.6, h: 0.52, dz: 0.02, color: 0,

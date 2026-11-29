@@ -1,7 +1,7 @@
 // Printed page art, drawn on 2D canvases and mapped onto the leaves.
 // Everything here is "ink on paper": flat colour, no gradients, slight wobble.
 import type { Day, Theme, Trip } from '../types.ts';
-import { craft, dayLayout, dayMapFrame, mapPages, E, FOOT, K, PX, S, WALL } from './layout.ts';
+import { craft, dayLayout, dayMapFrame, mapPages, E, FOOT, HIDE, K, PX, S, WALL } from './layout.ts';
 import { fmtDayLong, fmtRange, daysUntil } from '../core/time.ts';
 
 export interface WeatherDay { min: number; max: number; code: number; rainMax: number; kind: 'forecast' | 'climate'; ageH?: number }
@@ -569,7 +569,7 @@ export const nameBoxes = new WeakMap<Day, { x0: number; y0: number; x1: number; 
 export const mapBoxes = new WeakMap<Day, { x0: number; y0: number; x1: number; y1: number }[]>();
 
 /** The day's sea on the floor canvas (px): the coast densified and projected, closed on the side away from the base. */
-export function daySea(day: Day, trip: Trip): { sea: Path2D; shore: (readonly [number, number])[] } | null {
+export function daySea(day: Day, trip: Trip): { sea: Path2D; shore: (readonly [number, number])[]; land(shift?: number): (readonly [number, number])[] } | null {
   const coast = trip.map?.coast ?? [];
   if (coast.length < 2) return null;
   const f = dayMapFrame(day, trip);
@@ -583,19 +583,30 @@ export function daySea(day: Day, trip: Trip): { sea: Path2D; shore: (readonly [n
   const far = 6 * (PX + H);
   const onward = (a: Pt, b: Pt): Pt => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + ((b[0] - a[0]) / l) * far, b[1] + ((b[1] - a[1]) / l) * far]; };
   const s0 = onward(shore[1], shore[0]), s1 = onward(shore[shore.length - 2], shore[shore.length - 1]);
-  const side = (turn: 1 | -1) => {
-    const p = new Path2D();
-    [s0, ...shore, s1].forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+  const ring = (turn: 1 | -1, line: Pt[] = shore): Pt[] => {
+    const pts: Pt[] = [s0, ...line, s1];
     const a0 = Math.atan2(s1[1] - H / 2, s1[0] - PX / 2), a1 = Math.atan2(s0[1] - H / 2, s0[0] - PX / 2);
     const da = ((((a1 - a0) * turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * turn;
-    for (let k = 0; k <= 32; k++) { const a = a0 + (da * k) / 32; p.lineTo(PX / 2 + Math.cos(a) * 2 * far, H / 2 + Math.sin(a) * 2 * far); }
-    p.closePath();
-    return p;
+    for (let k = 0; k <= 32; k++) { const a = a0 + (da * k) / 32; pts.push([PX / 2 + Math.cos(a) * 2 * far, H / 2 + Math.sin(a) * 2 * far]); }
+    return pts;
   };
+  const path = (pts: Pt[]) => { const p = new Path2D(); pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };
   const [bx, by] = P(trip.base);
   const probe = document.createElement('canvas').getContext('2d')!;
-  const sea = [side(1), side(-1)].find((p) => !probe.isPointInPath(p, bx, by)) ?? side(1);
-  return { sea, shore };
+  const seaTurn: 1 | -1 = probe.isPointInPath(path(ring(1)), bx, by) ? -1 : 1;
+  const sea = path(ring(seaTurn));
+  // the land's outline (far beyond the page: clip it), its shore pushed `shift` px out to sea for a beach layer
+  const land = (shift = 0): Pt[] => {
+    if (!shift) return ring(seaTurn === 1 ? -1 : 1);
+    const moved = shore.map((p, i): Pt => {
+      const a = shore[Math.max(0, i - 1)], b = shore[Math.min(shore.length - 1, i + 1)];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;
+      const out = probe.isPointInPath(sea, p[0] + nx * 6, p[1] + ny * 6) ? 1 : -1;
+      return [p[0] + nx * out * shift, p[1] + ny * out * shift];
+    });
+    return ring(seaTurn === 1 ? -1 : 1, moved);
+  };
+  return { sea, shore, land };
 }
 
 function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme | undefined) {
@@ -613,7 +624,8 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     const { sea, shore } = water;
     const edge = () => { g.beginPath(); shore.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
     if (craft()) {
-      // cut card: a deep blue sheet under the land, the land's cut edge casting a soft shadow on it
+      // the sea and the land are real cards (book/ground.ts): nothing to print
+    } else if (craft()) {
       g.fillStyle = t?.look?.sea ? shadeHex(t.look.sea, -0.18) : '#4F78C8'; g.fill(sea);
       g.save(); g.clip(sea);
       edge(); g.strokeStyle = 'rgba(16,30,70,0.16)'; g.lineWidth = 70; g.stroke();
@@ -631,12 +643,13 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
   // a standing model hides the strip of floor behind it (toward the spine): text must keep out of it
   type Box = { x0: number; y0: number; x1: number; y1: number };
   const hidden: Box[] = slots.map((s) => {
-    const [x, y] = at(s), half = FOOT * s.scale * K * 0.62 + 36;
+    const [x, y] = at(s), e = s.ext, half = FOOT * s.scale * K * 0.62 + 36;
+    if (e) return { x0: x + e.l * K - 22, x1: x + e.r * K + 22, y0: y - (e.back + e.h * HIDE + 0.015) * K, y1: y + e.front * K + 14 };
     return { x0: x - half, x1: x + half, y0: y - px(0.34), y1: y + 45 };
   });
   const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
   const placed: Box[] = [];
-  const cost = (b: Box) => hidden.reduce((a, h) => a + overlap(b, h), 0) * 3 + placed.reduce((a, h) => a + overlap(b, h), 0) * 4
+  const cost = (b: Box) => hidden.reduce((a, h) => a + overlap(b, h), 0) * 8 + placed.reduce((a, h) => a + overlap(b, h), 0) * 4
     + (b.x0 < 10 || b.x1 > PX - 10 || b.y0 < 10 || b.y1 > H - 10 ? 1e7 : 0);
 
   // town names, quiet, behind everything else
@@ -668,10 +681,11 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     const [x, y] = at(s);
     // in front of the model; slid sideways when another model standing nearer the reader would hide it
     let box = { x0: 0, x1: 0, y0: 0, y1: 0 }, cx = x, bestC = Infinity;
-    for (const dy of [62, 92]) for (const dx of [0, -70, 70, -140, 140, -210, 210]) {
-      const c0 = Math.max(w / 2 + 8, Math.min(PX - w / 2 - 8, x + dx)), top = Math.min(H - h - 8, y + dy);
+    const front = s.ext ? s.ext.front * K + 18 : 62, mid = s.ext ? ((s.ext.l + s.ext.r) / 2) * K : 0;
+    for (const dy of [front, front + 30]) for (const dx of [0, -50, 50, -100, 100, -150, 150, -210, 210]) {
+      const c0 = Math.max(w / 2 + 8, Math.min(PX - w / 2 - 8, x + mid + dx)), top = Math.min(H - h - 8, y + dy);
       const b = { x0: c0 - w / 2, x1: c0 + w / 2, y0: top, y1: top + h };
-      const c = hidden.reduce((a, hb, k) => a + (k === si ? 0 : overlap(b, hb)), 0) * 3 + placed.reduce((a, pb) => a + overlap(b, pb), 0) * 4 + Math.abs(dx) * 25 + dy * 10;
+      const c = hidden.reduce((a, hb, k) => a + (k === si ? 0 : overlap(b, hb)), 0) * 6 + placed.reduce((a, pb) => a + overlap(b, pb), 0) * 4 + Math.abs(dx) * 25 + dy * 10;
       if (c < bestC) { bestC = c; box = b; cx = c0; }
     }
     placed.push(box);
@@ -719,10 +733,10 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     const lw = g.measureText(text).width + LEG * 1.9, lh = LEG * 1.5;
     // try points along the line, on it and to either side, and keep the one nothing covers
     let best: Pt = pointAt(0.5), bestCost = Infinity;
-    for (const fr of [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8]) {
+    for (const fr of [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8, 0.14, 0.86]) {
       const [px0, py0] = pointAt(fr);
       for (const off of [0]) { // always on the stretch it measures
-        const c = cost({ x0: px0 - lw / 2, x1: px0 + lw / 2, y0: py0 + off - lh / 2, y1: py0 + off + lh / 2 }) + Math.abs(fr - 0.5) * 4000;
+        const c = cost({ x0: px0 - lw / 2, x1: px0 + lw / 2, y0: py0 + off - lh / 2, y1: py0 + off + lh / 2 }) + Math.abs(fr - 0.5) * 2500;
         if (c < bestCost) { bestCost = c; best = [px0, py0 + off]; }
       }
     }
