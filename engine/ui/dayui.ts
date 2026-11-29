@@ -59,6 +59,11 @@ export class DayUI {
   private expanded = false;
   private dotsFor: Day | null = null;
   private collapsedBottom = 0;
+  private barH = 68; // compact bar height, measured whenever it shows
+  private mapOpen = false; // phones: the map page's full day list is open over the book
+  private mapBarH = 96;
+  private keepOpen = false; // a ‹ › step keeps the open panel open (so a second tap lands on the same button)
+  private renderedStop: string | null = null;
   onLayout: (() => void) | null = null;
   readonly trip: Trip; readonly act: DayUIActions;
 
@@ -81,39 +86,68 @@ export class DayUI {
       <div class="dui-hint"></div>
       <p class="dui-live" aria-live="polite"></p>`;
     root.append(this.el);
-    this.el.querySelector('.prev')!.addEventListener('click', () => this.act.stepDay(-1));
-    this.el.querySelector('.next')!.addEventListener('click', () => this.act.stepDay(1));
+    this.el.querySelector('.prev')!.addEventListener('click', () => { this.keepOpen = true; this.act.stepDay(-1); });
+    this.el.querySelector('.next')!.addEventListener('click', () => { this.keepOpen = true; this.act.stepDay(1); });
     const snd = this.el.querySelector<HTMLButtonElement>('.dui-sound')!;
     const paintSound = () => { const on = this.act.soundOn(); snd.innerHTML = `<span aria-hidden="true">${on ? '🔊' : '🔇'}</span><span class="dui-sound-t" aria-hidden="true"> Suoni</span>`; snd.setAttribute('aria-label', 'Suoni'); snd.setAttribute('aria-pressed', String(on)); };
     snd.addEventListener('click', () => { this.act.toggleSound(); paintSound(); });
     paintSound();
-    addEventListener('resize', () => { this.collapsedBottom = 0; this.relayout(); });
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.expanded && !this.wide()) { this.expanded = false; this.renderPanel(); this.relayout(); } });
+    // rotating between phone and side-panel layouts re-renders the panel once, in the right form
+    let wasWide = this.wide();
+    addEventListener('resize', () => {
+      this.collapsedBottom = 0;
+      const w = this.wide();
+      this.el.classList.toggle('phone', !w);
+      if (w !== wasWide) { wasWide = w; this.expanded = w; this.mapOpen = false; if (this.mode === 'day') this.renderPanel(); else if (this.mode === 'endpaper') this.showMap(); }
+      this.relayout();
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || this.wide()) return;
+      if (this.mode === 'day' && this.expanded) { this.expanded = false; this.renderPanel(); this.relayout(); }
+      else if (this.mode === 'endpaper' && this.mapOpen) { this.mapOpen = false; this.showMap(); }
+    });
   }
 
   get current(): Stop | null { return this.stop; }
 
   /** Wide screens and landscape phones use a side panel. */
-  private wide() { return innerWidth >= 900 || (innerWidth > innerHeight && innerHeight < 520); }
+  private wide() { return matchMedia('(min-width: 900px), (orientation: landscape) and (max-height: 520px)').matches; }
 
   /** Pixels covered by UI; the camera frames the book in what is left. Expanding the panel does not re-frame. */
   insets() {
     const h = innerHeight, w = innerWidth;
-    const head = this.el.querySelector('.dui-head')!.getBoundingClientRect();
-    const panel = this.el.querySelector('.dui-panel')!.getBoundingClientRect();
-    const tl = this.el.querySelector('.dui-tl')!.getBoundingClientRect();
+    // offsetTop/offsetHeight ignore the entry animation's transforms, so a mid-animation call frames the same as a settled one
+    const headEl = this.el.querySelector<HTMLElement>('.dui-head')!, pe = this.el.querySelector<HTMLElement>('.dui-panel')!, tlEl = this.el.querySelector<HTMLElement>('.dui-tl')!;
+    const headBottom = headEl.offsetTop + headEl.offsetHeight, panelTop = pe.offsetTop, panelBottom = pe.offsetTop + pe.offsetHeight, tlH = tlEl.offsetHeight;
     if (this.mode === 'cover') return { top: 40, bottom: 130, right: 0 };
-    if (this.wide()) return { top: Math.round(head.bottom + 8), bottom: this.mode === 'day' ? Math.round(h - tl.top + 8) : 24, right: Math.round(w - panel.left + 16) };
+    if (this.wide()) return { top: Math.round(headBottom + 8), bottom: this.mode === 'day' ? Math.round(h - tlEl.offsetTop + 8) : 24, right: Math.round(w - pe.offsetLeft + 16) };
     if (this.mode === 'day') {
-      if (!this.expanded || !this.collapsedBottom) this.collapsedBottom = Math.round(h - tl.top + 6);
-      return { top: Math.round(head.bottom + 6), bottom: this.collapsedBottom, right: 0 };
+      // framed for the compact bar: opening it lays the details over the book instead of shrinking it.
+      // Measured from the panel, not the timeline, whose position is still sliding when this runs.
+      if (!this.expanded) this.barH = pe.offsetHeight;
+      const barTop = this.expanded ? panelBottom - this.barH : panelTop;
+      this.collapsedBottom = Math.round(h - barTop + 12 + tlH + 6);
+      return { top: Math.round(headBottom + 6), bottom: this.collapsedBottom, right: 0 };
     }
-    const lowest = this.mode === 'pocket' && tl.height ? Math.min(tl.top, panel.top) : panel.top;
-    return { top: Math.round(head.bottom + 6), bottom: Math.round(h - lowest + 6), right: 0 };
+    if (this.mode === 'endpaper') {
+      if (!this.mapOpen) this.mapBarH = pe.offsetHeight;
+      const barTop = this.mapOpen ? panelBottom - this.mapBarH : panelTop;
+      return { top: Math.round(headBottom + 6), bottom: Math.round(h - barTop + 6), right: 0 };
+    }
+    const lowest = tlH ? Math.min(tlEl.offsetTop, panelTop) : panelTop;
+    return { top: Math.round(headBottom + 6), bottom: Math.round(h - lowest + 6), right: 0 };
   }
 
+  private enterTimer = 0;
   private setMode(m: Mode) {
-    if (this.mode !== m) { this.el.classList.remove('enter'); void this.el.offsetWidth; this.el.classList.add('enter'); }
+    if (this.mode !== m) {
+      this.el.classList.remove('enter'); void this.el.offsetWidth; this.el.classList.add('enter');
+      // cleared once played, or closing a sheet would switch the panel back to this animation and replay it
+      clearTimeout(this.enterTimer); this.enterTimer = window.setTimeout(() => this.el.classList.remove('enter'), 340);
+      if (m !== 'day') this.renderedStop = null;
+      if (m !== 'endpaper') this.mapOpen = false;
+    }
+    this.el.classList.toggle('phone', !this.wide());
     this.mode = m; this.el.dataset.mode = m;
     this.el.querySelector<HTMLElement>('.dui-head')!.inert = m === 'cover';
     if (m !== 'day') { this.el.dataset.open = 'false'; this.dotsFor = null; }
@@ -124,12 +158,15 @@ export class DayUI {
     this.syncPanelHeight();
     this.onLayout?.();
     setTimeout(() => { this.syncPanelHeight(); this.onLayout?.(); }, 460);
+    const anims = this.el.getAnimations?.({ subtree: true }) ?? [];
+    if (anims.length) Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => { this.syncPanelHeight(); this.onLayout?.(); });
   }
 
   /** The timeline rides just above the panel, whatever its height. */
   private syncPanelHeight() {
     const panel = this.el.querySelector<HTMLElement>('.dui-panel')!;
     this.el.style.setProperty('--panel-h', `${panel.offsetHeight}px`);
+    this.el.style.setProperty('--bar-h', `${this.mode === 'endpaper' ? this.mapBarH : this.barH}px`);
   }
 
   private today() { return zoned(this.trip.timezone).date; }
@@ -189,22 +226,39 @@ export class DayUI {
     this.el.querySelector('.dui-hint')!.innerHTML = '';
     const firstTime = !ls.get('paperplane:hint-pages');
     const panel = this.el.querySelector('.dui-panel') as HTMLElement;
-    panel.classList.remove('open');
-    panel.innerHTML = `<p class="dui-now">Scegli un giorno</p>
+    const focusKey = (document.activeElement as HTMLElement | null)?.closest?.('.dui-panel [data-k]')?.getAttribute('data-k') ?? null;
+    const pocketLabel = toBook ? `${toBook} da prenotare${this.travelling() ? '' : ' prima di partire'}` : 'Niente da prenotare';
+    const bar = !this.wide();
+    panel.classList.toggle('open', bar && this.mapOpen);
+    panel.classList.toggle('bar', bar && !this.mapOpen);
+    panel.classList.remove('just-opened');
+    // phones: a compact bar with one chip per day (the map's pins are tappable too); the full list opens on demand
+    const head = bar ? `<div class="dui-maphead"><p class="dui-now">${firstTime && !this.mapOpen ? 'Scegli un giorno o trascina il libro' : 'Scegli un giorno'}</p>
+        <button class="dui-listbtn" type="button" data-maplist data-k="maplist" aria-expanded="${this.mapOpen}">${this.mapOpen ? 'Chiudi' : 'Elenco'}<span class="dui-caret" aria-hidden="true"></span></button></div>` : '';
+    if (bar && !this.mapOpen) {
+      panel.innerHTML = `${head}<ol class="dui-chips">${this.trip.days.map((d, i) => `<li><button type="button" class="dui-daychip${i === ti ? ' on' : ''}"${i === ti ? ' aria-current="date"' : ''} data-day="${i}" data-k="chip-${i}" style="--c:${DAY_COLORS[i % DAY_COLORS.length]}" aria-label="Giorno ${i + 1}: ${esc(d.title)}, ${esc(shortDate(d.date))}${i === ti ? ', oggi' : ''}">${i + 1}</button></li>`).join('')}
+        <li><button type="button" class="dui-daychip pocket" data-day="${this.trip.days.length}" data-k="chip-pocket" aria-label="Prenotazioni: ${pocketLabel}">✓</button></li></ol>`;
+    } else panel.innerHTML = `${head || '<p class="dui-now">Scegli un giorno</p>'}
       ${firstTime ? `<p class="dui-tip">Puoi anche trascinare il libro: giù per andare avanti, su per tornare indietro.</p>` : ''}
       <ol class="dui-list">${this.trip.days.map((d, i) => {
         const w = this.act.weatherFor(d.date);
         const isToday = i === ti;
-        return `<li><button type="button" class="dui-row-btn${isToday ? ' on' : ''}" data-day="${i}">
+        return `<li><button type="button" class="dui-row-btn${isToday ? ' on' : ''}"${isToday ? ' aria-current="date"' : ''} data-day="${i}" data-k="row-${i}">
           <span class="dui-num" style="background:${DAY_COLORS[i % DAY_COLORS.length]}">${i + 1}</span>
           <span class="dui-row-text"><b>${esc(d.title)}${isToday ? ' <em class="dui-tag">oggi</em>' : ''}</b><small>${esc(shortDate(d.date))} · ${d.stops.length} tappe${w ? ` · ${deg(w.min)} / ${deg(w.max)}` : ''}</small></span>
           <span class="dui-chev" aria-hidden="true">›</span></button></li>`;
       }).join('')}
-      <li><button type="button" class="dui-row-btn" data-day="${this.trip.days.length}">
+      <li><button type="button" class="dui-row-btn" data-day="${this.trip.days.length}" data-k="row-pocket">
         <span class="dui-num dui-num-pocket" aria-hidden="true">✓</span>
-        <span class="dui-row-text"><b>Prenotazioni</b><small>${toBook ? `${toBook} da prenotare${this.travelling() ? '' : ' prima di partire'}` : 'Niente da prenotare'}</small></span>
+        <span class="dui-row-text"><b>Prenotazioni</b><small>${pocketLabel}</small></span>
         <span class="dui-chev" aria-hidden="true">›</span></button></li></ol>`;
     panel.querySelectorAll<HTMLButtonElement>('[data-day]').forEach((b) => b.addEventListener('click', () => this.act.goDay(+b.dataset.day!)));
+    panel.querySelector('[data-maplist]')?.addEventListener('click', () => {
+      this.mapOpen = !this.mapOpen; this.showMap();
+      if (this.mapOpen) this.guardOpen(panel);
+    });
+    panel.scrollTop = 0;
+    if (focusKey) (panel.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? panel.querySelector<HTMLElement>('[data-k="maplist"]'))?.focus({ preventScroll: true });
     this.keepFocus('.dui-panel [data-day]');
     this.relayout();
   }
@@ -221,6 +275,7 @@ export class DayUI {
     this.el.querySelector('.dui-hint')!.innerHTML = '';
     this.el.querySelector<HTMLButtonElement>('.prev')!.setAttribute('aria-label', `Torna al giorno ${this.trip.days.length}`);
     const panel = this.el.querySelector('.dui-panel') as HTMLElement;
+    panel.classList.remove('bar', 'just-opened');
     panel.classList.add('open');
     panel.innerHTML = `<p class="dui-now">${!list.length ? 'Niente da sistemare' : this.travelling() ? 'Ancora da sistemare' : 'Da sistemare prima di partire'}</p><ul class="dui-list">${list.map(({ day, stop }) => `
       <li class="dui-booking${stop.id === focusId ? ' on' : ''}" data-id="${stop.id}">
@@ -246,7 +301,12 @@ export class DayUI {
     this.setMode('day');
     this.day = day; this.dayIndex = index;
     this.el.querySelector('.dui-hint')!.innerHTML = '';
-    if (changed) { if (this.wide()) this.expanded = true; ls.set('paperplane:hint-pages', '1'); }
+    if (changed) {
+      // wide screens always show everything; on phones an open panel stays open only across a ‹ › step
+      this.expanded = this.wide() || (this.expanded && this.keepOpen);
+      ls.set('paperplane:hint-pages', '1');
+    }
+    this.keepOpen = false;
     this.renderHead();
     this.select(selected ?? this.defaultStop(day), false);
     // the control the user pressed (a map row, a booking) is gone: keep keyboard focus in the timeline
@@ -349,7 +409,8 @@ export class DayUI {
     this.renderPanel();
   }
 
-  private status(stop: Stop): { now: string; leave: string; late?: boolean } {
+  /** now: where the stop stands in time · leave: how and when to set off · short: the leave hint for the compact bar */
+  private status(stop: Stop): { now: string; leave: string; late?: boolean; short?: string } {
     const d = this.day!;
     const n = zoned(this.trip.timezone);
     const i = d.stops.indexOf(stop);
@@ -368,6 +429,7 @@ export class DayUI {
         const late = n.minutes > leaveAt;
         return {
           late: !!into && late,
+          short: into ? (late ? 'In ritardo' : `Parti alle ${fmtMin(leaveAt)}`) : undefined,
           now: `Tra ${dur(a - n.minutes)}`,
           leave: into ? (late ? `Sei in ritardo di ${dur(n.minutes - leaveAt)} · ${how}` : `Partire alle ${fmtMin(leaveAt)} · ${how}`) : '',
         };
@@ -381,8 +443,9 @@ export class DayUI {
   refreshStatus() {
     if (this.mode !== 'day' || !this.stop) return;
     const st = this.status(this.stop);
-    const now = this.el.querySelector('.dui-now .dui-st'), leave = this.el.querySelector('.dui-leave');
-    if (now) now.textContent = st.now;
+    // replace the line's contents, not the element, so a finger or keyboard focus on the bar is not lost
+    const now = this.el.querySelector('.dui-panel .dui-now'), leave = this.el.querySelector('.dui-leave');
+    if (now) now.innerHTML = this.nowLine(this.stop, st, !this.wide() && !this.expanded);
     if (leave) { leave.textContent = st.leave; leave.classList.toggle('late', !!st.late); }
     const d = this.day!, n = zoned(this.trip.timezone);
     if (n.date === d.date) this.el.querySelectorAll<HTMLButtonElement>('.dui-dot').forEach((b, j) => b.classList.toggle('past', n.minutes >= toMin(d.stops[j].time.end)));
@@ -402,13 +465,22 @@ export class DayUI {
     const rain = !s.indoor ? this.act.rainAt(s) : null;
     const wet = rain != null && rain >= 60;
     const st = this.status(s);
-    const toBook = !planB && s.booking?.required;
     const navigate = zoned(this.trip.timezone).date === d.date; // on the day: directions; before: the place card (hours, phone)
     panel.classList.toggle('open', this.expanded);
     this.el.dataset.open = String(this.expanded);
-    panel.innerHTML = `
-      <p class="dui-now">${planB ? 'Piano B · ' : ''}${toBook ? '<span class="dui-flag">Da prenotare</span> · ' : ''}<span class="dui-st">${esc(st.now)}</span>${wet && !planB ? ` · <span class="dui-rain">pioggia ${Math.round(rain!)}%</span>` : ''}</p>
-      <h2 class="dui-stop">${esc(place.name)}</h2>
+    // phones: a compact bar (time + name) that opens on tap, so the book gets the screen; wide screens show everything
+    const bar = !this.wide();
+    const nowLine = this.nowLine(s, st, bar && !this.expanded);
+    // the button is named by the stop alone (the status changes every minute and is only its description)
+    const head = bar
+      ? `<h2 class="dui-h"><button class="dui-toggle" type="button" data-toggle data-k="toggle" aria-expanded="${this.expanded}" aria-labelledby="dui-stop-name" aria-describedby="dui-stop-now">
+          <span class="dui-now" id="dui-stop-now">${nowLine}</span><span class="dui-stop" id="dui-stop-name">${esc(place.name)}</span>
+          <span class="dui-caret" aria-hidden="true"></span></button></h2>`
+      : `<p class="dui-now">${nowLine}</p><h2 class="dui-stop">${esc(place.name)}</h2>`;
+    panel.classList.toggle('bar', bar && !this.expanded);
+    if (!this.expanded) panel.classList.remove('just-opened');
+    this.el.classList.toggle('phone', bar);
+    panel.innerHTML = bar && !this.expanded ? head : `${head}
       ${st.leave ? `<p class="dui-leave${st.late ? ' late' : ''}">${esc(st.leave)}</p>` : ''}
       <p class="dui-sub">${esc(planB ? s.planB!.summary : s.summary)}</p>
       ${this.expanded ? `<div class="dui-more">
@@ -422,15 +494,40 @@ export class DayUI {
       </div>` : ''}
       <div class="dui-row">
         <a class="dui-btn primary" data-k="maps" href="${mapsUrl(place, into?.mode ?? 'walk', navigate)}" target="_blank" rel="noopener" aria-label="Google Maps, ${navigate ? 'indicazioni per' : 'scheda di'} ${esc(place.name)} (si apre fuori dal libro)">Google Maps</a>
-        ${this.wide() ? '' : `<button class="dui-btn" type="button" data-more data-k="more" aria-expanded="${this.expanded}">${this.expanded ? 'Chiudi' : 'Dettagli'}</button>`}
+
         ${s.planB ? `<button class="dui-btn${wet && !planB ? ' suggest' : ''}" type="button" data-planb data-k="planb" aria-pressed="${!!planB}">Piano B</button>` : ''}
         ${!planB && s.booking?.url ? `<a class="dui-btn" data-k="book" href="${esc(s.booking.url)}" target="_blank" rel="noopener" aria-label="Prenota ${esc(s.name)} (sito esterno)">Prenota</a>` : ''}
+        ${bar ? `<button class="dui-btn dui-close" type="button" data-toggle data-k="close" aria-label="Chiudi i dettagli"><span class="dui-caret" aria-hidden="true"></span></button>` : ''}
       </div>`;
-    panel.querySelector('[data-more]')?.addEventListener('click', () => { this.expanded = !this.expanded; this.renderPanel(); this.relayout(); });
+    panel.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
+      this.expanded = !this.expanded; this.renderPanel(); this.relayout();
+      if (this.expanded) this.guardOpen(panel);
+    }));
     panel.querySelector('[data-planb]')?.addEventListener('click', () => { const on = this.act.togglePlanB(s); this.announce(on ? `Piano B: ${s.planB!.name}` : `Piano A: ${s.name}`); this.renderHead(); this.renderPanel(); });
     panel.querySelectorAll<HTMLButtonElement>('[data-stop]').forEach((b) => b.addEventListener('click', () => this.act.select(d.stops[+b.dataset.stop!])));
-    if (focusKey) panel.querySelector<HTMLElement>(`[data-k="${focusKey}"]`)?.focus({ preventScroll: true });
+    // a new stop (or day) starts at the top of the open panel; plan B and minute refreshes keep the scroll
+    if (this.renderedStop !== s.id) { panel.scrollTop = 0; this.renderedStop = s.id; }
+    // keep keyboard focus: the same control if it still exists, else the bar that reopens what just closed
+    if (focusKey) (panel.querySelector<HTMLElement>(`[data-k="${focusKey}"]`) ?? panel.querySelector<HTMLElement>('[data-k="toggle"], [data-k="maps"]'))?.focus({ preventScroll: true });
     this.syncPanelHeight();
+  }
+
+  /** The status line: flags, time, rain; in the compact bar the leave hint goes first, so a narrow screen trims the rest. */
+  private nowLine(s: Stop, st: ReturnType<DayUI['status']>, compact: boolean) {
+    const planB = this.act.isPlanB(s) && s.planB;
+    const toBook = !planB && s.booking?.required;
+    const rain = !s.indoor ? this.act.rainAt(s) : null;
+    const wet = rain != null && rain >= 60;
+    const hint = compact && st.short ? `<span class="dui-short${st.late ? ' late' : ''}">${esc(st.short)}</span> · ` : '';
+    return `${hint}${planB ? 'Piano B · ' : ''}${toBook ? '<span class="dui-flag">Da prenotare</span> · ' : ''}<span class="dui-st">${esc(st.now)}</span>${wet && !planB ? ` · <span class="dui-rain">pioggia ${Math.round(rain!)}%</span>` : ''}`;
+  }
+
+  /** Just after a sheet opens, its controls ignore taps for a moment: a quick second tap where the bar was must not fire them. */
+  private guardTimer = 0;
+  private guardOpen(panel: HTMLElement) {
+    panel.classList.add('just-opened');
+    clearTimeout(this.guardTimer);
+    this.guardTimer = window.setTimeout(() => panel.classList.remove('just-opened'), 450);
   }
 
   /** The whole day as one Google Maps route (stops as waypoints). */
