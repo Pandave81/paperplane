@@ -133,11 +133,11 @@ function dayMapLayout(day: Day, trip: Trip): StopSlot[] {
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
       const fr = slots[i], bk = slots[j], gap = fr.d - bk.d;
       if (i === j || gap <= 0.03 || gap > fr.ext!.back + fr.ext!.h * HIDE + 0.1) continue;
-      const half = nameWidth(bk.stop.name) / 2;
-      const ox = Math.min(bk.x + half, fr.x + fr.ext!.r) - Math.max(bk.x - half, fr.x + fr.ext!.l) - 0.05; // the name can slide a little
+      const half = nameWidth(bk.stop.name) / 2, nx = Math.max(-0.49 + half, Math.min(0.49 - half, bk.x + (bk.ext!.l + bk.ext!.r) / 2)); // the name stays on the page
+      const ox = Math.min(nx + half, fr.x + fr.ext!.r + 0.015) - Math.max(nx - half, fr.x + fr.ext!.l - 0.015) - 0.02; // it can slide a little
       if (ox <= 0) continue;
       moved = true;
-      const s = (fr.x + (fr.ext!.l + fr.ext!.r) / 2 >= bk.x ? 1 : -1) * Math.min(0.012, ox / 2);
+      const s = (fr.x + (fr.ext!.l + fr.ext!.r) / 2 >= nx ? 1 : -1) * Math.min(0.012, ox / 2);
       if (!fr.edge) fr.x += s; if (!bk.edge) bk.x -= s;
     }
     for (const s of slots) {

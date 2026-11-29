@@ -648,8 +648,8 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     return { x0: x - half, x1: x + half, y0: y - px(0.34), y1: y + 45 };
   });
   const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
-  const placed: Box[] = [];
-  const cost = (b: Box) => hidden.reduce((a, h) => a + overlap(b, h), 0) * 8 + placed.reduce((a, h) => a + overlap(b, h), 0) * 4
+  const placed: Box[] = [{ x0: 30, x1: 250, y0: H - 230, y1: H - 30 }]; // the compass
+  const cost = (b: Box) => hidden.reduce((a, h) => a + overlap(b, h), 0) * 8 + placed.reduce((a, h) => a + overlap(b, h), 0) * 10
     + (b.x0 < 10 || b.x1 > PX - 10 || b.y0 < 10 || b.y1 > H - 10 ? 1e7 : 0);
 
   // town names, quiet, behind everything else

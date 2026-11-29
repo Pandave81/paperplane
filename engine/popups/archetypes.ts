@@ -30,7 +30,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   castle: {
     id: 'castle',
     panels: [
-      { hinge: 'parallel', w: 1, h: 0.62, color: 2,
+      { hinge: 'parallel', w: 1, h: 0.62, color: 2, deep: 0.45,
         path: 'M0,100 V18 H6 V10 H12 V18 H18 V10 H24 V18 H30 V36 H38 V30 H44 V36 H50 V30 H56 V36 H62 V30 H70 V18 H76 V10 H82 V18 H88 V10 H94 V18 H100 V100 Z',
         ink: 'M13,34 v10 M87,34 v10 M30,52 H70 M14,60 v8 M86,60 v8' },
       { hinge: 'parallel', w: 0.62, h: 0.34, dz: 0.03, color: 0,
@@ -41,7 +41,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   tower: {
     id: 'tower',
     panels: [
-      { hinge: 'parallel', w: 0.36, h: 0.95, color: 2,
+      { hinge: 'parallel', w: 0.36, h: 0.95, color: 2, deep: 0.32,
         path: 'M18,100 V26 H10 V20 L50,0 L90,20 V26 H82 V100 Z',
         ink: 'M36,34 V44 Q50,36 64,44 V34 M30,60 H70 M42,74 v12 M58,74 v12' },
       { hinge: 'parallel', w: 0.9, h: 0.3, dz: 0.03, color: 0,
@@ -52,7 +52,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   dome: {
     id: 'dome',
     panels: [
-      { hinge: 'parallel', w: 0.86, h: 0.78, color: 1,
+      { hinge: 'parallel', w: 0.86, h: 0.78, color: 1, deep: 0.5,
         path: 'M10,100 V58 H18 V52 C18,24 34,12 46,10 V2 H54 V10 C66,12 82,24 82,52 V58 H90 V100 Z',
         ink: 'M30,52 C32,30 40,20 50,18 C60,20 68,30 70,52 M50,18 V52 M24,70 v14 M38,70 v14 M62,70 v14 M76,70 v14' },
       { hinge: 'parallel', w: 1, h: 0.26, dz: 0.03, color: 'accent',
@@ -63,7 +63,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   arch: {
     id: 'arch',
     panels: [
-      { hinge: 'parallel', w: 0.9, h: 0.6, color: 2,
+      { hinge: 'parallel', w: 0.9, h: 0.6, color: 2, deep: 0.26,
         path: 'M0,100 V22 H6 V14 H94 V22 H100 V100 H72 V62 C72,44 62,36 50,36 C38,36 28,44 28,62 V100 Z',
         ink: 'M6,22 H94 M8,30 H92 M14,44 v40 M86,44 v40' },
     ],
@@ -71,7 +71,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   bridge: {
     id: 'bridge',
     panels: [
-      { hinge: 'parallel', w: 1.1, h: 0.36, color: 2,
+      { hinge: 'parallel', w: 1.1, h: 0.36, color: 2, deep: 0.2,
         path: 'M0,100 V30 H100 V100 H90 C88,72 72,60 60,60 C52,60 50,66 50,66 C50,66 48,60 40,60 C28,60 12,72 10,100 Z',
         ink: 'M0,40 H100 M20,30 V40 M40,30 V40 M60,30 V40 M80,30 V40' },
       { hinge: 'layer', w: 1.2, h: 0.3, dz: 0.02, color: 0, path: 'M0,30 Q25,10 50,30 T100,30 V70 Q75,90 50,70 T0,70 Z' },
@@ -80,7 +80,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   lighthouse: {
     id: 'lighthouse',
     panels: [
-      { hinge: 'parallel', w: 0.34, h: 0.95, color: 'paper',
+      { hinge: 'parallel', w: 0.34, h: 0.95, color: 'paper', deep: 0.3,
         path: 'M26,100 L36,30 H30 V22 H38 V12 L50,4 L62,12 V22 H70 V30 H64 L74,100 Z',
         ink: 'M33,50 H67 M31,70 H69 M42,22 V30 M58,22 V30' },
       { hinge: 'parallel', w: 1, h: 0.22, dz: 0.03, color: 1,
@@ -98,7 +98,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   colonnade: {
     id: 'colonnade',
     panels: [
-      { hinge: 'parallel', w: 1, h: 0.62, color: 'paper',
+      { hinge: 'parallel', w: 1, h: 0.62, color: 'paper', deep: 0.45, roof: '#C9B79C',
         path: 'M4,100 V42 H0 V36 L50,8 L100,36 V42 H96 V100 Z',
         // columns and frieze as closed shapes so the diorama look can cut them as volumes
         ink: 'M0,42 H100 M10,48 h5 v44 h-5 z M26,48 h5 v44 h-5 z M42,48 h5 v44 h-5 z M53,48 h5 v44 h-5 z M69,48 h5 v44 h-5 z M85,48 h5 v44 h-5 z M4,94 H96 M42,28 a8,4 0 1 0 16,0 a8,4 0 1 0 -16,0 z' },
@@ -108,7 +108,7 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
   'house-row': {
     id: 'house-row',
     panels: [
-      { hinge: 'parallel', w: 1, h: 0.5, color: 2,
+      { hinge: 'parallel', w: 1, h: 0.5, color: 2, deep: 0.36, roof: '#C8553D',
         path: 'M0,100 V44 L12,30 L24,44 V36 H38 V22 H52 V40 L64,28 L76,40 V32 H88 V46 H100 V100 Z',
         ink: 'M6,56 h6 v8 h-6 z M42,32 h6 v8 h-6 z M42,56 h6 v8 h-6 z M64,52 h6 v8 h-6 z M90,58 h5 v8 h-5 z M24,70 v30 h8 v-30 z' },
       { hinge: 'parallel', w: 0.7, h: 0.28, dz: 0.03, dx: 0.12, color: 0,
