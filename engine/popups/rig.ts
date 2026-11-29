@@ -3,6 +3,7 @@
 // optionally, a plan-B model on the reverse that a pull-tab swaps in.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Day, Stop, Theme } from '../types.ts';
 import { archetypePanels, type ColorSlot, type PanelDef } from './archetypes.ts';
 import { drawPanel } from '../book/art.ts';
@@ -38,7 +39,7 @@ function silhouette(path: string, w: number, h: number): THREE.ShapeGeometry {
   return geo;
 }
 
-const volCache = new Map<string, { body: THREE.BufferGeometry; windows: THREE.BufferGeometry | null }>();
+const volCache = new Map<string, { body: THREE.BufferGeometry; windows: THREE.BufferGeometry | null; lines: THREE.BufferGeometry | null }>();
 
 /** Path box (y down, base at 100) → panel space: x centred, y up from the base, z backwards. */
 function toPanelSpace(geo: THREE.BufferGeometry, w: number, h: number, zScale: number) {
@@ -72,9 +73,21 @@ function volume(path: string, ink: string | undefined, w: number, h: number, dep
       windows.translate(0, 0, (craft() ? bev * (depth / D) : 0.0021) + 0.0008); // sit proud of the bevelled front face
     }
   }
+  // paper craft: the open ink strokes (cornices, columns, roof lines) become thin strips glued on the face
+  let lines: THREE.BufferGeometry | null = null;
+  if (ink && craft()) {
+    const style = SVGLoader.getStrokeStyle(1.7, '#000', 'round', 'round', 4);
+    const strokes = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${ink}"/></svg>`).paths
+      .flatMap((p) => p.subPaths.filter((sp) => !sp.autoClose).map((sp) => SVGLoader.pointsToStroke(sp.getPoints(), style)))
+      .filter((x): x is THREE.BufferGeometry => !!x && !!x.attributes.position && x.attributes.position.count > 0);
+    if (strokes.length) {
+      const merged = mergeGeometries(strokes.map((x) => { x.deleteAttribute('uv'); x.deleteAttribute('normal'); return x; }));
+      if (merged) { lines = toPanelSpace(merged, w, h, 0); lines.translate(0, 0, bev * (depth / D) + 0.0006); lines.userData.cached = true; }
+    }
+  }
   body.userData.cached = true;
   if (windows) windows.userData.cached = true;
-  const v = { body, windows };
+  const v = { body, windows, lines };
   volCache.set(key, v);
   return v;
 }
@@ -96,9 +109,13 @@ function buildPanels(panels: PanelDef[], slot: { x: number; d: number; scale?: n
       const terrain = p.w > 2;
       const base = p.hex ?? colorOf(t, p.color);
       const v = volume(p.path, terrain ? undefined : p.ink, w, h, terrain ? 0.006 : FOOT * 0.13);
-      mesh = new THREE.Mesh(v.body, craft() ? paperMaterial({ color: base, grain: 1.6 }) : new THREE.MeshStandardMaterial({ color: base, roughness: 0.82, metalness: 0 }));
+      // paper craft: coloured card with a pale core showing on every cut edge (extrude groups: 0 faces, 1 sides)
+      mesh = new THREE.Mesh(v.body, !craft() ? new THREE.MeshStandardMaterial({ color: base, roughness: 0.82, metalness: 0 })
+        : terrain ? paperMaterial({ color: base, grain: 1.6 })
+        : [paperMaterial({ color: base, grain: 1.8 }), paperMaterial({ color: shade(base, '#FFFFFF', 0.72), grain: 1.2 })]);
+      if (v.lines) mesh.add(new THREE.Mesh(v.lines, new THREE.MeshStandardMaterial({ color: shade(base, t.palette.shadow, 0.3), roughness: 0.95, side: THREE.DoubleSide })));
       if (v.windows) {
-        const winMat = new THREE.MeshStandardMaterial({ color: shade(base, t.palette.shadow, 0.28), roughness: 0.9, emissive: '#FFD27A', emissiveIntensity: 0 });
+        const winMat = new THREE.MeshStandardMaterial({ color: shade(base, t.palette.shadow, craft() ? 0.5 : 0.28), roughness: 0.9, emissive: '#FFD27A', emissiveIntensity: 0 });
         winMat.name = 'window'; // lit at night by the time of day
         const win = new THREE.Mesh(v.windows, winMat);
         mesh.add(win);
@@ -160,6 +177,16 @@ export class StopRig {
   }
 
   get stop(): Stop { return this.slot.stop; }
+  /** Height of the model now standing (its plan B when swapped in), in world units. */
+  get height(): number {
+    let h = 0;
+    for (const r of this.swap.target > 0.5 && this.planB.length ? this.planB : this.main) {
+      if (r.def.hinge === 'layer') continue;
+      const g = r.mesh.geometry; if (!g.boundingBox) g.computeBoundingBox();
+      h = Math.max(h, g.boundingBox!.max.y);
+    }
+    return h;
+  }
 
   private v = new THREE.Vector3(); private q = new THREE.Quaternion();
   private pivot = new THREE.Vector3(); private nA = new THREE.Vector3();
@@ -246,9 +273,7 @@ export class StopRig {
     this.group.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      const mat = m.material as THREE.MeshStandardMaterial;
-      mat.map?.dispose();
-      mat.dispose();
+      for (const mat of ([] as THREE.Material[]).concat(m.material)) { (mat as THREE.MeshStandardMaterial).map?.dispose(); mat.dispose(); }
       if (!m.geometry.userData.cached) m.geometry.dispose(); // silhouettes and volumes are cached
     });
     this.group.removeFromParent();
@@ -284,7 +309,7 @@ export class DayPopups {
   }
   dispose() {
     this.rigs.forEach((r) => r.dispose());
-    for (const r of [...this.terrain, ...this.props]) { (r.mesh.material as THREE.MeshStandardMaterial).map?.dispose(); (r.mesh.material as THREE.Material).dispose(); }
+    for (const r of [...this.terrain, ...this.props]) r.mesh.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) for (const mat of ([] as THREE.Material[]).concat(m.material)) mat.dispose(); });
     this.group.removeFromParent();
   }
 }

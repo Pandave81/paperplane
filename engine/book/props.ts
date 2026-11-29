@@ -5,16 +5,24 @@ import type { PanelDef } from '../popups/archetypes.ts';
 import { dayLayout, dayMapFrame, E, FOOT, K, S } from './layout.ts';
 import { daySea, drawPathOverlay, mapBoxes } from './art.ts';
 
-export type PropKind = 'tree' | 'pine' | 'boat';
+export type PropKind = 'tree' | 'pine' | 'boat' | 'house';
 export interface Prop { kind: PropKind; x: number; d: number; s: number; v: number }
 
 const GREENS = ['#6FB386', '#8CC79B', '#5AA273', '#9BCF8A'];
 const TREE = 'M44,100 L46,74 C34,78 18,74 14,62 C4,58 4,40 14,34 C12,20 26,10 38,14 C44,2 64,2 70,12 C84,10 96,22 90,36 C100,44 98,62 86,66 C80,76 64,78 54,74 L56,100 Z';
+const CARDS = ['#EBD9BE', '#F2CDB6', '#CFE0EC', '#EFD9A0'];
+const ROOFS = ['#E58A6E', '#7FB7B0', '#D9A441', '#C97B84'];
 const PINE = 'M45,100 V86 H16 L36,58 H24 L50,0 L76,58 H64 L84,86 H55 V100 Z';
 
 export const PROP_PANELS: Record<PropKind, (v: number) => PanelDef[]> = {
   tree: (v) => [{ hinge: 'parallel', path: TREE, w: 0.3, h: 0.22, color: 1, hex: GREENS[v % GREENS.length] }],
   pine: (v) => [{ hinge: 'parallel', path: PINE, w: 0.2, h: 0.3, color: 1, hex: GREENS[(v + 2) % GREENS.length] }],
+  house: (v) => [
+    { hinge: 'parallel', path: 'M10,100 V42 H90 V100 Z', w: 0.36, h: 0.2, color: 'paper', hex: CARDS[v % CARDS.length],
+      ink: 'M20,54 h14 v16 h-14 Z M43,54 h14 v16 h-14 Z M66,54 h14 v16 h-14 Z M43,78 h14 v22 h-14 Z' },
+    // the roof: a second card glued in front of the wall's top (it floats in its box, no base on the floor)
+    { hinge: 'parallel', path: v % 2 ? 'M2,46 L16,10 H84 L98,46 Z' : 'M2,46 L50,6 L98,46 Z', w: 0.36, h: 0.2, dz: 0.004, color: 'accent', hex: ROOFS[v % ROOFS.length] },
+  ],
   boat: (v) => [
     { hinge: 'parallel', path: 'M50,0 V76 H92 Z M44,12 V76 H12 Z', w: 0.3, h: 0.3, color: 'paper', hex: '#FFFFFF' },
     { hinge: 'parallel', path: 'M0,0 H100 L84,100 H16 Z', w: 0.36, h: 0.06, dz: 0.004, color: 'accent', hex: v % 2 ? '#E0574F' : '#2F5DA8' },
@@ -71,8 +79,11 @@ export function dayProps(day: Day, trip: Trip): Prop[] {
       }
       if (roll < 0.55 || !free(jx, jd) || fromShore(jx, jd) < 0.03) continue;
       if (out.some((p) => Math.hypot(p.x - jx, p.d - jd) < 0.05)) continue;
-      out.push({ kind: r() < 0.3 ? 'pine' : 'tree', x: jx, d: jd, s: 0.65 + r() * 0.3, v: Math.floor(r() * 4) });
+      const nearStop = slots.some((s) => Math.hypot(s.x - jx, s.d - jd) < 0.2);
+      const pick = r(), v = Math.floor(r() * 4);
+      if (nearStop && pick < 0.45) out.push({ kind: 'house', x: jx, d: jd, s: 0.7 + r() * 0.25, v });
+      else out.push({ kind: pick > 0.8 ? 'pine' : 'tree', x: jx, d: jd, s: 0.65 + r() * 0.3, v });
     }
   }
-  return out.slice(0, 14);
+  return out.slice(0, 18);
 }

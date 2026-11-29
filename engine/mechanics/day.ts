@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { Day, Stop, Theme } from '../types.ts';
 import { DayPopups, type StopRig } from '../popups/rig.ts';
 import { drawDial, drawFlap, drawSky, drawTab, type Sky } from '../book/art.ts';
-import { craft, E, S, WALL } from '../book/layout.ts';
+import { craft, mapPages, E, K, S, WALL } from '../book/layout.ts';
 const CARD = new THREE.Color('#F1EFEA'); // paper craft floor: pale card
 import { canvasTexture, paperMaterial } from '../materials/paper.ts';
 import { Spring, reducedMotion } from '../core/spring.ts';
@@ -15,7 +15,7 @@ import { toMin } from '../core/time.ts';
 import type { DragHandler, SpreadRig } from '../book/Book.ts';
 import type { TimeOfDay } from '../core/tod.ts';
 import { applySky, skyMaterial } from '../materials/sky.ts';
-import { drawPathOverlay } from '../book/art.ts';
+import { drawPathOverlay, nameBoxes } from '../book/art.ts';
 
 const X = new THREE.Vector3(1, 0, 0);
 const RX_PI = new THREE.Quaternion().setFromAxisAngle(X, Math.PI);
@@ -85,6 +85,8 @@ export class DaySpread implements SpreadRig {
   private flap: THREE.Mesh;
   private flapOpen = new Spring(0, 11, 0.72);
   private halo: THREE.Mesh;
+  private pin: THREE.Mesh | null = null; // map pages: a paper marker above the active model
+  private haloFor = -1; // map pages: the stop index the name plate was cut for
   private pulseT = 0;
   private textures: THREE.Texture[] = [];
   private unsub: () => void;
@@ -169,6 +171,17 @@ export class DaySpread implements SpreadRig {
       new THREE.MeshBasicMaterial({ color: t.look ? '#FFB48A' : t.palette.accent, transparent: true, opacity: t.look ? 0.85 : 0.7, depthWrite: false, depthTest: !t.look }),
     );
     if (t.look) this.halo.renderOrder = 10;
+    if (mapPages()) {
+      // map pages: no ring around the model. A warm plate lights the stop's name on the floor (under the printed map)
+      // and a small paper marker stands above the model.
+      const m = this.halo.material as THREE.MeshBasicMaterial;
+      m.depthTest = true; m.opacity = 0.95; this.halo.renderOrder = -1;
+      const tri = new THREE.Shape(); tri.moveTo(-0.017, 0.03); tri.lineTo(0.017, 0.03); tri.lineTo(0, 0); tri.closePath();
+      this.pin = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: 0.006, bevelEnabled: false }).translate(0, 0, -0.003),
+        new THREE.MeshStandardMaterial({ color: '#FF8E6B', roughness: 0.85 }));
+      this.pin.castShadow = true; this.pin.visible = false;
+      this.group.add(this.pin);
+    }
     this.halo.visible = false;
     this.group.add(this.halo);
 
@@ -259,9 +272,27 @@ export class DaySpread implements SpreadRig {
     if (act && act !== this.lastActive && theta > thetaMax * 0.9) { act.lift.target = 0; act.lift.velocity = 2.2; moving = true; }
     this.lastActive = act;
     this.halo.visible = !!act && theta > thetaMax * 0.9;
+    if (this.pin) this.pin.visible = this.halo.visible;
     if (act && this.halo.visible) {
-      this.halo.position.copy(a).multiplyScalar(act.slot.d + 0.01).addScaledVector(X, act.slot.x).addScaledVector(up, 0.001);
+      const box = this.pin ? nameBoxes.get(this.day)?.[act.slot.index] : undefined;
+      if (box) {
+        if (this.haloFor !== act.slot.index) {
+          const w = (box.x1 - box.x0) / K, h = (box.y1 - box.y0) / K, r = Math.min(0.014, h / 2);
+          const sh = new THREE.Shape();
+          sh.moveTo(-w / 2 + r, -h / 2); sh.lineTo(w / 2 - r, -h / 2); sh.absarc(w / 2 - r, -h / 2 + r, r, -Math.PI / 2, 0, false);
+          sh.lineTo(w / 2, h / 2 - r); sh.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2, false);
+          sh.lineTo(-w / 2 + r, h / 2); sh.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI, false);
+          sh.lineTo(-w / 2, -h / 2 + r); sh.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5, false);
+          this.halo.geometry.dispose(); this.halo.geometry = new THREE.ShapeGeometry(sh, 6);
+          this.haloFor = act.slot.index;
+        }
+        this.halo.position.copy(a).multiplyScalar((box.y0 + box.y1) / 2 / K).addScaledVector(X, (box.x0 + box.x1) / 2 / K - S / 2).addScaledVector(up, 0.0004);
+      } else this.halo.position.copy(a).multiplyScalar(act.slot.d + 0.01).addScaledVector(X, act.slot.x).addScaledVector(up, 0.001);
       this.halo.quaternion.copy(floorQ);
+      if (this.pin) {
+        this.pin.position.copy(a).multiplyScalar(act.slot.d).addScaledVector(X, act.slot.x).addScaledVector(up, act.height + 0.022 + Math.max(0, act.lift.value) * 0.06);
+        this.pin.quaternion.copy(qB);
+      }
       if (store.nextStopId === act.stop.id && !store.manualTime && !reducedMotion() && this.pulseT < 4) {
         this.pulseT += dt;
         const s = 1 + 0.18 * Math.sin(this.pulseT * 5) * (1 - this.pulseT / 4);

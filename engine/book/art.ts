@@ -563,6 +563,8 @@ function legIcon(g: CanvasRenderingContext2D, mode: string, x: number, y: number
   g.restore();
 }
 
+/** Where each stop's name is printed on the day's map (floor-canvas px, by stop index): the selection lights it up. */
+export const nameBoxes = new WeakMap<Day, { x0: number; y0: number; x1: number; y1: number }[]>();
 /** Text the day's map printed (town names, minute pills), in floor-canvas px: props keep clear of it. */
 export const mapBoxes = new WeakMap<Day, { x0: number; y0: number; x1: number; y1: number }[]>();
 
@@ -617,7 +619,8 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
       edge(); g.strokeStyle = 'rgba(16,30,70,0.16)'; g.lineWidth = 70; g.stroke();
       g.strokeStyle = 'rgba(16,30,70,0.22)'; g.lineWidth = 30; g.stroke();
       g.restore();
-      edge(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 9; g.stroke();
+      g.save(); g.clip(sea); edge(); g.strokeStyle = '#CFC8BB'; g.lineWidth = 22; g.stroke(); g.restore(); // the land card's cut side
+      edge(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 7; g.stroke();
     } else {
       g.fillStyle = hexA(t?.look?.sea ?? '#8FA6E2', 0.42); g.fill(sea);
       edge(); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 26; g.stroke();
@@ -628,7 +631,7 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
   // a standing model hides the strip of floor behind it (toward the spine): text must keep out of it
   type Box = { x0: number; y0: number; x1: number; y1: number };
   const hidden: Box[] = slots.map((s) => {
-    const [x, y] = at(s), half = (FOOT * s.scale * K) / 2 + 30;
+    const [x, y] = at(s), half = FOOT * s.scale * K * 0.62 + 36;
     return { x0: x - half, x1: x + half, y0: y - px(0.34), y1: y + 45 };
   });
   const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
@@ -637,19 +640,47 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     + (b.x0 < 10 || b.x1 > PX - 10 || b.y0 < 10 || b.y1 > H - 10 ? 1e7 : 0);
 
   // town names, quiet, behind everything else
-  g.save(); font(g, 78, 'body', 600); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.save(); font(g, 60, 'body', 600); g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const l of trip.map?.labels ?? []) {
     const [x, y] = P(l);
     if (x < 80 || x > PX - 80 || y < 50 || y > H - 50) continue;
     const tw = g.measureText(l.name).width, box = { x0: x - tw / 2 - 10, x1: x + tw / 2 + 10, y0: y - 45, y1: y + 45 };
     if (cost(box) > tw * 20) continue;
     placed.push(box);
-    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 16; g.strokeText(l.name, x, y);
-    g.fillStyle = hexA(ink, 0.55); g.fillText(l.name, x, y);
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 14; g.strokeText(l.name, x, y);
+    g.fillStyle = hexA(ink, 0.4); g.fillText(l.name, x, y);
   }
   g.restore();
 
+  // each stop's name on the floor just in front of its model (two short lines at most)
+  const NAME = 42, NAME_LH = 46;
+  font(g, NAME, 'body', 700);
+  const names = slots.map((s, si) => {
+    const words = s.stop.name.split(' ');
+    let lines = [s.stop.name];
+    if (g.measureText(s.stop.name).width > 330 && words.length > 1) {
+      // the most even split in two
+      let bestK = 1, bestW = Infinity;
+      for (let k = 1; k < words.length; k++) { const w = Math.max(g.measureText(words.slice(0, k).join(' ')).width, g.measureText(words.slice(k).join(' ')).width); if (w < bestW) { bestW = w; bestK = k; } }
+      lines = [words.slice(0, bestK).join(' '), words.slice(bestK).join(' ')];
+    }
+    const w = Math.max(...lines.map((l) => g.measureText(l).width)) + 36, h = lines.length * NAME_LH + 18;
+    const [x, y] = at(s);
+    // in front of the model; slid sideways when another model standing nearer the reader would hide it
+    let box = { x0: 0, x1: 0, y0: 0, y1: 0 }, cx = x, bestC = Infinity;
+    for (const dy of [62, 92]) for (const dx of [0, -70, 70, -140, 140, -210, 210]) {
+      const c0 = Math.max(w / 2 + 8, Math.min(PX - w / 2 - 8, x + dx)), top = Math.min(H - h - 8, y + dy);
+      const b = { x0: c0 - w / 2, x1: c0 + w / 2, y0: top, y1: top + h };
+      const c = hidden.reduce((a, hb, k) => a + (k === si ? 0 : overlap(b, hb)), 0) * 3 + placed.reduce((a, pb) => a + overlap(b, pb), 0) * 4 + Math.abs(dx) * 25 + dy * 10;
+      if (c < bestC) { bestC = c; box = b; cx = c0; }
+    }
+    placed.push(box);
+    return { lines, box, cx };
+  });
+  nameBoxes.set(day, names.map((n) => n.box));
+
   // legs: roads for the car and the shuttle (their real shape when known), dotted paths on foot
+  const LEG = 40;
   const labels: { x: number; y: number; mode: string; text: string }[] = [];
   slots.forEach((s, i) => {
     const leg = s.stop.legToNext, next = slots[i + 1];
@@ -657,7 +688,16 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     const geo = leg.path && !s.edge ? leg.path.map(([lat, lng]) => P({ lat, lng })) : [];
     const pts: Pt[] = [at(s), ...geo.slice(1, -1), at(next)];
     const line = () => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); };
-    if (leg.mode === 'walk') {
+    if (craft()) {
+      // a white paper strip laid on the card (its shadow first); walks are a row of punched dots
+      if (leg.mode === 'walk') {
+        g.strokeStyle = hexA(ink, 0.42); g.lineWidth = 9; g.setLineDash([0.1, 22]); line(); g.stroke(); g.setLineDash([]);
+      } else {
+        g.save(); g.translate(3, 5); g.strokeStyle = 'rgba(40,30,70,0.22)'; g.lineWidth = 24; line(); g.stroke(); g.restore();
+        g.strokeStyle = '#FFFFFF'; g.lineWidth = 22; line(); g.stroke();
+        g.strokeStyle = leg.mode === 'transit' ? hexA(ink, 0.5) : '#F2A65A'; g.lineWidth = 4; g.setLineDash([18, 16]); line(); g.stroke(); g.setLineDash([]);
+      }
+    } else if (leg.mode === 'walk') {
       g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 9; g.setLineDash([0.1, 24]); line(); g.stroke(); g.setLineDash([]);
     } else if (leg.mode === 'transit') {
       g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 10; g.setLineDash([28, 20]); line(); g.stroke(); g.setLineDash([]);
@@ -675,14 +715,14 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     };
     if (!s.edge && leg.mode === 'walk' && leg.minutes <= 2) return; // next door: the dotted line says enough
     const text = s.edge ? `${durTxt(leg.minutes)} da ${s.stop.town ?? s.stop.name}` : durTxt(leg.minutes);
-    font(g, 72, 'body', 700);
-    const lw = g.measureText(text).width + 136, lh = 100;
+    font(g, LEG, 'body', 700);
+    const lw = g.measureText(text).width + LEG * 1.9, lh = LEG * 1.5;
     // try points along the line, on it and to either side, and keep the one nothing covers
     let best: Pt = pointAt(0.5), bestCost = Infinity;
-    for (const fr of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
+    for (const fr of [0.5, 0.44, 0.56, 0.38, 0.62, 0.32, 0.68, 0.26, 0.74, 0.2, 0.8]) {
       const [px0, py0] = pointAt(fr);
-      for (const off of [0, -110, 110, -200, 200]) {
-        const c = cost({ x0: px0 - lw / 2, x1: px0 + lw / 2, y0: py0 + off - lh / 2, y1: py0 + off + lh / 2 }) + Math.abs(off) * 40 + Math.abs(fr - 0.5) * 4000;
+      for (const off of [0]) { // always on the stretch it measures
+        const c = cost({ x0: px0 - lw / 2, x1: px0 + lw / 2, y0: py0 + off - lh / 2, y1: py0 + off + lh / 2 }) + Math.abs(fr - 0.5) * 4000;
         if (c < bestCost) { bestCost = c; best = [px0, py0 + off]; }
       }
     }
@@ -706,20 +746,39 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
   // soft footprint under each model
   for (const s of slots) {
     const [x, y] = at(s);
+    if (craft()) {
+      // contact shadow: the card darkens where the model stands on it
+      const rx = (FOOT * s.scale * K) / 2 + 26;
+      g.save(); g.translate(x + 8, y + 4); g.scale(1, 0.34);
+      const sh = g.createRadialGradient(0, 0, rx * 0.35, 0, 0, rx);
+      sh.addColorStop(0, 'rgba(38,30,62,0.30)'); sh.addColorStop(1, 'rgba(38,30,62,0)');
+      g.fillStyle = sh; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+      continue;
+    }
     const glow = g.createRadialGradient(x, y + 20, 4, x, y + 20, px(0.09));
     glow.addColorStop(0, 'rgba(255,255,255,0.4)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = glow; g.fillRect(x - px(0.1), y + 20 - px(0.1), px(0.2), px(0.2));
   }
 
-  // leg labels on top: pictogram + minutes in a white pill
+  // the stops' names
+  font(g, NAME, 'body', 700); g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const n of names) {
+    n.lines.forEach((l, k) => {
+      const y = n.box.y0 + 9 + NAME_LH * (k + 0.5) + 2;
+      g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 10; g.lineJoin = 'round'; g.strokeText(l, n.cx, y);
+      g.fillStyle = ink; g.fillText(l, n.cx, y);
+    });
+  }
+
+  // leg labels on top: pictogram + minutes in a small white pill on the stretch
   for (const l of labels) {
-    font(g, 72, 'body', 700);
-    const tw = g.measureText(l.text).width, h = 100, w = tw + 136;
-    const x = Math.max(12, Math.min(PX - w - 12, l.x - w / 2)), y = Math.max(12, Math.min(H - h - 12, l.y - h / 2));
-    g.fillStyle = 'rgba(60,40,90,0.18)'; g.beginPath(); g.roundRect(x + 3, y + 6, w, h, h / 2); g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.96)'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
-    legIcon(g, l.mode, x + 60, y + h / 2, 60, ink);
-    g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(l.text, x + 106, y + h / 2 + 3);
+    font(g, LEG, 'body', 700);
+    const tw = g.measureText(l.text).width, h = LEG * 1.5, w = tw + LEG * 1.9;
+    const x = Math.max(8, Math.min(PX - w - 8, l.x - w / 2)), y = Math.max(8, Math.min(H - h - 8, l.y - h / 2));
+    g.fillStyle = 'rgba(60,40,90,0.2)'; g.beginPath(); g.roundRect(x + 2, y + 4, w, h, h / 2); g.fill();
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
+    legIcon(g, l.mode, x + LEG * 0.8, y + h / 2, LEG * 0.82, ink);
+    g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(l.text, x + LEG * 1.45, y + h / 2 + 2);
   }
 
   // north (the map may be turned to fit the page): a small compass, the letter kept upright
