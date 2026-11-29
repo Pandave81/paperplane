@@ -9,9 +9,20 @@ export interface WeatherDay { min: number; max: number; code: number; rainMax: n
 const H = Math.round(E * K); // page canvas height in px
 let fonts = { display: 'serif', body: 'sans-serif' };
 
-export async function loadFonts(theme: Theme) {
+/** Settles once the web fonts have loaded or failed (never rejects). */
+export let fontsReady: Promise<void> = Promise.resolve();
+
+/**
+ * Waits at most 2 s for the web fonts, so a stalled connection never keeps the book
+ * from opening. Resolves `{ late: true }` when it gave up waiting: the canvases are then
+ * drawn with fallback fonts and should be redrawn once `fontsReady` settles.
+ */
+export async function loadFonts(theme: Theme): Promise<{ late: boolean }> {
   const fam = (f: string) => f.replace(/ /g, '+');
-  const href = `https://fonts.googleapis.com/css2?family=${fam(theme.typography.display)}:ital,wght@0,400;0,700;1,400&family=${fam(theme.typography.body)}:wght@400;500;700&display=swap`;
+  const same = theme.typography.display === theme.typography.body;
+  const href = same
+    ? `https://fonts.googleapis.com/css2?family=${fam(theme.typography.body)}:wght@300;400;500;600;700&display=swap`
+    : `https://fonts.googleapis.com/css2?family=${fam(theme.typography.display)}:ital,wght@0,400;0,700;1,400&family=${fam(theme.typography.body)}:wght@400;500;700&display=swap`;
   const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
   document.head.append(link);
   fonts = { display: `"${theme.typography.display}", Georgia, serif`, body: `"${theme.typography.body}", system-ui, sans-serif` };
@@ -19,20 +30,28 @@ export async function loadFonts(theme: Theme) {
   document.documentElement.style.setProperty('--font-body', fonts.body);
   // Once the service worker controls the page, fetch the font CSS and files again so the
   // runtime cache keeps them: the first visit's requests happened before it was active.
+  // Plain CORS fetches (gstatic sends ACAO: *): an opaque no-cors copy in the cache cannot
+  // answer @font-face's CORS request, so the font would be missing offline.
   const warm = async () => {
     try {
       const css = await (await fetch(href)).text();
-      for (const m of css.matchAll(/url\((https:[^)]+)\)/g)) fetch(m[1], { mode: 'no-cors' }).catch(() => {});
+      for (const m of css.matchAll(/url\((https:[^)]+)\)/g)) fetch(m[1]).catch(() => {});
     } catch { /* offline: nothing to warm */ }
   };
   if (navigator.serviceWorker?.controller) warm();
   else navigator.serviceWorker?.addEventListener('controllerchange', warm, { once: true });
-  await new Promise((r) => (link.onload = link.onerror = r));
-  await Promise.allSettled([
-    document.fonts.load(`700 40px ${fonts.display}`), document.fonts.load(`400 40px ${fonts.display}`),
-    document.fonts.load(`italic 400 40px ${fonts.display}`),
-    document.fonts.load(`400 20px ${fonts.body}`), document.fonts.load(`700 20px ${fonts.body}`),
-  ]);
+  fontsReady = (async () => {
+    await new Promise((r) => (link.onload = link.onerror = r));
+    await Promise.allSettled([
+      document.fonts.load(`700 40px ${fonts.display}`), document.fonts.load(`400 40px ${fonts.display}`),
+      document.fonts.load(`italic 400 40px ${fonts.display}`),
+      document.fonts.load(`400 20px ${fonts.body}`), document.fonts.load(`700 20px ${fonts.body}`),
+      // the diorama canvases also draw the body face at 300, 500 and 600
+      document.fonts.load(`300 20px ${fonts.body}`), document.fonts.load(`500 20px ${fonts.body}`), document.fonts.load(`600 20px ${fonts.body}`),
+    ]);
+  })();
+  const late = await Promise.race([fontsReady.then(() => false), new Promise<boolean>((r) => setTimeout(r, 2000, true))]);
+  return { late };
 }
 
 function sheet(w = PX, h = H, fill?: string) {
@@ -451,11 +470,12 @@ export function drawFlap(t: Theme, w: number, h: number) {
 }
 
 export function drawTab(t: Theme) {
-  const { c, g } = sheet(160, 256, t.palette.accent);
-  g.fillStyle = t.palette.paper; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const bg = t.look ? '#FFFFFF' : t.palette.accent, fg = t.look ? t.palette.ink : t.palette.paper;
+  const { c, g } = sheet(160, 256, bg);
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
   font(g, 92, 'display', 700); g.fillText('B', 80, 92);
   font(g, 30, 'body', 700); g.fillText('tira', 80, 176);
-  g.strokeStyle = t.palette.paper; g.lineWidth = 4;
+  g.strokeStyle = fg; g.lineWidth = 4;
   g.beginPath(); g.moveTo(56, 206); g.lineTo(80, 234); g.lineTo(104, 206); g.stroke();
   return c;
 }
@@ -467,5 +487,311 @@ export function drawPocket(t: Theme, w: number, h: number) {
   band(g, 0, 0, W, 70, t);
   g.fillStyle = t.palette.ink; g.textAlign = 'center';
   font(g, 54, 'display', 700); g.fillText('Prenotazioni', W / 2, Hh * 0.62);
+  return c;
+}
+
+// ── Diorama look (theme.look) ────────────────────────────────────────
+/** Standing page: a golden-hour sky with a soft sun and a few clouds. No text: it lives in the UI. */
+export function drawSkyWall(t: Theme) {
+  const L = t.look!;
+  const { c, g } = sheet(PX, H);
+  const sky = g.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, L.sky[0]); sky.addColorStop(1, L.sky[1]);
+  g.fillStyle = sky; g.fillRect(0, 0, PX, H);
+  const sx = PX * 0.76, sy = H * 0.3, r = px(0.07);
+  const glow = g.createRadialGradient(sx, sy, r * 0.6, sx, sy, r * 3.2);
+  glow.addColorStop(0, hexA(L.sun, 0.55)); glow.addColorStop(1, hexA(L.sun, 0));
+  g.fillStyle = glow; g.fillRect(0, 0, PX, H);
+  g.fillStyle = L.sun; g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.5)';
+  for (const [x, y, w] of [[0.18, 0.2, 0.16], [0.26, 0.16, 0.1], [0.52, 0.12, 0.12], [0.36, 0.34, 0.09]] as const) {
+    g.beginPath(); g.ellipse(px(x), H * y, px(w), px(w) * 0.2, 0, 0, Math.PI * 2); g.fill();
+  }
+  return c;
+}
+
+/** Lying page: warm ground, the day's path as white dots, quiet labels under each model. */
+/**
+ * With time-of-day moments the ground page is a neutral luminance ramp that the
+ * engine tints live (material colour); the path is drawn on a separate overlay.
+ */
+export function drawGroundBase() {
+  const { c, g } = sheet(256, 256);
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, '#E6E6E6'); gr.addColorStop(1, '#FFFFFF');
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  return c;
+}
+
+/** Transparent overlay: the day's path as white dots and a soft glow at each stop. */
+export function drawPathOverlay(day: Day) {
+  const { c, g } = sheet(PX, H);
+  drawPath(g, day);
+  return c;
+}
+
+export function drawGroundFloor(day: Day, t: Theme) {
+  const L = t.look!;
+  const { c, g } = sheet(PX, H);
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, L.ground[0]); gr.addColorStop(1, L.ground[1]);
+  g.fillStyle = gr; g.fillRect(0, 0, PX, H);
+  drawPath(g, day);
+  return c;
+}
+
+function drawPath(g: CanvasRenderingContext2D, day: Day) {
+  const slots = dayLayout(day);
+  const cxOf = (x: number) => (x + S / 2) * K;
+  const pts: [number, number][] = [[0, px(0.36)], ...slots.map((s) => [cxOf(s.x), px(s.d + 0.035)] as [number, number]), [PX, px(0.36)]];
+  g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 8; g.lineCap = 'round'; g.setLineDash([0.1, 22]);
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], mx = (x0 + x1) / 2;
+    g.bezierCurveTo(mx, y0, mx, y1, x1, y1);
+  }
+  g.stroke(); g.setLineDash([]);
+  // names and times live in the UI panel; the page keeps only the path and a soft footprint
+  for (const s of slots) {
+    const glow = g.createRadialGradient(cxOf(s.x), px(s.d + 0.02), 4, cxOf(s.x), px(s.d + 0.02), px(0.09));
+    glow.addColorStop(0, 'rgba(255,255,255,0.35)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow; g.fillRect(cxOf(s.x) - px(0.1), px(s.d + 0.02) - px(0.1), px(0.2), px(0.2));
+  }
+}
+
+function hexA(hex: string, a: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+// ── Diorama: cover, endpaper map, credits, pocket ─────────────────────
+function skyScene(g: CanvasRenderingContext2D, W: number, Hh: number, t: Theme, horizon = 0.62) {
+  const L = t.look!;
+  const sky = g.createLinearGradient(0, 0, 0, Hh * horizon);
+  sky.addColorStop(0, L.sky[0]); sky.addColorStop(1, L.sky[1]);
+  g.fillStyle = sky; g.fillRect(0, 0, W, Hh);
+  const sx = W * 0.74, sy = Hh * 0.26, r = W * 0.07;
+  const glow = g.createRadialGradient(sx, sy, r * 0.5, sx, sy, r * 3.4);
+  glow.addColorStop(0, hexA(L.sun, 0.55)); glow.addColorStop(1, hexA(L.sun, 0));
+  g.fillStyle = glow; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = L.sun; g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2); g.fill();
+  const ridge = (pts: number[][], color: string) => {
+    g.fillStyle = color; g.beginPath(); g.moveTo(0, Hh);
+    for (const [x, y] of pts) g.lineTo(x * W, y * Hh);
+    g.lineTo(W, Hh); g.closePath(); g.fill();
+  };
+  ridge([[0, horizon - 0.06], [0.12, horizon - 0.16], [0.22, horizon - 0.1], [0.36, horizon - 0.24], [0.5, horizon - 0.12], [0.62, horizon - 0.2], [0.76, horizon - 0.1], [0.88, horizon - 0.18], [1, horizon - 0.12]], L.hills[0]);
+  ridge([[0, horizon - 0.02], [0.16, horizon - 0.08], [0.3, horizon - 0.03], [0.46, horizon - 0.1], [0.62, horizon - 0.03], [0.78, horizon - 0.08], [1, horizon - 0.04]], L.hills[1]);
+  g.fillStyle = L.sea; g.fillRect(0, Hh * horizon, W, Hh * 0.08);
+  const gr = g.createLinearGradient(0, Hh * (horizon + 0.08), 0, Hh);
+  gr.addColorStop(0, L.ground[0]); gr.addColorStop(1, L.ground[1]);
+  g.fillStyle = gr; g.fillRect(0, Hh * (horizon + 0.08), W, Hh);
+}
+
+export function drawDioramaCover(trip: Trip, t: Theme) {
+  const { c, g } = sheet(PX, H);
+  skyScene(g, PX, H, t, 0.78);
+  g.textAlign = 'center';
+  g.shadowColor = 'rgba(255,255,255,0.45)'; g.shadowBlur = 30;
+  g.fillStyle = t.palette.ink;
+  font(g, 230, 'display', 700); g.fillText(trip.title, PX * 0.42, H * 0.38);
+  g.shadowBlur = 16;
+  if (trip.subtitle) { font(g, 52, 'body', 500); g.fillStyle = hexA(t.palette.ink, 0.8); g.fillText(trip.subtitle, PX * 0.42, H * 0.49); }
+  g.shadowColor = 'transparent';
+  font(g, 44, 'body', 600); g.fillStyle = hexA(t.palette.ink, 0.75);
+  g.fillText(fmtRange(trip), PX / 2, H * 0.94);
+  return c;
+}
+
+export function drawDioramaBack(t: Theme) {
+  const { c, g } = sheet(256, 256);
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, t.look!.sky[1]); gr.addColorStop(1, t.look!.sky[0]);
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  return c;
+}
+
+/** Inside cover / credits: soft ground with a few words in the centre. */
+export function drawDioramaGround(t: Theme, lines: string[]) {
+  const L = t.look!;
+  const { c, g } = sheet(PX, H);
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, L.ground[0]); gr.addColorStop(1, L.ground[1]);
+  g.fillStyle = gr; g.fillRect(0, 0, PX, H);
+  g.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let y = 40; y < H; y += 60) for (let x = (y / 60) % 2 ? 30 : 60; x < PX; x += 60) { g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill(); }
+  g.textAlign = 'center'; g.fillStyle = hexA(t.palette.ink, 0.72);
+  lines.forEach((l, i) => { font(g, i === 0 ? 76 : 40, i === 0 ? 'display' : 'body', i === 0 ? 600 : 400); g.fillText(l, PX / 2, H * 0.42 + i * 70); });
+  return c;
+}
+
+export const DAY_COLORS = ['#FF8A9A', '#FF9670', '#6FC195', '#8FA6E2', '#B597CF'];
+
+/**
+ * Endpaper map: the sea and a few town names for orientation, each day's route as a soft
+ * coloured line, numbered pins you can tap.
+ */
+export function drawDioramaMap(trip: Trip, t: Theme): { canvas: HTMLCanvasElement; hits: MapHit[] } {
+  const L = t.look!;
+  const { c, g } = sheet(PX, H);
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, L.sky[1]); bg.addColorStop(1, L.ground[1]);
+  g.fillStyle = bg; g.fillRect(0, 0, PX, H);
+  // Travel-map projection: true directions from the base, distances compressed (d^0.5) so a
+  // dense town centre and a day trip 40 km away both stay readable on one page.
+  const kx = Math.cos((trip.base.lat * Math.PI) / 180);
+  const local = (p: { lat: number; lng: number }) => {
+    const dx = (p.lng - trip.base.lng) * kx, dy = p.lat - trip.base.lat;
+    const r = Math.hypot(dx, dy), k = r > 0 ? Math.pow(r, 0.5) / r : 0;
+    return [dx * k, dy * k] as const;
+  };
+  const all = trip.days.flatMap((d) => d.stops).map(local).concat([[0, 0] as const]);
+  const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const mx = px(0.12), my = px(0.09), mw = PX - 2 * mx, mh = H - 2 * my;
+  const sc = Math.min(mw / ((x1 - x0) || 1e-6), mh / ((y1 - y0) || 1e-6));
+  const ox = mx + (mw - (x1 - x0) * sc) / 2, oy = my + (mh - (y1 - y0) * sc) / 2;
+  const proj = (p: { lat: number; lng: number }) => { const [lx, ly] = local(p); return [ox + (lx - x0) * sc, oy + (y1 - ly) * sc] as const; };
+  const [bx, by] = proj(trip.base);
+  type Pt = readonly [number, number];
+  const polyline = (pts: Pt[]) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+  const smoothLine = (pts: Pt[]) => {
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+      g.quadraticCurveTo(ax, ay, (ax + bx) / 2, (ay + by) / 2);
+      if (i === pts.length - 1) g.lineTo(bx, by);
+    }
+    g.stroke();
+  };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  // Sea. The coast is densified before projecting so the d^0.5 squeeze bends it like the
+  // routes, carried straight on past both ends, then closed with a wide arc around the page
+  // on whichever side does not hold the base (the base is always on land).
+  const coast = trip.map?.coast ?? [];
+  if (coast.length > 1) {
+    const shore: Pt[] = [];
+    coast.forEach(([lat, lng], i) => {
+      const [pLat, pLng] = coast[Math.max(0, i - 1)];
+      for (let k = i ? 1 : 8; k <= 8; k++) shore.push(proj({ lat: pLat + ((lat - pLat) * k) / 8, lng: pLng + ((lng - pLng) * k) / 8 }));
+    });
+    const far = 4 * (PX + H);
+    const onward = (a: Pt, b: Pt): Pt => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + ((b[0] - a[0]) / l) * far, b[1] + ((b[1] - a[1]) / l) * far]; };
+    const s0 = onward(shore[1], shore[0]), s1 = onward(shore[shore.length - 2], shore[shore.length - 1]);
+    const side = (turn: 1 | -1) => {
+      const p = new Path2D();
+      [s0, ...shore, s1].forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+      const a0 = Math.atan2(s1[1] - H / 2, s1[0] - PX / 2), a1 = Math.atan2(s0[1] - H / 2, s0[0] - PX / 2);
+      const da = ((((a1 - a0) * turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * turn; // a0 → a1, one way round
+      for (let k = 0; k <= 24; k++) { const a = a0 + (da * k) / 24; p.lineTo(PX / 2 + Math.cos(a) * 2 * far, H / 2 + Math.sin(a) * 2 * far); }
+      p.closePath();
+      return p;
+    };
+    const sea = [side(1), side(-1)].find((p) => !g.isPointInPath(p, bx, by)) ?? side(1);
+    g.fillStyle = hexA(L.sea, 0.5); g.fill(sea);
+    g.strokeStyle = 'rgba(255,255,255,0.3)'; g.lineWidth = 20; polyline(shore);
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 5; polyline(shore);
+  }
+
+  trip.days.forEach((d, i) => {
+    const col = DAY_COLORS[i % DAY_COLORS.length];
+    const pts = d.stops.map(proj);
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 22; smoothLine(pts);
+    g.strokeStyle = col; g.lineWidth = 10; smoothLine(pts);
+    for (const [sx, sy] of pts) { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(sx, sy, 15, 0, Math.PI * 2); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(sx, sy, 8, 0, Math.PI * 2); g.fill(); }
+  });
+
+  // Areas the pins must keep clear of: stops, town names, the base marker with its pill.
+  type Box = { x: number; y: number; w: number; h: number };
+  const boxes: Box[] = trip.days.flatMap((d) => d.stops.map(proj)).map(([x, y]) => ({ x: x - 16, y: y - 16, w: 32, h: 32 }));
+  const overlaps = (b: Box) => boxes.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
+  // town names: dark ink in a white halo (readable on pink and on the sea), just above their point
+  g.save();
+  font(g, 64, 'body', 600); g.textAlign = 'center'; g.lineJoin = 'round';
+  for (const l of trip.map?.labels ?? []) {
+    const [x, y] = proj(l), lw = g.measureText(l.name).width;
+    g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 14; g.strokeText(l.name, x, y - 30);
+    g.fillStyle = '#3B2F55'; g.fillText(l.name, x, y - 30);
+    boxes.push({ x: x - lw / 2 - 7, y: y - 84, w: lw + 14, h: 66 });
+  }
+  g.restore();
+  font(g, 48, 'body', 700);
+  const bw = g.measureText('Base').width + 48;
+  const bpx = Math.min(PX - 16 - bw, Math.max(16, bx - bw / 2)), bpy = Math.min(H - 82, by + 32);
+  boxes.push({ x: Math.min(bx - 26, bpx), y: by - 26, w: Math.max(52, bw), h: bpy + 66 - (by - 26) });
+
+  // Pins: tried on a widening spiral above the day's middle stop until pin + title pill
+  // overlap nothing already placed; the pill flips to the pin's left near the right edge.
+  const PR = 60, GAP = 14;
+  const hits: MapHit[] = [];
+  trip.days.forEach((d, i) => {
+    const col = DAY_COLORS[i % DAY_COLORS.length];
+    const [sx, sy] = proj(d.stops[Math.floor(d.stops.length / 2)]);
+    font(g, 54, 'body', 600);
+    const lw = g.measureText(d.title).width + 56;
+    let x = 0, y = 0, left = false, box: Box = { x: 0, y: 0, w: 0, h: 0 };
+    for (let k = 0; k < 48; k++) {
+      const a = -Math.PI / 2 + k * 2.4, r = 90 + k * 14;
+      x = Math.min(PX - PR - 16, Math.max(PR + 16, sx + Math.cos(a) * r));
+      y = Math.min(H - PR - 16, Math.max(PR + 16, sy + Math.sin(a) * r));
+      left = x + PR + GAP + lw > PX - 16;
+      box = { x: left ? x - PR - GAP - lw : x - PR, y: y - PR, w: 2 * PR + GAP + lw, h: 2 * PR };
+      if (!overlaps(box)) break;
+    }
+    boxes.push(box);
+    g.fillStyle = 'rgba(60,30,80,0.2)'; g.beginPath(); g.ellipse(x + 8, y + 16, PR + 4, 20, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(x, y, PR, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#FFFFFF'; g.lineWidth = 9; g.stroke();
+    g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; font(g, 68, 'display', 700); g.fillText(String(i + 1), x, y + 24);
+    font(g, 54, 'body', 600);
+    const lx = left ? x - PR - GAP - lw : x + PR + GAP;
+    g.fillStyle = 'rgba(255,255,255,0.92)'; g.beginPath(); g.roundRect(lx, y - 40, lw, 80, 40); g.fill();
+    g.fillStyle = t.palette.ink; g.textAlign = 'left'; g.fillText(d.title, lx + 28, y + 19);
+    hits.push({ dayIndex: i, ...box });
+  });
+
+  g.fillStyle = '#FFFFFF'; g.beginPath(); g.roundRect(bx - 24, by - 24, 48, 48, 10); g.fill();
+  g.fillStyle = t.palette.ink; g.beginPath(); g.roundRect(bx - 14, by - 14, 28, 28, 6); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.94)'; g.beginPath(); g.roundRect(bpx, bpy, bw, 66, 33); g.fill();
+  g.fillStyle = t.palette.ink; g.textAlign = 'center'; font(g, 48, 'body', 700); g.fillText('Base', bpx + bw / 2, bpy + 49);
+  return { canvas: c, hits };
+}
+
+export function drawDioramaPocket(w: number, h: number) {
+  const W = 1024, Hh = Math.round((W * h) / w), { c, g } = sheet(W, Hh);
+  const gr = g.createLinearGradient(0, 0, 0, Hh);
+  gr.addColorStop(0, '#FFB48A'); gr.addColorStop(1, '#FF8A9A');
+  g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
+  g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(0, 0, W, 12);
+  g.fillStyle = '#FFFFFF'; g.textAlign = 'center'; font(g, 64, 'display', 600); g.fillText('Prenotazioni', W / 2, Hh * 0.6);
+  return c;
+}
+
+/**
+ * Pocket card face. On the 3D pocket a card is a few centimetres wide and its lower half is
+ * inside the pocket, so the name comes first, as large as two lines allow, and the day is a
+ * small badge at the bottom; the notes live in the UI list.
+ */
+export function drawDioramaCard(lines: { title: string; when: string; notes: string }, t: Theme, w = 512, h = 320) {
+  const { c, g } = sheet(w, h, '#FFFFFF');
+  const top = g.createLinearGradient(0, 0, w, 0);
+  top.addColorStop(0, '#FFB48A'); top.addColorStop(1, '#FF8A9A');
+  g.fillStyle = top; g.fillRect(0, 0, w, 22);
+  // title: the largest size (104 → 60 px) at which it fits in two lines
+  const maxW = w - 60;
+  let size = 104;
+  for (; size > 60; size -= 4) {
+    font(g, size, 'display', 700);
+    const rows = wrap(g, lines.title, maxW);
+    if (rows.length <= 2 && rows.every((r) => g.measureText(r).width <= maxW)) break;
+  }
+  font(g, size, 'display', 700); g.fillStyle = t.palette.ink; g.textAlign = 'left';
+  paragraph(g, lines.title, 30, 30 + size * 0.82, maxW, size * 1.02, 2);
+  // day badge
+  font(g, 28, 'body', 600);
+  const bw = Math.min(w - 60, g.measureText(lines.when).width + 32);
+  g.fillStyle = '#C4466B'; g.beginPath(); g.roundRect(30, h - 70, bw, 44, 22); g.fill();
+  g.fillStyle = '#FFFFFF'; g.fillText(lines.when, 46, h - 38, bw - 32);
   return c;
 }

@@ -8,17 +8,21 @@ export const FOOT = 0.16;    // a stop's footprint width
 export const PX = 1536;      // canvas pixels across S
 export const K = PX / S;     // pixels per world unit
 
-export interface StopSlot { stop: Stop; index: number; x: number; d: number }
+/** scale: models grow when a day has few stops (more room each), never shrink below 1 */
+export interface StopSlot { stop: Stop; index: number; x: number; d: number; scale: number }
 
 /** Stops zig-zag from morning (left) to evening (right) across the floor. */
 export function dayLayout(day: Day): StopSlot[] {
   const n = day.stops.length;
-  const span = Math.min(0.8, 0.17 * (n - 1));
+  const span = n <= 1 ? 0 : Math.min(0.78, 0.26 * (n - 1));
+  const gap = n <= 1 ? 0.3 : span / (n - 1);
+  const scale = Math.min(1.4, Math.max(1, (gap * 1.25) / FOOT));
   return day.stops.map((stop, index) => ({
     stop,
     index,
+    scale,
     x: n === 1 ? 0 : -span / 2 + (span * index) / (n - 1),
-    d: index % 2 === 0 ? 0.2 : 0.47,
+    d: index % 2 === 0 ? 0.18 : 0.5, // two rows far enough apart in depth that tall models don't crowd
   }));
 }
 

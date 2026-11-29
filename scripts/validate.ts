@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import Ajv from 'ajv';
 import addFormats from 'ajv-formats';
 import { contrastRatio } from '../engine/core/color.ts';
+import { BUILTIN_ARCHETYPES } from '../engine/popups/archetypes.ts';
 
 const root = join(import.meta.dirname, '..');
 const ajv = new Ajv({ allErrors: true, strict: false });
@@ -39,6 +40,8 @@ for (const slug of slugs) {
 
   const ids = new Set<string>();
   let prevDate = '';
+  const known = new Set([...BUILTIN_ARCHETYPES, ...Object.keys(trip.archetypes ?? {})]);
+  const checkArch = (where: string, a: string) => { if (!known.has(a)) err(slug, `${where}: unknown archetype "${a}" (not built-in, not in trip.archetypes)`); };
   for (const day of trip.days) {
     if (day.date < trip.dates.start || day.date > trip.dates.end) err(slug, `${day.id} date ${day.date} outside trip dates`);
     if (prevDate && day.date <= prevDate) err(slug, `${day.id} is not after the previous day`);
@@ -54,7 +57,20 @@ for (const slug of slugs) {
       if (last && s.legToNext) err(slug, `${s.id} is the last stop of the day and must not have legToNext`);
       if (!last && !s.legToNext) err(slug, `${s.id} needs legToNext`);
       if (!s.indoor && !s.planB) warn(slug, `${s.id} (${s.name}) is outdoor without planB`);
+      checkArch(s.id, s.archetype);
+      if (s.planB) checkArch(`${s.id} planB`, s.planB.archetype);
     });
+  }
+
+  // Two venues on one coordinate usually means the geocoder fell back to the street centroid
+  // (house number unknown). The same venue reused as a plan B is fine.
+  const at = new Map<string, string>();
+  for (const s of trip.days.flatMap((d: any) => d.stops)) {
+    for (const p of s.planB ? [s, s.planB] : [s]) {
+      const k = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`, other = at.get(k);
+      if (other && other !== p.name) warn(slug, `"${p.name}" and "${other}" share the coordinate ${k} (street centroid?)`);
+      else at.set(k, p.name);
+    }
   }
 
   // AA contrast: body text ink on paper ≥ 4.5, accent marks on paper ≥ 3.

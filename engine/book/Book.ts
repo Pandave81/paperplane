@@ -12,7 +12,7 @@ import type { Theme, Trip } from '../types.ts';
 import { E, S, leafCount, spreadKind, spreadCount, type SpreadKind } from './layout.ts';
 import { canvasTexture, paperMaterial } from '../materials/paper.ts';
 import { dir, leafQuat } from '../popups/fold.ts';
-import { Spring, easeInOutCubic, reducedMotion } from '../core/spring.ts';
+import { Spring, easeInOutCubic, easeOutCubic, reducedMotion } from '../core/spring.ts';
 import type { Stage } from '../core/stage.ts';
 
 
@@ -56,7 +56,8 @@ class Leaf {
     const backGeo = geo.clone();
     const uv = backGeo.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, 1 - uv.getX(i), 1 - uv.getY(i));
-    const mk = () => paperMaterial({ map: blank, grain: theme.paper.grain, bend: true, extent: h });
+    // diorama: a small self-lift keeps a turning page from going dark grey when it grazes the light
+    const mk = () => paperMaterial({ map: blank, grain: theme.paper.grain, bend: true, extent: h, lift: theme.look ? 0.12 : 0 });
     this.frontMat = mk();
     this.backMat = mk();
     this.front = new THREE.Mesh(geo, this.frontMat);
@@ -69,7 +70,7 @@ class Leaf {
     this.group.add(this.front, this.back);
     if (isCover) { // board edge
       const edge = new THREE.Mesh(new THREE.BoxGeometry(w - 0.001, h - 0.001, half * 2 - 0.0008).translate(0, h / 2, 0),
-        new THREE.MeshStandardMaterial({ color: new THREE.Color(theme.palette.accent).multiplyScalar(0.7), roughness: 0.9 }));
+        new THREE.MeshStandardMaterial({ color: theme.look ? new THREE.Color(theme.palette.paper) : new THREE.Color(theme.palette.accent).multiplyScalar(0.7), roughness: 0.9 }));
       edge.castShadow = true;
       this.group.add(edge);
     }
@@ -85,10 +86,16 @@ export class Book {
   readonly thetaMax = PI / 2;   // 90° vertical pop-up (mobile layout)
   readonly alphaU = PI / 2;
   readonly p = new Spring(0, 9, 0.85);
-  private tween: { from: number; to: number; t: number; dur: number } | null = null;
+  private tween: { from: number; to: number; t: number; dur: number; ease: (t: number) => number } | null = null;
   private dragging = false;
   private mounted = new Map<number, { rig?: SpreadRig | null; tex: THREE.Texture[] }>();
   factory: SpreadFactory | null = null;
+  /** Screen pixels covered by UI at the top and bottom; the camera frames the book between them. */
+  insets = { top: 0, bottom: 0, right: 0 };
+  /** UI insets while the book is closed; the framing blends to \insets\ as the cover opens (no lurch). */
+  insetsClosed: { top: number; bottom: number; right: number } | null = null;
+  /** −1..1 camera drift from pointer or device tilt (0 = centred). */
+  readonly parallax = new THREE.Vector2();
   private blank: THREE.Texture;
   private lastBendVel = 0;
   readonly hitTargets: THREE.Object3D[] = [];
@@ -133,6 +140,8 @@ export class Book {
 
   /** Spread currently "in front": the one most open. */
   get spread(): number { return Math.max(-1, Math.round(this.p.value) - 1); }
+  /** Spread the book is turning to (equals `spread` at rest): repeated taps and keys count from here, so none is lost mid-turn. */
+  get heading(): number { return Math.round(this.tween ? this.tween.to : this.p.target) - 1; }
 
   // ── layout every frame ─────────────────────────────────────────────
   private q = new THREE.Quaternion(); private qa = new THREE.Quaternion(); private qb = new THREE.Quaternion();
@@ -154,17 +163,25 @@ export class Book {
       // covers are thicker boards: push them outward so their inside face sits where a page would
       if (i === 0) leaf.group.position.addScaledVector(this.nrm, -COVER_OUT);
       if (i === this.leaves.length - 1) leaf.group.position.addScaledVector(this.nrm, COVER_OUT);
-      leaf.setBend(i === k && !reducedMotion() ? THREE.MathUtils.clamp(-this.lastBendVel * 0.05, -0.12, 0.12) : 0);
+      // The curl only suits printed pages: in the diorama the sky panel and the pop-ups ride
+      // rigidly on the leaf, and a curled leaf would let them poke through it.
+      leaf.setBend(i === k && !reducedMotion() && !this.theme.look ? THREE.MathUtils.clamp(-this.lastBendVel * 0.05, -0.12, 0.12) : 0);
     });
     // mount spreads near the current one, pose their pop-ups
     const s0 = Math.max(0, k - 2), s1 = Math.min(this.spreads - 1, k + 1);
-    for (const s of [...this.mounted.keys()]) if (s < s0 || s > s1) this.unmount(s);
-    for (let s = s0; s <= s1; s++) if (!this.mounted.has(s)) this.mount(s);
+    // A button flip only mounts around its destination: building the spreads it flies past
+    // (canvases, pop-up meshes) is what made long jumps stutter. Those pages flash by blank.
+    const tw = this.tween;
+    const d0 = tw ? Math.max(0, Math.round(tw.to) - 2) : s0, d1 = tw ? Math.min(this.spreads - 1, Math.round(tw.to)) : s1;
+    for (const s of [...this.mounted.keys()]) if ((s < s0 || s > s1) && (s < d0 || s > d1)) this.unmount(s);
+    for (let s = d0; s <= d1; s++) if (!this.mounted.has(s)) this.mount(s);
     for (const [s, m] of this.mounted) {
       if (!m.rig) continue;
       const aA = this.leaves[s].alpha, aB = this.leaves[s + 1].alpha;
       const theta = aA - aB;
-      m.rig.group.visible = theta > 0.002;
+      // Diorama volumes have depth and bevels: in a nearly closed spread they would poke through
+      // the page, so they appear only once it is open a few degrees (they are flat before that).
+      m.rig.group.visible = theta > (this.theme.look ? 0.14 : 0.002);
       if (!m.rig.group.visible) continue;
       dir(aA, this.a); dir(aB, this.b);
       leafQuat(aA, this.qa); leafQuat(aB, this.qb);
@@ -182,12 +199,41 @@ export class Book {
     const cam = this.stage.camera;
     const open = THREE.MathUtils.smoothstep(this.p.value, 0, 1);
     const target = this.camTarget.set(0, 0.24 * open, -E * 0.5 * (1 - open) + E * 0.28 * open);
-    const elev = THREE.MathUtils.lerp(1.15, 0.62, open); // radians above the desk
+    const diorama = !!this.theme.look;
+    const elev = THREE.MathUtils.lerp(1.15, diorama ? 0.58 : 0.62, open); // radians above the desk (diorama: high enough to read the floor)
     const hHalf = Math.atan(Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect);
-    const needW = (S * 1.03) / 2, needH = (open ? E * 1.0 : E * 0.62);
     const vHalf = THREE.MathUtils.degToRad(cam.fov / 2);
-    const dist = Math.max(needW / Math.tan(hHalf), needH / Math.tan(vHalf)) + 0.15;
+    // Keep the book in the free area left by the UI (header, bottom panel, right column on desktop).
+    const h = this.stage.canvas.clientHeight || 1, w = this.stage.canvas.clientWidth || 1;
+    // while the cover opens, ease from the closed-book framing to the open one (the UI switches at p = 0.5)
+    const ins = this.insets, ic = this.insetsClosed;
+    const kOpen = ic ? THREE.MathUtils.smoothstep(this.p.value, 0.5, 1) : 1;
+    const lerpI = (a: number, b: number) => a + (b - a) * kOpen;
+    const it = ic ? { top: lerpI(ic.top, ins.top), bottom: lerpI(ic.bottom, ins.bottom), right: lerpI(ic.right, ins.right) } : ins;
+    const band = Math.max(120, h - it.top - it.bottom);
+    const free = Math.max(200, w - it.right);
+    const shiftY = h / 2 - (it.top + band / 2);
+    const shiftX = w / 2 - free / 2;
+    if (it.top || it.bottom || it.right) cam.setViewOffset(w, h, shiftX, shiftY, w, h); else cam.clearViewOffset();
+    // on wide free areas the book does not need to fill the width: keep a margin around it;
+    // on phones the closed cover gets a little more air than the open book
+    const widthFill = diorama ? (free / band > 1.2 ? 1.25 : THREE.MathUtils.lerp(1.18, 1.08, open)) : 1.03;
+    const needW = ((S * widthFill) / 2) * (w / free), needH = (open ? E * (diorama ? 0.78 : 1.0) : E * 0.62) * (h / band);
+    let dist = Math.max(needW / Math.tan(hHalf), needH / Math.tan(vHalf)) + (diorama ? 0.05 : 0.15);
+    if (diorama) {
+      // widthFill is measured on the target plane, but the corner nearest the camera projects wider:
+      // the front cover board's corner (at the spine when closed, under the floor's front edge when
+      // open). Back off until it clears a 12 px margin.
+      // Screen x of a point = free/2 + x / (depth · tan hHalf) · w/2, with depth = dist − (P − target)·u.
+      const cx = S / 2 + 0.012, cz = THREE.MathUtils.lerp(0, E + 0.016, open);
+      const along = -target.y * Math.sin(elev) + (cz - target.z) * Math.cos(elev); // (P − target)·u, P = (cx, 0, cz)
+      const room = Math.max(1, free / 2 - 12) / (w / 2);
+      dist = Math.max(dist, along + cx / (room * Math.tan(hHalf)));
+    }
     this.camPos.set(0, Math.sin(elev) * dist, Math.cos(elev) * dist).add(target);
+    // gentle parallax (pointer or device tilt): the camera drifts, the book stays put
+    this.camPos.x += this.parallax.x * 0.06 * open;
+    this.camPos.y += this.parallax.y * 0.035 * open;
     cam.position.copy(this.camPos);
     cam.lookAt(target);
   }
@@ -238,6 +284,9 @@ export class Book {
     this.stage.invalidate();
   }
 
+  /** Redraw the cover (e.g. once late web fonts have arrived). */
+  redrawCover() { this.setTex(this.leaves[0].frontMat, canvasTexture(this.art.cover())); this.stage.invalidate(); }
+
   /** Rebuild every mounted spread (e.g. when the weather arrives). */
   refreshAll() { for (const s of [...this.mounted.keys()]) this.unmount(s); this.layout(0); this.stage.invalidate(); }
 
@@ -256,8 +305,10 @@ export class Book {
       let moving = false;
       if (this.tween) {
         const tw = this.tween;
-        tw.t = Math.min(1, tw.t + dt / tw.dur);
-        this.p.snap(THREE.MathUtils.lerp(tw.from, tw.to, easeInOutCubic(tw.t)));
+        // the first frame's dt can be slightly negative, and a frame that mounts the destination's
+        // spreads can be long: clamp, so the flip neither steps back nor skips ahead
+        tw.t = Math.min(1, tw.t + THREE.MathUtils.clamp(dt, 0, 0.05) / tw.dur);
+        this.p.snap(THREE.MathUtils.lerp(tw.from, tw.to, tw.ease(tw.t)));
         if (tw.t >= 1) this.tween = null; else moving = true;
       } else if (!this.dragging) {
         moving = this.p.step(dt) || moving;
@@ -275,9 +326,11 @@ export class Book {
   goTo(s: number, fast = false) {
     const to = THREE.MathUtils.clamp(s + 1, 0, this.maxP);
     if (reducedMotion()) { this.p.snap(to); this.layout(0); this.stage.invalidate(); return; }
-    if (fast) {
+    // A turn already flying is re-aimed from where the page is: the spring target alone would be
+    // overwritten by the tween. Re-aimed, it starts at speed (ease-out) instead of stalling.
+    if (fast || this.tween) {
       const pages = Math.abs(to - this.p.value);
-      this.tween = { from: this.p.value, to, t: 0, dur: Math.max(0.35, pages * 0.09 + 0.25) };
+      this.tween = { from: this.p.value, to, t: 0, dur: Math.max(0.35, pages * 0.09 + 0.25), ease: this.tween ? easeOutCubic : easeInOutCubic };
     } else this.p.target = to;
     this.kick();
   }
@@ -290,14 +343,17 @@ export class Book {
     const r = this.stage.canvas.getBoundingClientRect();
     const ndc = new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     this.ray.setFromCamera(ndc, this.stage.camera);
-    const hits = this.ray.intersectObjects(this.hitTargets.filter((o) => o.visible && o.parent?.visible !== false), false);
+    // a target counts only if it and every ancestor are shown: neighbouring spreads stay mounted
+    // with their rig groups hidden, and their pop-ups must not catch taps meant for this one
+    const shown = (o: THREE.Object3D | null) => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+    const hits = this.ray.intersectObjects(this.hitTargets.filter(shown), false);
     return hits[0] ?? null;
   }
 
   private bindInput() {
     const el = this.stage.canvas;
     let start: { x: number; y: number; t: number; p: number } | null = null;
-    let mode: 'none' | 'page' | 'mech' = 'none';
+    let mode: 'none' | 'page' | 'mech' | 'swipe' = 'none';
     let mech: DragHandler | null = null;
     let startHit: THREE.Intersection | null = null;
     const samples: { y: number; x: number; t: number }[] = [];
@@ -308,7 +364,8 @@ export class Book {
       start = { x: e.clientX, y: e.clientY, t: performance.now(), p: this.p.value };
       mode = 'none'; mech = null; samples.length = 0;
       startHit = this.pick(e.clientX, e.clientY);
-      this.tween = null;
+      // touching the book mid-flip hands the flip to the spring, at its speed, so it still lands
+      if (this.tween) { this.p.target = this.tween.to; this.p.velocity = this.lastBendVel; this.tween = null; this.kick(); }
     });
     el.addEventListener('pointermove', (e) => {
       if (!start || !e.isPrimary) return;
@@ -321,6 +378,8 @@ export class Book {
         mode = mech ? 'mech' : Math.abs(dy) >= Math.abs(dx) ? 'page' : 'none';
         if (mode === 'page') { this.dragging = true; this.kick(); }
       }
+      // a clear sideways stroke no mechanism took is a page turn, decided on release
+      if (mode === 'none' && Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) mode = 'swipe';
       if (mode === 'mech') mech!.move(dx, dy, e.clientX, e.clientY);
       if (mode === 'page') {
         const h = el.clientHeight;
@@ -345,16 +404,26 @@ export class Book {
         let target: number;
         if (p < 1 && start.p < 1) target = p + vp * 0.2 > 0.35 ? 1 : 0; // cover: closes again below the threshold
         else target = Math.round(p + THREE.MathUtils.clamp(vp * 0.25, -0.6, 0.6));
+        // closing the book from the map takes a real pull past 0.65 (mirror of the 0.35 opening
+        // threshold), not just a flick: a slight upward swipe springs back open
+        if (target === 0 && start.p >= 1 && !(p < 0.65 && p + vp * 0.2 < 0.65)) target = 1;
         target = THREE.MathUtils.clamp(target, Math.max(0, base - 1), Math.min(this.maxP, base + 1));
         this.p.velocity = vp;
         this.p.target = target;
         if (reducedMotion()) this.p.snap(target);
         if (Math.round(target) !== Math.round(start.p)) navigator.vibrate?.(8);
         this.kick();
-      } else if (Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 8) {
-        const hit = startHit;
-        this.onTap?.((hit?.object.userData.hit as Hit) ?? (hit?.object.userData.leaf ? { type: 'page', leaf: hit.object.userData.leaf } : null), hit);
+      } else {
+        const dx = e.clientX - start.x;
+        // right-to-left = forward; a sideways flick never closes the book from the map (the cover needs a real pull)
+        if (mode === 'swipe' && Math.abs(dx) > 40) { if (!(dx > 0 && this.heading <= 0)) this.goTo(this.heading + (dx < 0 ? 1 : -1)); }
+        else if (Math.hypot(dx, e.clientY - start.y) <= 8) {
+          const hit = startHit;
+          this.onTap?.((hit?.object.userData.hit as Hit) ?? (hit?.object.userData.leaf ? { type: 'page', leaf: hit.object.userData.leaf } : null), hit);
+        }
       }
+      // whatever the gesture did, never leave the page parked between spreads (a snapped, fractional target)
+      if (mode !== 'page' && !this.tween && !Number.isInteger(this.p.target)) { this.p.target = Math.round(this.p.value); this.kick(); }
       start = null; mode = 'none';
     };
     el.addEventListener('pointerup', up);
@@ -362,9 +431,10 @@ export class Book {
 
     // keyboard: arrows turn pages
     window.addEventListener('keydown', (e) => {
-      if ((e.target as HTMLElement)?.closest?.('input,textarea,button,a,[role="button"]')) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'ArrowRight') { this.goTo(this.spread + 1); e.preventDefault(); }
-      if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'ArrowLeft') { this.goTo(this.spread - 1); e.preventDefault(); }
+      // only text fields keep the arrows; a focused button (e.g. › after a click) must not swallow them
+      if ((e.target as HTMLElement)?.closest?.('input,textarea')) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'ArrowRight') { this.goTo(this.heading + 1); e.preventDefault(); }
+      if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'ArrowLeft') { this.goTo(this.heading - 1); e.preventDefault(); }
     });
   }
 

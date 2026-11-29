@@ -7,6 +7,8 @@ import { fmtDayLong } from '../core/time.ts';
 
 export interface MirrorActions {
   focusDay(dayIndex: number): void;
+  openDay(dayIndex: number): void;
+  isPlanB?(stop: Stop): boolean;
   focusStop(dayIndex: number, stop: Stop): void;
   openStop(dayIndex: number, stop: Stop): void;
   togglePlanB(dayIndex: number, stop: Stop): void;
@@ -27,7 +29,7 @@ export function buildMirror(el: HTMLElement, trip: Trip, act: MirrorActions) {
           <button type="button" data-day="${i}" data-stop="${j}">${s.time.start}–${s.time.end} ${esc(s.name)}</button>
           <span>${esc(s.summary)}</span>
           ${s.legToNext ? `<span>Poi ${s.legToNext.minutes} minuti ${s.legToNext.mode === 'walk' ? 'a piedi' : s.legToNext.mode === 'drive' ? 'in auto' : 'coi mezzi'}.</span>` : ''}
-          ${s.planB ? `<button type="button" data-day="${i}" data-planb="${j}">Mostra piano B: ${esc(s.planB.name)}</button>` : ''}
+          ${s.planB ? `<button type="button" data-day="${i}" data-planb="${j}" aria-pressed="${act.isPlanB?.(s) ?? false}">Piano B: ${esc(s.planB.name)}</button>` : ''}
         </li>`).join('')}</ol>
     </section>`).join('');
 
@@ -43,7 +45,7 @@ export function buildMirror(el: HTMLElement, trip: Trip, act: MirrorActions) {
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     if (b.dataset.stop) act.openStop(+b.dataset.day!, stopOf(b, 'stop'));
-    else if (b.dataset.planb) act.togglePlanB(+b.dataset.day!, stopOf(b, 'planb'));
-    else if (b.dataset.day) act.focusDay(+b.dataset.day);
+    else if (b.dataset.planb) { const s = stopOf(b, 'planb'); act.togglePlanB(+b.dataset.day!, s); b.setAttribute('aria-pressed', String(act.isPlanB?.(s) ?? false)); }
+    else if (b.dataset.day) act.openDay(+b.dataset.day);
   });
 }

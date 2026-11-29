@@ -66,13 +66,21 @@ export default defineConfig({
       manifest: false, // per-trip manifests are written by tripPages()
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest}'],
-        navigateFallback: null,
+        // Offline: /paperplane/<slug>/?now=… still hits the precached trip page, and a URL the
+        // precache does not know (e.g. no trailing slash) gets the app shell, which reads the
+        // trip from the pathname.
+        ignoreURLParametersMatching: [/.*/],
+        navigateFallback: 'index.html',
+        navigateFallbackAllowlist: [/^\/paperplane\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
+        // Only real CORS responses (200): an opaque (status 0) font answers @font-face's CORS
+        // request with a network error, so the font silently fell back offline. The new cache
+        // names stop the opaque entries already stored on devices from being served.
         runtimeCaching: [
-          { urlPattern: /^https:\/\/fonts\.googleapis\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'google-fonts-css' } },
-          { urlPattern: /^https:\/\/fonts\.gstatic\.com\//, handler: 'CacheFirst', options: { cacheName: 'google-fonts', expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [0, 200] } } },
+          { urlPattern: /^https:\/\/fonts\.googleapis\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'google-fonts-css-v2', cacheableResponse: { statuses: [200] } } },
+          { urlPattern: /^https:\/\/fonts\.gstatic\.com\//, handler: 'CacheFirst', options: { cacheName: 'google-fonts-v2', expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 }, cacheableResponse: { statuses: [200] } } },
         ],
       },
     }),

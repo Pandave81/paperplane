@@ -18,6 +18,7 @@ export interface PanelDef {
   dx?: number;
   dz?: number;
   color: ColorSlot;
+  hex?: string; // explicit colour (terrain layers in the diorama look)
 }
 export interface ArchetypeDef { id: ArchetypeId; panels: PanelDef[] }
 
@@ -95,7 +96,8 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
     panels: [
       { hinge: 'parallel', w: 1, h: 0.62, color: 'paper',
         path: 'M4,100 V42 H0 V36 L50,8 L100,36 V42 H96 V100 Z',
-        ink: 'M0,42 H100 M12,48 V92 M28,48 V92 M44,48 V92 M56,48 V92 M72,48 V92 M88,48 V92 M4,94 H96 M42,28 a8,4 0 1 0 16,0 a8,4 0 1 0 -16,0' },
+        // columns and frieze as closed shapes so the diorama look can cut them as volumes
+        ink: 'M0,42 H100 M10,48 h5 v44 h-5 z M26,48 h5 v44 h-5 z M42,48 h5 v44 h-5 z M53,48 h5 v44 h-5 z M69,48 h5 v44 h-5 z M85,48 h5 v44 h-5 z M4,94 H96 M42,28 a8,4 0 1 0 16,0 a8,4 0 1 0 -16,0 z' },
       { hinge: 'layer', w: 1.1, h: 0.18, dz: 0.03, color: 0, path: 'M0,0 H100 V100 H0 Z' },
     ],
   },
@@ -150,6 +152,93 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
         ink: 'M24,46 h10 v12 h-10 z M45,46 h10 v12 h-10 z M66,46 h10 v12 h-10 z M24,68 h10 v12 h-10 z M66,68 h10 v12 h-10 z M44,100 V72 h12 V100' },
     ],
   },
+  // Food stops get their own silhouettes so breakfast and dinner read apart from the houses.
+  cafe: {
+    id: 'cafe',
+    panels: [
+      { hinge: 'parallel', w: 0.6, h: 0.5, color: 'paper',
+        path: 'M10,100 V24 H6 V16 H94 V24 H90 V100 Z',
+        ink: 'M22,32 h14 v14 h-14 z M43,32 h14 v14 h-14 z M64,32 h14 v14 h-14 z M18,74 h36 v22 h-36 z M62,72 h16 v28 h-16 z' },
+      // striped awning over the shop window: same box as the facade, floating at its height
+      { hinge: 'parallel', w: 0.6, h: 0.5, dz: 0.02, color: 'accent',
+        path: 'M14,56 H86 L92,66 Q85,73 78,66 Q71,73 64,66 Q57,73 50,66 Q43,73 36,66 Q29,73 22,66 Q15,73 8,66 Z',
+        ink: 'M26,56 H38 L36,66 H22 Z M50,56 H62 L64,66 H50 Z M74,56 H86 L92,66 H78 Z' },
+      // table under a parasol, a chair each side, out on the pavement
+      { hinge: 'parallel', w: 0.42, h: 0.36, dz: 0.07, dx: 0.3, color: 1,
+        path: 'M8,34 Q50,0 92,34 H52 V70 H78 V76 H53 V96 H60 V100 H40 V96 H47 V76 H22 V70 H48 V34 Z M10,100 V62 H14 V80 H28 V84 H26 V100 H23 V84 H14 V100 Z M90,100 V62 H86 V80 H72 V84 H74 V100 H77 V84 H86 V100 Z',
+        ink: 'M50,18 L22,34 H34 Z M50,18 L44,34 H56 Z M50,18 L66,34 H78 Z' },
+    ],
+  },
+  restaurant: {
+    id: 'restaurant',
+    panels: [
+      { hinge: 'parallel', w: 0.8, h: 0.55, color: 0,
+        path: 'M8,100 V42 H2 L50,12 L80,30.75 V18 H88 V35.75 L98,42 H92 V100 Z',
+        ink: 'M46,30 a4,4 0 1 0 8,0 a4,4 0 1 0 -8,0 z M20,48 h12 v14 h-12 z M44,48 h12 v14 h-12 z M68,48 h12 v14 h-12 z M16,82 h16 v12 h-16 z M68,82 h16 v12 h-16 z M42,80 h16 v20 h-16 z' },
+      { hinge: 'parallel', w: 0.8, h: 0.55, dz: 0.02, color: 1,
+        path: 'M14,66 H86 L92,76 Q86.75,82 81.5,76 Q76.25,82 71,76 Q65.75,82 60.5,76 Q55.25,82 50,76 Q44.75,82 39.5,76 Q34.25,82 29,76 Q23.75,82 18.5,76 Q13.25,82 8,76 Z',
+        ink: 'M23,66 H32 L29,76 H18.5 Z M41,66 H50 L50,76 H39.5 Z M59,66 H68 L71,76 H60.5 Z M77,66 H86 L92,76 H81.5 Z' },
+      // hanging sign on an iron arm, sticking out past the left wall
+      { hinge: 'parallel', w: 0.3, h: 0.55, dz: 0.03, dx: -0.45, color: 'paper',
+        path: 'M30,48 H100 V52 H43 V56 H64 V78 H20 V56 H41 V52 H30 Z',
+        ink: 'M35,67 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 z' },
+    ],
+  },
 };
 
-export const archetype = (id: string) => ARCHETYPES[id as ArchetypeId] ?? ARCHETYPES['generic-building'];
+// Trip-specific landmark silhouettes (trip.archetypes) take precedence over the built-ins.
+const custom = new Map<string, ArchetypeDef>();
+export function registerArchetypes(defs: Record<string, { panels: PanelDef[] }> | undefined) {
+  custom.clear();
+  for (const [id, d] of Object.entries(defs ?? {})) custom.set(id, { id: id as ArchetypeId, panels: d.panels });
+}
+export const archetype = (id: string) => custom.get(id) ?? ARCHETYPES[id as ArchetypeId] ?? ARCHETYPES['generic-building'];
+
+// Generic food stops come in a few facades and colours, so two meals on one page never look alike.
+const VARIANTS: Record<string, PanelDef[][]> = {
+  restaurant: [
+    // osteria: flat cornice, arched door, short awning, a potted tree out front
+    [
+      { hinge: 'parallel', w: 0.78, h: 0.58, color: 2,
+        path: 'M6,100 V30 H2 V22 H98 V30 H94 V100 Z',
+        ink: 'M18,38 h14 v16 h-14 z M43,38 h14 v16 h-14 z M68,38 h14 v16 h-14 z M40,100 V82 Q50,70 60,82 V100 Z M14,80 h18 v14 h-18 z M68,80 h18 v14 h-18 z' },
+      { hinge: 'parallel', w: 0.78, h: 0.58, dz: 0.02, color: 'accent',
+        path: 'M10,62 H90 L95,70 V74 H5 V70 Z',
+        ink: 'M22,62 H34 L33,74 H19 Z M46,62 H56 L57,74 H45 Z M68,62 H80 L84,74 H71 Z' },
+      { hinge: 'parallel', w: 0.3, h: 0.4, dz: 0.07, dx: 0.34, color: 1,
+        path: 'M40,100 V92 H46 V70 C30,70 26,52 38,44 C40,30 60,30 62,44 C74,52 70,70 54,70 V92 H60 V100 Z' },
+    ],
+    // trattoria: low hipped roof, timber pergola, sign on the right
+    [
+      { hinge: 'parallel', w: 0.92, h: 0.46, color: 1,
+        path: 'M6,100 V46 L20,24 H80 L94,46 V100 Z',
+        ink: 'M24,33 h52 v3 h-52 z M16,56 h12 v14 h-12 z M72,56 h12 v14 h-12 z M42,100 V62 h16 V100 Z' },
+      { hinge: 'parallel', w: 0.92, h: 0.46, dz: 0.05, color: 'paper',
+        path: 'M4,58 H96 V62 H90 V100 H86 V62 H14 V100 H10 V62 H4 Z' },
+      { hinge: 'parallel', w: 0.3, h: 0.55, dz: 0.03, dx: 0.44, color: 'accent',
+        path: 'M0,48 H70 V52 H59 V56 H80 V78 H36 V56 H57 V52 H0 Z',
+        ink: 'M51,67 a7,7 0 1 0 14,0 a7,7 0 1 0 -14,0 z' },
+    ],
+  ],
+  cafe: [
+    // pasticceria: curved Liberty top, arched shop windows, short awning, the table in the other colour
+    [
+      { hinge: 'parallel', w: 0.6, h: 0.52, color: 2,
+        path: 'M10,100 V28 Q50,6 90,28 V100 Z',
+        ink: 'M22,36 h14 v12 h-14 z M43,30 h14 v14 h-14 z M64,36 h14 v12 h-14 z M14,100 V80 Q25,68 36,80 V100 Z M64,100 V80 Q75,68 86,80 V100 Z M42,100 V74 h16 V100 Z' },
+      { hinge: 'parallel', w: 0.6, h: 0.52, dz: 0.02, color: 0,
+        path: 'M12,58 H88 L93,66 H7 Z',
+        ink: 'M24,58 H34 L32,66 H20 Z M46,58 H54 L55,66 H45 Z M66,58 H76 L80,66 H68 Z' },
+      { ...ARCHETYPES.cafe.panels[2], dx: -0.3, color: 'accent' },
+    ],
+  ],
+};
+
+/** Panels for a stop: trip-defined silhouettes win; generic food stops rotate through their variants. */
+export function archetypePanels(id: string, variant = 0): PanelDef[] {
+  if (custom.has(id)) return custom.get(id)!.panels;
+  const v = VARIANTS[id];
+  const k = v ? variant % (v.length + 1) : 0;
+  return k === 0 ? archetype(id).panels : v![k - 1];
+}
+export const BUILTIN_ARCHETYPES = Object.keys(ARCHETYPES);

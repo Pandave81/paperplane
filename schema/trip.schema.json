@@ -23,6 +23,34 @@
     "travellers": { "type": "array", "items": { "type": "string" } },
     "base": { "$ref": "#/definitions/place" },
     "days": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/day" } },
+    "archetypes": {
+      "type": "object",
+      "description": "Landmark silhouettes made for this trip, referenced by stop.archetype / planB.archetype.",
+      "propertyNames": { "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["panels"],
+        "properties": {
+          "note": { "type": "string" },
+          "panels": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/definitions/panel" } }
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "description": "Endpaper map extras, drawn through the same projection as the routes.",
+      "additionalProperties": false,
+      "properties": {
+        "coast": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Coastline as [lat, lng] points in order; the sea is filled on the side away from the base.",
+          "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } }
+        },
+        "labels": { "type": "array", "description": "Town names printed on the map.", "items": { "$ref": "#/definitions/place" } }
+      }
+    },
     "memories": { "type": "array", "maxItems": 0, "description": "v2 — Ricordo mode. Keep empty in v1." },
     "generatedAt": { "type": "string", "format": "date-time" }
   },
@@ -46,6 +74,7 @@
         "date": { "type": "string", "format": "date" },
         "title": { "type": "string", "minLength": 1, "maxLength": 32 },
         "mood": { "enum": ["lento", "intenso"] },
+        "terrain": { "enum": ["flat", "hills", "coast", "coast-hills", "mountains", "lagoon"], "description": "Backdrop for this day when it differs from theme.terrain." },
         "tips": { "type": "array", "items": { "type": "string" }, "description": "Shown under the day's flap (aletta)." },
         "stops": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/stop" } }
       }
@@ -80,6 +109,8 @@
           }
         },
         "tags": { "type": "array", "items": { "type": "string" } },
+        "town": { "type": "string", "minLength": 1, "description": "Town for map searches (\"name, town\")." },
+        "maps": { "type": "string", "minLength": 3, "description": "Exact Google Maps place query; without it the engine uses the coordinates." },
         "planB": {
           "type": "object",
           "additionalProperties": false,
@@ -89,7 +120,9 @@
             "archetype": { "$ref": "#/definitions/archetype" },
             "lat": { "type": "number" },
             "lng": { "type": "number" },
-            "summary": { "type": "string", "maxLength": 160 }
+            "summary": { "type": "string", "maxLength": 160 },
+            "town": { "type": "string", "minLength": 1 },
+            "maps": { "type": "string", "minLength": 3 }
           }
         },
         "legToNext": {
@@ -107,7 +140,25 @@
       }
     },
     "archetype": {
-      "enum": ["tower", "dome", "bridge", "arch", "castle", "lighthouse", "ferris-wheel", "colonnade", "house-row", "tree-cluster", "sea-waves", "mountain", "generic-building"]
+      "description": "A built-in archetype or a key of trip.archetypes (checked by scripts/validate.ts).",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "hinge", "w", "h", "color"],
+      "properties": {
+        "path": { "type": "string", "minLength": 5 },
+        "ink": { "type": "string" },
+        "hinge": { "enum": ["parallel", "layer"] },
+        "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+        "h": { "type": "number", "exclusiveMinimum": 0, "maximum": 2 },
+        "dx": { "type": "number", "minimum": -1, "maximum": 1 },
+        "dz": { "type": "number", "minimum": -0.1, "maximum": 0.1 },
+        "color": { "enum": [0, 1, 2, "accent", "paper", "ink"] },
+        "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+      }
     }
   }
 }

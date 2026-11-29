@@ -2,12 +2,20 @@
 // actions, the booking card, and a first-use hint. Everything else is paper.
 import type { Stop, Trip } from '../types.ts';
 
-const isApple = () => /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+export type TravelMode = 'walk' | 'drive' | 'transit' | 'taxi';
+const GMODE: Record<TravelMode, string> = { walk: 'walking', drive: 'driving', transit: 'transit', taxi: 'driving' };
 
-export function mapsUrl(p: { lat: number; lng: number; name: string }): string {
-  return isApple()
-    ? `https://maps.apple.com/?daddr=${p.lat},${p.lng}&q=${encodeURIComponent(p.name)}`
-    : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+/**
+ * Google Maps on every platform (the app opens it when installed, the website otherwise).
+ * `navigate` → directions from where you are; otherwise the place card (hours, phone, reviews).
+ * The trip can name the exact Google place (`maps`, e.g. "Sfera Grande Arnaldo Pomodoro, Pesaro");
+ * without it we use the exact coordinates rather than guess from the stop's display name.
+ */
+export function mapsUrl(p: { lat: number; lng: number; name: string; maps?: string }, mode: TravelMode = 'walk', navigate = true): string {
+  const q = encodeURIComponent(p.maps ?? `${p.lat},${p.lng}`);
+  return navigate
+    ? `https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=${GMODE[mode]}`
+    : `https://www.google.com/maps/search/?api=1&query=${q}`;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));

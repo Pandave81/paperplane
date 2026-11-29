@@ -12,6 +12,9 @@ import { Spring, reducedMotion } from '../core/spring.ts';
 import { store } from '../core/store.ts';
 import { toMin } from '../core/time.ts';
 import type { DragHandler, SpreadRig } from '../book/Book.ts';
+import type { TimeOfDay } from '../core/tod.ts';
+import { applySky, skyMaterial } from '../materials/sky.ts';
+import { drawPathOverlay } from '../book/art.ts';
 
 const X = new THREE.Vector3(1, 0, 0);
 const RX_PI = new THREE.Quaternion().setFromAxisAngle(X, Math.PI);
@@ -26,6 +29,8 @@ export interface DayContext {
   sky: Sky;
   poke: () => void;                         // ask the book to animate
   onStopTap: (rig: StopRig) => void;
+  tod?: TimeOfDay;                                   // diorama time of day
+  floorMat?: () => THREE.MeshStandardMaterial | null; // the ground page, tinted live
 }
 
 const buzz = () => navigator.vibrate?.(8);
@@ -82,6 +87,10 @@ export class DaySpread implements SpreadRig {
   private pulseT = 0;
   private textures: THREE.Texture[] = [];
   private unsub: () => void;
+  private lastActive: StopRig | null = null;
+  private skyPanel: THREE.Mesh | null = null;
+  private pathOverlay: THREE.Mesh | null = null;
+  private windows: THREE.MeshStandardMaterial[] = [];
 
   readonly day: Day; readonly dayIndex: number; readonly ctx: DayContext;
 
@@ -144,10 +153,33 @@ export class DaySpread implements SpreadRig {
     if (!day.tips?.length) this.flap.visible = false;
     else this.group.add(this.flap);
 
-    // halo under the next / active stop
-    this.halo = new THREE.Mesh(new THREE.RingGeometry(0.055, 0.07, 48), new THREE.MeshBasicMaterial({ color: t.palette.accent, transparent: true, opacity: 0.7, depthWrite: false }));
+    // Diorama look: time, weather and tips live in the UI, not on the wall.
+    if (t.look) {
+      this.dial.visible = false; this.sky.visible = false; this.flap.visible = false;
+      for (const tab of this.tabs) tab.mesh.visible = false; // plan B lives in the panel
+    }
+
+    // halo under the selected / next / active stop. Diorama: ~1.3× the footprint, warm, and drawn
+    // over everything so the model standing in it (or one in front) can't hide it.
+    this.halo = new THREE.Mesh(
+      t.look ? new THREE.RingGeometry(0.086, 0.104, 64) : new THREE.RingGeometry(0.055, 0.07, 48),
+      new THREE.MeshBasicMaterial({ color: t.look ? '#FFB48A' : t.palette.accent, transparent: true, opacity: t.look ? 0.85 : 0.7, depthWrite: false, depthTest: !t.look }),
+    );
+    if (t.look) this.halo.renderOrder = 10;
     this.halo.visible = false;
     this.group.add(this.halo);
+
+    // time of day: a live sky on the wall, the path on its own layer over a tinted ground
+    if (ctx.tod) {
+      this.skyPanel = new THREE.Mesh(new THREE.PlaneGeometry(S, E).translate(0, E / 2, 0), skyMaterial(S / E));
+      const pathTex = canvasTexture(drawPathOverlay(day), 8); this.textures.push(pathTex);
+      this.pathOverlay = new THREE.Mesh(new THREE.PlaneGeometry(S, E), new THREE.MeshBasicMaterial({ map: pathTex, transparent: true, depthWrite: false }));
+      this.group.add(this.skyPanel, this.pathOverlay);
+      this.popups.group.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m?.name === 'window') this.windows.push(m);
+      });
+    }
 
     this.unsub = store.on(() => ctx.poke());
   }
@@ -158,6 +190,8 @@ export class DaySpread implements SpreadRig {
     const rigs = this.popups.rigs;
     const byFocus = store.focusStopId ? rigs.find((r) => r.stop.id === store.focusStopId) : null;
     if (byFocus) return byFocus;
+    const bySel = store.selectedStopId ? rigs.find((r) => r.stop.id === store.selectedStopId) : null;
+    if (bySel) return bySel;
     const byNext = store.nextStopId && !store.manualTime ? rigs.find((r) => r.stop.id === store.nextStopId) : null;
     if (byNext) return byNext;
     return rigs.find((r) => m >= toMin(r.stop.time.start) && m < toMin(r.stop.time.end)) ?? null;
@@ -216,8 +250,11 @@ export class DaySpread implements SpreadRig {
     this.flap.position.copy(b).multiplyScalar(f.y + f.h).addScaledVector(X, f.x).addScaledVector(front, 0.003);
     this.flap.quaternion.copy(qB).multiply(new THREE.Quaternion().setFromAxisAngle(X, -this.flapOpen.value * 2.5));
 
-    // halo
+    // halo + hop on the active stop
     const act = this.activeRig();
+    // a little hop when a stop becomes active: an impulse that lands back on the page
+    if (act && act !== this.lastActive && theta > thetaMax * 0.9) { act.lift.target = 0; act.lift.velocity = 2.2; moving = true; }
+    this.lastActive = act;
     this.halo.visible = !!act && theta > thetaMax * 0.9;
     if (act && this.halo.visible) {
       this.halo.position.copy(a).multiplyScalar(act.slot.d + 0.01).addScaledVector(X, act.slot.x).addScaledVector(up, 0.001);
@@ -229,7 +266,20 @@ export class DaySpread implements SpreadRig {
         moving = true;
       } else this.halo.scale.setScalar(1);
     }
-    void S;
+    // time of day
+    const tod = this.ctx.tod;
+    if (tod && this.skyPanel && this.pathOverlay) {
+      const s = tod.state;
+      this.skyPanel.position.copy(front).multiplyScalar(0.0009);
+      this.skyPanel.quaternion.copy(qB);
+      applySky(this.skyPanel.material as THREE.ShaderMaterial, s);
+      this.pathOverlay.position.copy(a).multiplyScalar(E / 2).addScaledVector(up, 0.0007);
+      this.pathOverlay.quaternion.copy(floorQ);
+      this.popups.setTerrainColors([s.hills[0], s.hills[1], s.sea]);
+      for (const w of this.windows) w.emissiveIntensity = s.night * 1.5;
+      const fm = this.ctx.floorMat?.();
+      if (fm) fm.color.copy(s.groundNear).lerp(s.groundFar, 0.5);
+    }
     return moving;
   }
 
@@ -237,6 +287,6 @@ export class DaySpread implements SpreadRig {
     this.unsub();
     this.popups.dispose();
     for (const t of this.textures) t.dispose();
-    this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(m.geometry instanceof THREE.ShapeGeometry)) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
+    this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !m.geometry.userData.cached) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
   }
 }

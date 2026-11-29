@@ -46,9 +46,50 @@
         "emboss": { "type": "boolean" },
         "image": { "type": ["string", "null"] }
       }
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["background", "sky", "sun", "ground", "hills", "sea", "light", "fill"],
+      "properties": {
+        "background": { "$ref": "#/definitions/pair" },
+        "sky": { "$ref": "#/definitions/pair" },
+        "sun": { "$ref": "#/definitions/hex" },
+        "ground": { "$ref": "#/definitions/pair" },
+        "hills": { "$ref": "#/definitions/pair" },
+        "sea": { "$ref": "#/definitions/hex" },
+        "light": { "$ref": "#/definitions/hex" },
+        "fill": { "$ref": "#/definitions/pair" },
+        "moments": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["morning", "noon", "golden", "night"],
+          "properties": {
+            "morning": { "$ref": "#/definitions/moment" },
+            "noon": { "$ref": "#/definitions/moment" },
+            "golden": { "$ref": "#/definitions/moment" },
+            "night": { "$ref": "#/definitions/moment" }
+          }
+        }
+      }
     }
   },
   "definitions": {
-    "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" }
+    "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "pair": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/definitions/hex" } },
+    "moment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sky", "sun", "ground", "hills", "sea", "light", "fill"],
+      "properties": {
+        "sky": { "$ref": "#/definitions/pair" },
+        "sun": { "$ref": "#/definitions/hex" },
+        "ground": { "$ref": "#/definitions/pair" },
+        "hills": { "$ref": "#/definitions/pair" },
+        "sea": { "$ref": "#/definitions/hex" },
+        "light": { "$ref": "#/definitions/hex" },
+        "fill": { "$ref": "#/definitions/pair" }
+      }
+    }
   }
 }

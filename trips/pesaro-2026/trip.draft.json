@@ -4,8 +4,118 @@
   "title": "Pesaro",
   "subtitle": "Cinque giorni tra mare, colline e candele",
   "timezone": "Europe/Rome",
-  "dates": { "start": "2026-12-04", "end": "2026-12-08" },
-  "base": { "name": "Pesaro centro", "q": "Piazza del Popolo, Pesaro" },
+  "dates": {
+    "start": "2026-12-04",
+    "end": "2026-12-08"
+  },
+  "base": {
+    "name": "Pesaro centro",
+    "q": "Piazza del Popolo, Pesaro"
+  },
+  "map": {
+    "coast": [
+      [
+        43.9872,
+        12.6884
+      ],
+      [
+        43.9684,
+        12.7416
+      ],
+      [
+        43.9695,
+        12.7476
+      ],
+      [
+        43.9678,
+        12.7592
+      ],
+      [
+        43.9635,
+        12.8019
+      ],
+      [
+        43.9586,
+        12.8133
+      ],
+      [
+        43.9308,
+        12.8785
+      ],
+      [
+        43.9235,
+        12.8919
+      ],
+      [
+        43.9226,
+        12.8991
+      ],
+      [
+        43.9229,
+        12.9074
+      ],
+      [
+        43.9147,
+        12.9188
+      ],
+      [
+        43.9017,
+        12.9359
+      ],
+      [
+        43.8782,
+        12.9678
+      ],
+      [
+        43.8568,
+        13.0008
+      ],
+      [
+        43.8501,
+        13.0218
+      ],
+      [
+        43.8314,
+        13.0527
+      ],
+      [
+        43.7693,
+        13.141
+      ]
+    ],
+    "labels": [
+      {
+        "name": "Pesaro",
+        "lat": 43.9098,
+        "lng": 12.9131
+      },
+      {
+        "name": "Fano",
+        "lat": 43.8424,
+        "lng": 13.0147
+      },
+      {
+        "name": "Urbino",
+        "lat": 43.7263,
+        "lng": 12.6363
+      },
+      {
+        "name": "Gradara",
+        "lat": 43.9389,
+        "lng": 12.7713
+      },
+      {
+        "name": "Candelara",
+        "lat": 43.8586,
+        "lng": 12.8898
+      },
+      {
+        "name": "Fiorenzuola",
+        "lat": 43.9512,
+        "lng": 12.8219
+      }
+    ]
+  },
   "days": [
     {
       "id": "d1",
@@ -21,60 +131,97 @@
           "id": "d1s1",
           "name": "Antica Pizzeria",
           "q": "Corso XI Settembre 304, Pesaro",
-          "archetype": "house-row",
-          "time": { "start": "12:45", "end": "14:00" },
+          "lat": 43.91196,
+          "lng": 12.9051,
+          "archetype": "restaurant",
+          "time": {
+            "start": "12:45",
+            "end": "14:00"
+          },
           "indoor": true,
           "summary": "Primo pranzo con la pizza Rossini: pizza XL in quattro gusti, sottile e ben condita.",
           "details": "Pizzeria del centro preferita da un video del 2026 tra quelle provate. In alternativa, C'era Una Volta in via Cattaneo ha oltre 30 tipi di Rossini.",
-          "booking": { "required": false, "notes": "Verificare apertura e orari" },
-          "tags": ["pranzo", "rossini"],
-          "legNote": "Pausa in hotel per il riposo del bimbo"
+          "booking": {
+            "required": false,
+            "notes": "Verificare apertura e orari"
+          },
+          "tags": [
+            "pranzo",
+            "rossini"
+          ],
+          "legNote": "Pausa in hotel per il riposo del bimbo",
+          "maps": "Antica Pizzeria, Corso XI Settembre, Pesaro"
         },
         {
           "id": "d1s2",
           "name": "Rocca Costanza",
           "q": "Rocca Costanza, Pesaro",
-          "archetype": "castle",
-          "time": { "start": "15:30", "end": "16:00" },
+          "archetype": "rocca-costanza",
+          "time": {
+            "start": "15:30",
+            "end": "16:00"
+          },
           "indoor": false,
           "summary": "La fortezza degli Sforza (1474–1483) con torri cilindriche e fossato. Si ammira da fuori.",
           "details": "Voluta da Costanzo Sforza, usata in passato come prigione. L'interno apre solo in giornate speciali, come quelle del FAI.",
-          "tags": ["storia"],
+          "tags": [
+            "storia"
+          ],
           "planB": {
             "name": "Casa Rossini",
             "q": "Via Rossini 34, Pesaro",
-            "archetype": "generic-building",
-            "summary": "Casa natale di Gioachino Rossini: museo compatto, incluso nel biglietto unico Pesaro Musei."
-          }
+            "archetype": "casa-rossini",
+            "summary": "Casa natale di Gioachino Rossini: museo compatto, incluso nel biglietto unico Pesaro Musei.",
+            "maps": "Casa natale di Gioachino Rossini, Via Rossini 34, Pesaro"
+          },
+          "maps": "Rocca Costanza, Pesaro"
         },
         {
           "id": "d1s3",
           "name": "La Palla e il lungomare",
           "q": "Sfera Grande, Piazzale della Libertà, Pesaro",
-          "archetype": "dome",
-          "time": { "start": "16:15", "end": "17:30" },
+          "archetype": "sfera-grande",
+          "time": {
+            "start": "16:15",
+            "end": "17:30"
+          },
           "indoor": false,
           "summary": "La Sfera Grande di Arnaldo Pomodoro, dove i pesaresi si danno appuntamento. Poi il tramonto sul lungomare.",
           "details": "Sfera in bronzo del 1998 sopra uno specchio d'acqua. Accanto c'è il Villino Ruggeri, villa liberty del 1902–1907 visibile da fuori. A dicembre il sole tramonta verso le 16:35.",
-          "tags": ["mare", "tramonto"],
+          "tags": [
+            "mare",
+            "tramonto"
+          ],
           "planB": {
             "name": "Museo Nazionale Rossini",
             "q": "Via Passeri 72, Pesaro",
-            "archetype": "colonnade",
-            "summary": "Percorso narrato in cuffia con giochi, puzzle e quiz: adatto alle famiglie."
-          }
+            "archetype": "museo-rossini",
+            "summary": "Percorso narrato in cuffia con giochi, puzzle e quiz: adatto alle famiglie.",
+            "maps": "Museo Nazionale Rossini, Via Passeri 72, Pesaro"
+          },
+          "maps": "Sfera Grande di Arnaldo Pomodoro, Piazzale della Libertà, Pesaro"
         },
         {
           "id": "d1s4",
           "name": "Osteria Pasqualon",
           "q": "Via Giordano Bruno 37, Pesaro",
-          "archetype": "house-row",
-          "time": { "start": "19:30", "end": "21:00" },
+          "archetype": "restaurant",
+          "time": {
+            "start": "19:30",
+            "end": "21:00"
+          },
           "indoor": true,
           "summary": "Cena di cucina marchigiana: crescia tajeda, passatelli in brodo, tagliatelle al ragù bianco di cinghiale.",
           "details": "La bistecca va richiesta alla prenotazione. Una recensione indica circa 35 euro a testa.",
-          "booking": { "required": true, "notes": "Prenotare. Venerdì solo cena: orari da verificare" },
-          "tags": ["cena", "marchigiano"]
+          "booking": {
+            "required": true,
+            "notes": "Prenotare. Venerdì solo cena: orari da verificare"
+          },
+          "tags": [
+            "cena",
+            "marchigiano"
+          ],
+          "maps": "Osteria Pasqualon, Via Giordano Bruno 37, Pesaro"
         }
       ]
     },
@@ -93,82 +240,142 @@
           "id": "d2s1",
           "name": "Alberini by Santini",
           "q": "Corso XI Settembre 119, Pesaro",
-          "archetype": "house-row",
-          "time": { "start": "09:00", "end": "09:45" },
+          "lat": 43.91152,
+          "lng": 12.91032,
+          "archetype": "cafe",
+          "time": {
+            "start": "09:00",
+            "end": "09:45"
+          },
           "indoor": true,
           "summary": "Colazione pesarese: cappuccino e pizzetta Rossini, segnalata da Gambero Rosso.",
-          "booking": { "required": false, "notes": "Verificare orari" },
-          "tags": ["colazione", "rossini"]
+          "booking": {
+            "required": false,
+            "notes": "Verificare orari"
+          },
+          "tags": [
+            "colazione",
+            "rossini"
+          ],
+          "maps": "Alberini by Santini, Corso XI Settembre 119, Pesaro"
         },
         {
           "id": "d2s2",
           "name": "Musei Civici di Palazzo Mosca",
           "q": "Piazzetta Mosca 29, Pesaro",
-          "archetype": "colonnade",
-          "time": { "start": "10:00", "end": "11:30" },
+          "archetype": "palazzo-mosca",
+          "time": {
+            "start": "10:00",
+            "end": "11:30"
+          },
           "indoor": true,
           "summary": "La Pala di Pesaro di Giovanni Bellini, le maioliche rinascimentali e, in corte, la Libreria di carta.",
           "details": "Tre corti in un palazzo nobiliare. Nella corte ad accesso libero ci sono la Libreria di carta, che piace ai bambini, e la Medusa di Mengaroni. Controllare su pesaromusei.it le attività per bambini di 2–6 anni.",
-          "booking": { "required": false, "notes": "Orari da verificare su pesaromusei.it" },
-          "tags": ["arte", "bambini"]
+          "booking": {
+            "required": false,
+            "notes": "Orari da verificare su pesaromusei.it"
+          },
+          "tags": [
+            "arte",
+            "bambini"
+          ],
+          "maps": "Musei Civici di Palazzo Mosca, Pesaro"
         },
         {
           "id": "d2s3",
           "name": "Domus di via dell'Abbondanza",
           "q": "Via dell'Abbondanza 21, Pesaro",
-          "archetype": "arch",
-          "time": { "start": "11:40", "end": "12:20" },
+          "archetype": "domus-abbondanza",
+          "time": {
+            "start": "11:40",
+            "end": "12:20"
+          },
           "indoor": true,
           "summary": "Casa romana del primo impero scoperta nel 2004, con mosaici, terme del V secolo e proiezioni 3D.",
-          "booking": { "required": false, "notes": "Sabato 10:30–12:30 (orario da verificare). Inclusa nel biglietto unico" },
-          "tags": ["storia"]
+          "booking": {
+            "required": false,
+            "notes": "Sabato 10:30–12:30 (orario da verificare). Inclusa nel biglietto unico"
+          },
+          "tags": [
+            "storia"
+          ],
+          "maps": "Domus di via dell'Abbondanza, Pesaro"
         },
         {
           "id": "d2s4",
           "name": "C'era Una Volta",
           "q": "Via Carlo Cattaneo 26, Pesaro",
-          "archetype": "house-row",
-          "time": { "start": "12:30", "end": "13:45" },
+          "archetype": "restaurant",
+          "time": {
+            "start": "12:30",
+            "end": "13:45"
+          },
           "indoor": true,
           "summary": "Pizzeria con oltre 200 pizze e più di 30 Rossini, compresa la Rossini al quadrato.",
-          "booking": { "required": true, "notes": "Prenotare. Lunedì chiuso" },
-          "tags": ["pranzo", "rossini"],
-          "legNote": "Pausa in hotel per il riposo del bimbo"
+          "booking": {
+            "required": true,
+            "notes": "Prenotare. Lunedì chiuso"
+          },
+          "tags": [
+            "pranzo",
+            "rossini"
+          ],
+          "legNote": "Pausa in hotel per il riposo del bimbo",
+          "maps": "C'era Una Volta, Via Cattaneo 26, Pesaro"
         },
         {
           "id": "d2s5",
           "name": "Parco Miralfiore",
           "q": "Parco Miralfiore, Pesaro",
-          "archetype": "tree-cluster",
-          "time": { "start": "15:30", "end": "16:45" },
+          "archetype": "parco-miralfiore",
+          "time": {
+            "start": "15:30",
+            "end": "16:45"
+          },
           "indoor": false,
           "summary": "Il grande parco urbano, con i giardini all'italiana settecenteschi di Villa Miralfiore.",
           "details": "Fontane, un ginkgo biloba e una quercia da sughero. Collegato alla stazione da un sottopasso.",
-          "tags": ["bambini", "verde"],
+          "tags": [
+            "bambini",
+            "verde"
+          ],
           "planB": {
             "name": "Museo Nazionale Rossini",
             "q": "Via Passeri 72, Pesaro",
-            "archetype": "colonnade",
-            "summary": "Percorso in cuffia con aneddoti, giochi di memoria, puzzle e quiz a tema."
-          }
+            "archetype": "museo-rossini",
+            "summary": "Percorso in cuffia con aneddoti, giochi di memoria, puzzle e quiz a tema.",
+            "maps": "Museo Nazionale Rossini, Via Passeri 72, Pesaro"
+          },
+          "maps": "Parco Miralfiore, Pesaro"
         },
         {
           "id": "d2s6",
           "name": "Accensione dell'albero",
           "q": "Piazza del Popolo, Pesaro",
-          "archetype": "tower",
-          "time": { "start": "17:30", "end": "19:00" },
+          "archetype": "piazza-popolo-albero",
+          "time": {
+            "start": "17:30",
+            "end": "19:00"
+          },
           "indoor": false,
           "summary": "Si apre il Natale pesarese: accensione dell'albero in Piazza del Popolo e attività nel centro.",
           "details": "Orario non ancora pubblicato. Nelle edizioni precedenti l'accensione era in serata, verso le 18. Controllare comune.pesaro.pu.it nei giorni prima.",
-          "booking": { "required": false, "notes": "Verificare l'orario" },
-          "tags": ["natale", "evento"],
+          "booking": {
+            "required": false,
+            "notes": "Verificare l'orario"
+          },
+          "tags": [
+            "natale",
+            "evento"
+          ],
           "planB": {
             "name": "Natale al Garden Center Florio",
             "q": "Via Lombardia, Pesaro",
-            "archetype": "tree-cluster",
-            "summary": "Casetta di Babbo Natale con letterina agli elfi, Grinch e Schiaccianoci dalle 16. Ingresso libero."
-          }
+            "archetype": "garden-florio",
+            "summary": "Casetta di Babbo Natale con letterina agli elfi, Grinch e Schiaccianoci dalle 16. Ingresso libero.",
+            "maps": "Garden Center Florio, Pesaro"
+          },
+          "maps": "Piazza del Popolo, Pesaro"
         }
       ]
     },
@@ -176,6 +383,7 @@
       "id": "d3",
       "date": "2026-12-06",
       "title": "Urbino",
+      "terrain": "hills",
       "mood": "lento",
       "tips": [
         "Prima domenica del mese: musei statali gratuiti (Palazzo Ducale, Rocca di Gradara). Aspettarsi più gente.",
@@ -187,64 +395,105 @@
           "id": "d3s1",
           "name": "Pasticceria Pagnini",
           "q": "Via Lodovico Agostini, Pesaro",
-          "archetype": "house-row",
-          "time": { "start": "08:00", "end": "08:40" },
+          "archetype": "cafe",
+          "time": {
+            "start": "08:00",
+            "end": "08:40"
+          },
           "indoor": true,
           "summary": "Colazione della domenica: produzione continua di dolce e salato e pizzette locali.",
-          "booking": { "required": false, "notes": "Verificare apertura domenicale" },
-          "tags": ["colazione"],
+          "booking": {
+            "required": false,
+            "notes": "Verificare apertura domenicale"
+          },
+          "tags": [
+            "colazione"
+          ],
           "mode": "drive",
-          "legNote": "Parcheggi gratuiti fuori dalle mura"
+          "legNote": "Parcheggi gratuiti fuori dalle mura",
+          "maps": "Pasticceria Pagnini, Pesaro"
         },
         {
           "id": "d3s2",
           "name": "Palazzo Ducale di Urbino",
           "q": "Palazzo Ducale, Urbino",
-          "archetype": "tower",
-          "time": { "start": "09:30", "end": "11:30" },
+          "archetype": "palazzo-ducale-urbino",
+          "time": {
+            "start": "09:30",
+            "end": "11:30"
+          },
           "indoor": true,
           "summary": "Il palazzo di Federico da Montefeltro e la Galleria Nazionale delle Marche. Presto c'è meno folla.",
           "details": "Dalle 8:30 alle 10:30 è poco affollato, poi arrivano i gruppi. Con lo stesso biglietto non si esce e rientra. Il torricino può chiudere con il vento. Biglietto 12 euro, oggi forse gratuito.",
-          "booking": { "required": false, "notes": "Gratuità della prima domenica da confermare" },
-          "tags": ["rinascimento", "arte"]
+          "booking": {
+            "required": false,
+            "notes": "Gratuità della prima domenica da confermare"
+          },
+          "tags": [
+            "rinascimento",
+            "arte"
+          ],
+          "maps": "Palazzo Ducale di Urbino"
         },
         {
           "id": "d3s3",
           "name": "Le Vie dei Presepi",
           "q": "Piazza della Repubblica, Urbino",
-          "archetype": "house-row",
-          "time": { "start": "11:30", "end": "12:30" },
+          "archetype": "urbino-presepi",
+          "time": {
+            "start": "11:30",
+            "end": "12:30"
+          },
           "indoor": false,
           "summary": "Centinaia di presepi tra vetrine, palazzi, chiese e finestre del centro, compreso quello di Brandani (1550).",
           "details": "Mostra diffusa della Pro Loco con biglietto unico per i punti principali. Nel 2025 era aperta il 6 dicembre; le date 2026 sono da verificare su prourbino.it.",
-          "booking": { "required": false, "notes": "Verificare apertura 2026" },
-          "tags": ["natale"]
+          "booking": {
+            "required": false,
+            "notes": "Verificare apertura 2026"
+          },
+          "tags": [
+            "natale"
+          ],
+          "maps": "Piazza della Repubblica, Urbino"
         },
         {
           "id": "d3s4",
           "name": "Pranzo in centro",
           "q": "Via Raffaello, Urbino",
-          "archetype": "generic-building",
-          "time": { "start": "12:45", "end": "14:00" },
+          "archetype": "restaurant",
+          "time": {
+            "start": "12:45",
+            "end": "14:00"
+          },
           "indoor": true,
           "summary": "Pranzo libero nel centro storico: la knowledge base non ha ancora un indirizzo a Urbino.",
-          "tags": ["pranzo"]
+          "tags": [
+            "pranzo"
+          ]
         },
         {
           "id": "d3s5",
           "name": "Fortezza Albornoz",
           "q": "Fortezza Albornoz, Urbino",
-          "archetype": "castle",
-          "time": { "start": "14:15", "end": "15:15" },
+          "archetype": "fortezza-albornoz",
+          "time": {
+            "start": "14:15",
+            "end": "15:15"
+          },
           "indoor": false,
           "summary": "Vista su Urbino dalla fortezza e giochi per bambini nel Parco della Resistenza.",
-          "tags": ["vista", "bambini"],
+          "tags": [
+            "vista",
+            "bambini"
+          ],
           "planB": {
             "name": "Palazzo Ducale di Urbino",
             "q": "Palazzo Ducale, Urbino",
-            "archetype": "tower",
-            "summary": "Se piove, allungare la visita del mattino e rientrare a Pesaro prima."
-          }
+            "archetype": "palazzo-ducale-urbino",
+            "summary": "Se piove, allungare la visita del mattino e rientrare a Pesaro prima.",
+            "maps": "Palazzo Ducale di Urbino"
+          },
+          "maps": "Fortezza Albornoz, Urbino"
         }
       ]
     },
@@ -263,59 +512,97 @@
           "id": "d4s1",
           "name": "Fiorenzuola di Focara",
           "q": "Fiorenzuola di Focara, Pesaro",
-          "archetype": "mountain",
-          "time": { "start": "09:45", "end": "11:00" },
+          "archetype": "fiorenzuola-focara",
+          "time": {
+            "start": "09:45",
+            "end": "11:00"
+          },
           "indoor": false,
           "summary": "Borgo medievale a picco sul mare lungo la Panoramica del San Bartolo. Solo con tempo asciutto.",
           "details": "Il Parco San Bartolo raccomanda scarpe con buona aderenza: la falesia è fragile. Il sentiero verso il Tetto del Mondo (2,8 km) è fattibile con il marsupio. Con nuvole e vento il panorama delude.",
-          "tags": ["vista", "borghi"],
+          "tags": [
+            "vista",
+            "borghi"
+          ],
           "mode": "drive",
           "planB": {
             "name": "Domus di via dell'Abbondanza",
             "q": "Via dell'Abbondanza 21, Pesaro",
-            "archetype": "arch",
-            "summary": "Al coperto in centro, se aperta il lunedì (verificare). Mosaici romani e proiezioni 3D."
-          }
+            "archetype": "domus-abbondanza",
+            "summary": "Al coperto in centro, se aperta il lunedì (verificare). Mosaici romani e proiezioni 3D.",
+            "maps": "Domus di via dell'Abbondanza, Pesaro"
+          },
+          "maps": "Fiorenzuola di Focara"
         },
         {
           "id": "d4s2",
           "name": "Taverna del Pescatore",
           "q": "Casteldimezzo, Pesaro",
-          "archetype": "house-row",
-          "time": { "start": "12:00", "end": "13:30" },
+          "archetype": "casteldimezzo",
+          "time": {
+            "start": "12:00",
+            "end": "13:30"
+          },
           "indoor": true,
           "summary": "Pranzo nel ristorante storico di Casteldimezzo, borgo a 200 metri sul mare.",
           "details": "Casteldimezzo, anticamente Castrum Medii, custodisce un Crocifisso attribuito a Jacobello del Fiore.",
-          "booking": { "required": true, "notes": "Prenotare e verificare apertura di lunedì" },
-          "tags": ["pranzo", "borghi"],
+          "booking": {
+            "required": true,
+            "notes": "Prenotare e verificare apertura di lunedì"
+          },
+          "tags": [
+            "pranzo",
+            "borghi"
+          ],
           "mode": "drive",
-          "legNote": "Il bimbo dorme in auto verso Gradara"
+          "legNote": "Il bimbo dorme in auto verso Gradara",
+          "maps": "Taverna del Pescatore, Casteldimezzo"
         },
         {
           "id": "d4s3",
           "name": "Castello di Natale a Gradara",
-          "q": "Rocca di Gradara",
-          "archetype": "castle",
-          "time": { "start": "14:30", "end": "16:15" },
+          "q": "Rocca di Gradara, Gradara",
+          "archetype": "rocca-gradara",
+          "time": {
+            "start": "14:30",
+            "end": "16:15"
+          },
           "indoor": false,
           "summary": "Il borgo medievale in festa: mercatini, Casa di Babbo Natale con gli elfi e spettacoli itineranti.",
           "details": "Entrare dalla Porta dell'Orologio e salire per via Umberto I. Salita ripida: marsupio, non passeggino. Nonno Bolle e la Casa di Babbo Natale ci sono il 5, 6 e 7 dicembre. La Rocca il lunedì è chiusa.",
-          "booking": { "required": false, "notes": "Programma giornaliero su gradara.org" },
-          "tags": ["natale", "borghi"],
+          "booking": {
+            "required": false,
+            "notes": "Programma giornaliero su gradara.org"
+          },
+          "tags": [
+            "natale",
+            "borghi"
+          ],
           "mode": "drive",
-          "legNote": "Parcheggio difficile a Candelara: valutare la navetta da Pesaro"
+          "legNote": "Parcheggio difficile a Candelara: valutare la navetta da Pesaro",
+          "maps": "Rocca di Gradara"
         },
         {
           "id": "d4s4",
           "name": "Candele a Candelara",
           "q": "Candelara, Pesaro",
-          "archetype": "house-row",
-          "time": { "start": "17:00", "end": "18:45" },
+          "archetype": "candelara",
+          "time": {
+            "start": "17:00",
+            "end": "18:45"
+          },
           "indoor": false,
           "summary": "Il borgo illuminato solo dalle candele: luci spente alle 17:30 e alle 18:30 per 15 minuti.",
           "details": "Arrivare prima delle 17 per un posto lungo le mura e restare per il secondo spegnimento. Laboratori per bambini, Bottega degli Elfi, Babbo Natale. Ingresso 6 euro dopo le 13, gratis sotto i 10 anni.",
-          "booking": { "required": false, "notes": "Pro Loco 0721 286693" },
-          "tags": ["natale", "candele"]
+          "booking": {
+            "required": false,
+            "notes": "Pro Loco 0721 286693"
+          },
+          "tags": [
+            "natale",
+            "candele"
+          ],
+          "maps": "Candelara, Pesaro"
         }
       ]
     },
@@ -333,33 +620,614 @@
           "id": "d5s1",
           "name": "Arco d'Augusto e Pincio",
           "q": "Arco d'Augusto, Fano",
-          "archetype": "arch",
-          "time": { "start": "10:00", "end": "11:45" },
+          "archetype": "arco-augusto-fano",
+          "time": {
+            "start": "10:00",
+            "end": "11:45"
+          },
           "indoor": false,
           "summary": "L'antica Fanum Fortunae: l'arco del 9 d.C., le mura augustee e i giardini del Pincio con il villaggio di Natale.",
           "details": "Il Pincio è la zona per i bambini piccoli. Programma natalizio 2026 non ancora trovato: aspettarsi folla.",
-          "tags": ["storia", "natale"],
+          "tags": [
+            "storia",
+            "natale"
+          ],
           "planB": {
             "name": "Fano sotterranea",
             "q": "Via Arco d'Augusto, Fano",
-            "archetype": "arch",
-            "summary": "Resti di una villa romana sotto la città. Solo su prenotazione con l'Archeoclub di Fano."
-          }
+            "archetype": "fano-sotterranea",
+            "summary": "Resti di una villa romana sotto la città. Solo su prenotazione con l'Archeoclub di Fano.",
+            "maps": "Fano Sotterranea, Fano"
+          },
+          "maps": "Arco d'Augusto, Fano"
         },
         {
           "id": "d5s2",
           "name": "Trattoria La Quinta",
           "q": "Viale Adriatico 42, Fano",
-          "archetype": "sea-waves",
-          "time": { "start": "12:15", "end": "13:45" },
+          "archetype": "restaurant",
+          "time": {
+            "start": "12:15",
+            "end": "13:45"
+          },
           "indoor": true,
           "summary": "Ultimo pranzo di pesce: tagliolini allo scoglio, fritto misto o un brodetto alla fanese.",
           "details": "Menu fissi da 35 a 45 euro secondo una recensione di febbraio 2026. Fonti divergenti sul conto.",
-          "booking": { "required": true, "notes": "Prenotare. Pranzo mar–dom: verificare l'apertura dell'8 dicembre" },
-          "tags": ["pranzo", "pesce"]
+          "booking": {
+            "required": true,
+            "notes": "Prenotare. Pranzo mar–dom: verificare l'apertura dell'8 dicembre"
+          },
+          "tags": [
+            "pranzo",
+            "pesce"
+          ],
+          "maps": "Trattoria La Quinta, Viale Adriatico 42, Fano"
         }
       ]
     }
   ],
-  "memories": []
+  "memories": [],
+  "archetypes": {
+    "rocca-costanza": {
+      "note": "Rocca Costanza, Pesaro",
+      "panels": [
+        {
+          "path": "M0,100 V17.65 H8 L12,15 H25.5 V8.5 H28 V15 H60 L71,5 L82,15 H88 L92,17.65 H100 V100 Z",
+          "hinge": "parallel",
+          "w": 0.9,
+          "h": 0.23,
+          "color": 2,
+          "ink": "M2,59.6 H98 V61 H2 Z M47.2,58 V45.4 A2.8,7.4 0 0 1 52.8,45.4 V58 Z M44.9,28 H45.7 V47 H44.9 Z M54.3,28 H55.1 V47 H54.3 Z M47.6,26 H52.4 V31 Q52.4,34.5 50,35.6 Q47.6,34.5 47.6,31 Z M28.5,50 H30.7 V56 H28.5 Z M36,50 H38.2 V56 H36 Z M61.8,50 H64 V56 H61.8 Z M69.3,50 H71.5 V56 H69.3 Z M31,24 H33.2 V30 H31 Z M66.8,24 H69 V30 H66.8 Z M30,76 H32.2 V82 H30 Z M67.8,76 H70 V82 H67.8 Z"
+        },
+        {
+          "path": "M0,100 L1.75,57 L1.05,56.7 Q0.55,55 1.05,53.3 L1.75,53 V5 H1.15 V2 H27.3 V5 H26.7 V53 L27.4,53.3 Q27.9,55 27.4,56.7 L26.7,57 L28.45,100 Z M71.55,100 L73.3,57 L72.6,56.7 Q72.1,55 72.6,53.3 L73.3,53 V5 H72.7 V2 H98.85 V5 H98.25 V53 L98.95,53.3 Q99.45,55 98.95,56.7 L98.25,57 L100,100 Z",
+          "hinge": "parallel",
+          "w": 1.16,
+          "h": 0.203,
+          "color": 2,
+          "ink": "M2.4,57.6 Q14.2,60.4 26.05,57.6 L26.05,59.2 Q14.2,62 2.4,59.2 Z M73.95,57.6 Q85.8,60.4 97.6,57.6 L97.6,59.2 Q85.8,62 73.95,59.2 Z M15.6,10 H17.4 V17 H15.6 Z M21.4,36 H23.2 V43 H21.4 Z M7.6,72 H9.4 V78 H7.6 Z M80.4,12 H82.2 V19 H80.4 Z M90.8,74 H92.6 V80 H90.8 Z",
+          "dz": 0.03
+        },
+        {
+          "path": "M0,100 V44 Q12,36 24,41 Q32,44 36,58 L39,100 Z M61,100 L64,58 Q68,44 76,41 Q88,36 100,44 V100 Z",
+          "hinge": "parallel",
+          "w": 1.2,
+          "h": 0.03,
+          "color": 1,
+          "dz": 0.055
+        }
+      ]
+    },
+    "sfera-grande": {
+      "note": "Sfera Grande (Arnaldo Pomodoro), Piazzale della Liberta, Pesaro",
+      "panels": [
+        {
+          "path": "M46.5,100 V89.72 A43,43 0 0 1 9.86,31.45 L11.37,32.72 L13.04,30.73 L14.64,32.07 L16.31,30.08 L14.6,28.64 L15.5,27.57 L14.02,26.33 L14.79,25.41 L18.04,28.13 L19.71,26.14 L18.16,24.84 L19.9,22.78 L17.63,20.87 L18.79,19.49 L21.97,22.17 L23.64,20.17 L21.97,18.77 L23.71,16.7 L26.61,19.14 L28.35,17.07 L26.78,15.75 L28.38,13.84 L27.54,13.13 L29.21,11.14 L27.85,10 A43,43 0 1 1 53.5,89.72 V100 Z",
+          "hinge": "parallel",
+          "w": 0.84,
+          "h": 0.42,
+          "color": 2,
+          "ink": "M23.97,23.85 L25.49,25.12 L33.09,16.06 L31.69,14.65 Z M26.21,25.73 L27.89,27.13 L33.42,20.55 L33.61,16.91 Z M28.62,27.74 L30.09,28.98 L36.33,21.55 L34.69,20.51 Z M30.82,29.59 L33.1,31.51 L39.18,24.26 L37.84,21.23 Z M33.83,32.12 L35.99,33.93 L44.17,24.18 L40.78,23.84 Z M36.72,34.54 L39.11,36.54 L46.43,27.81 L45.78,23.74 Z M39.83,37.16 L41.61,38.64 L49.58,29.14 L47.81,27.65 Z M42.34,39.25 L44.07,40.71 L49.46,34.29 L49.19,31.08 Z M44.8,41.32 L47.16,43.3 L54.9,34.07 L51.21,33.68 Z M47.88,43.91 L49.85,45.56 L57.42,36.53 L55.72,34.57 Z M50.57,46.17 L52.05,47.41 L61.03,36.7 L59.12,35.98 Z M52.78,48.02 L55.19,50.04 L62.87,40.88 L61.89,37.15 Z M55.91,50.65 L57.64,52.09 L65.02,43.3 L63.19,41.97 Z M58.36,52.7 L60.35,54.37 L66.26,47.33 L65.27,44.47 Z M61.08,54.98 L62.99,56.58 L69.65,48.64 L67.39,47.46 Z M63.71,57.19 L65.69,58.85 L70.69,52.88 L70.1,49.58 Z M66.41,59.46 L68.26,61 L73.84,54.35 L72.77,51.88 Z M68.98,61.61 L70.78,63.12 L73.63,59.72 L73.73,55.96 Z M71.5,63.73 L73.43,65.35 L75.94,62.36 L73.92,60.85 Z M19.16,29.08 L20.66,30.34 L24.07,26.28 L22.57,25.02 Z M21.39,30.95 L22.36,31.76 L25.76,27.7 L24.8,26.89 Z M23.08,32.37 L24.42,33.49 L27.83,29.43 L26.49,28.31 Z M25.15,34.1 L26.53,35.26 L29.93,31.2 L28.55,30.04 Z M27.25,35.87 L28.44,36.86 L31.85,32.8 L30.66,31.81 Z M29.17,37.47 L30.13,38.28 L33.53,34.22 L32.57,33.41 Z M30.86,38.89 L31.83,39.7 L35.23,35.64 L34.26,34.83 Z M32.55,40.31 L33.86,41.41 L37.26,37.35 L35.96,36.25 Z M34.59,42.02 L35.67,42.93 L39.08,38.87 L37.99,37.96 Z M36.4,43.54 L37.79,44.7 L41.19,40.64 L39.81,39.48 Z M38.51,45.31 L39.54,46.18 L42.95,42.12 L41.92,41.25 Z M40.27,46.79 L41.77,48.05 L45.18,43.99 L43.67,42.73 Z M42.5,48.66 L44.06,49.97 L47.47,45.91 L45.91,44.6 Z M44.79,50.58 L45.9,51.51 L49.31,47.45 L48.2,46.52 Z M46.63,52.13 L47.73,53.05 L51.14,48.99 L50.04,48.07 Z M48.46,53.66 L49.63,54.64 L53.04,50.58 L51.87,49.6 Z M50.36,55.26 L51.76,56.43 L55.17,52.37 L53.77,51.2 Z M52.49,57.04 L54.05,58.35 L57.46,54.29 L55.9,52.98 Z M54.78,58.96 L56.3,60.24 L59.71,56.18 L58.19,54.9 Z M57.03,60.85 L58.29,61.91 L61.7,57.85 L60.43,56.79 Z M59.02,62.52 L60.27,63.57 L63.68,59.51 L62.42,58.46 Z M61,64.18 L62.36,65.33 L65.77,61.27 L64.4,60.12 Z M63.09,65.94 L64.51,67.13 L67.92,63.07 L66.5,61.88 Z M65.24,67.74 L66.38,68.7 L69.79,64.64 L68.65,63.68 Z M67.11,69.31 L68.5,69.95 L71.65,66.2 L70.51,65.25 Z M15.89,33.3 L16.46,37.45 L20.93,32.13 L18.55,30.13 Z M17.47,37.72 L18.9,39.13 L23.19,34.02 L21.66,32.74 Z M19.02,40.46 L21.9,41.98 L26.35,36.67 L23.92,34.63 Z M23.54,41.5 L26.06,42.84 L29.22,39.08 L27.08,37.28 Z M27.26,42.89 L29.8,43.66 L31.82,41.26 L29.94,39.69 Z M29.46,45.55 L32.28,45.97 L34.41,43.44 L32.54,41.87 Z M33.96,45.45 L34.83,49.41 L37.6,46.11 L35.13,44.05 Z M35.16,50.49 L36.35,52.22 L39.87,48.02 L38.32,46.72 Z M36.98,52.95 L37.83,54.98 L42.1,49.89 L40.6,48.63 Z M38.04,56.21 L40.12,57.65 L44.76,52.12 L42.83,50.5 Z M40.54,58.64 L43.38,58.81 L47.24,54.21 L45.49,52.74 Z M46.13,57.02 L47.74,58.17 L49.49,56.09 L47.97,54.82 Z M51.11,61.65 L52.42,64.71 L55.45,61.1 L53.18,59.19 Z M53.74,64.62 L55.23,66.6 L58.04,63.26 L56.18,61.71 Z M56,67.17 L60.05,66.79 L60.96,65.71 L58.76,63.87 Z",
+          "hex": "#D8AE78"
+        },
+        {
+          "path": "M0,100 V36 Q0,31.7 4,31.7 H96 Q100,31.7 100,36 V100 Z",
+          "hinge": "parallel",
+          "w": 1.06,
+          "h": 0.06,
+          "color": "accent",
+          "ink": "M14,38.5 A6,0.9 0 1 1 26,38.5 A6,0.9 0 1 1 14,38.5 Z M42,40.5 A8,0.9 0 1 1 58,40.5 A8,0.9 0 1 1 42,40.5 Z M74,37.6 A5,0.9 0 1 1 84,37.6 A5,0.9 0 1 1 74,37.6 Z",
+          "dz": 0.015,
+          "hex": "#A8DAD6"
+        },
+        {
+          "path": "M1,100 V38.5 H0 V34 H100 V38.5 H99 V100 Z",
+          "hinge": "parallel",
+          "w": 1.12,
+          "h": 0.05,
+          "color": "paper",
+          "ink": "M2,40.2 H98 V41.4 H2 Z",
+          "dz": 0.04,
+          "hex": "#AAB0C6"
+        }
+      ]
+    },
+    "casa-rossini": {
+      "note": "Casa natale di Gioachino Rossini, Via Rossini 34, Pesaro",
+      "panels": [
+        {
+          "path": "M0,100 V2.2 H31 V8 H69 V15.2 H84 V8.5 H88 V15.2 H100 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.46,
+          "color": 2,
+          "ink": "M6,16.5 H12 V27 H6 Z M6,36.5 H12 V47 H6 Z M6,56.5 H12 V67 H6 Z M18,16.5 H24 V27 H18 Z M18,36.5 H24 V47 H18 Z M18,56.5 H24 V67 H18 Z M76,20 H82 V29.5 H76 Z M76,40 H82 V49.5 H76 Z M76,60 H82 V69.5 H76 Z M88,20 H94 V29.5 H88 Z M88,40 H94 V49.5 H88 Z M88,60 H94 V69.5 H88 Z M5,80 H17 V95 H5 Z M20,82 H26 V99.2 H20 Z M76,82 H82 V99.2 H76 Z M86,80 H96 V95 H86 Z"
+        },
+        {
+          "path": "M5,100 V12 H2 V9.5 H7 L12,6 H88 L93,9.5 H98 V12 H95 V100 Z",
+          "hinge": "parallel",
+          "w": 0.4,
+          "h": 0.466,
+          "color": 0,
+          "ink": "M14.6,19 H27.4 V29 H14.6 Z M13,16.2 H29 V17.8 H13 Z M14.6,38.5 H27.4 V48.5 H14.6 Z M13,35.6 H29 V37.2 H13 Z M43.6,19 H56.4 V29 H43.6 Z M42,16.2 H58 V17.8 H42 Z M43.6,38.5 H56.4 V48.5 H43.6 Z M42,35.6 H58 V37.2 H42 Z M72.6,19 H85.4 V29 H72.6 Z M71,16.2 H87 V17.8 H71 Z M72.6,38.5 H85.4 V48.5 H72.6 Z M71,35.6 H87 V37.2 H71 Z M14.6,58 H27.4 V68 H14.6 Z M13,55.1 H29 V56.7 H13 Z M72.6,58 H85.4 V68 H72.6 Z M71,55.1 H87 V56.7 H71 Z M6,29.8 H94 V31 H6 Z M6,49.3 H94 V50.5 H6 Z M6,68.8 H30 V70 H6 Z M70,68.8 H94 V70 H70 Z M42.5,57 H57.5 V72.6 H42.5 Z M38.5,85.4 A11.5,4.5 0 0 1 61.5,85.4 Z M38.5,86.2 H61.5 V99.4 H38.5 Z M48,77.4 H52 L51.4,80.2 H48.6 Z M7,79 H24 V95 H7 Z M8,96.2 H23 V99.2 H8 Z M72,77.5 H93 V95.5 H72 Z",
+          "dz": 0.03
+        },
+        {
+          "path": "M5,100 V46.5 H2.5 V44.49 H3.5 V33.91 H26.5 V14.2 H24 V12 H25.5 V1 H74.5 V12 H76 V14.2 H73.5 V33.91 H96.5 V44.49 H97.5 V46.5 H95 V100 H78.75 V56.17 Q78.75,49.22 70,47.83 V46.5 H30 V47.83 Q21.25,49.22 21.25,56.17 V100 Z M32.5,14.2 V33.91 H67.5 V14.2 Z",
+          "hinge": "parallel",
+          "w": 0.16,
+          "h": 0.23,
+          "color": "paper",
+          "ink": "M6.5,36 H7.8 V43.3 H6.5 Z M10.1,36 H11.4 V43.3 H10.1 Z M13.7,36 H15 V43.3 H13.7 Z M17.3,36 H18.6 V43.3 H17.3 Z M20.9,36 H22.2 V43.3 H20.9 Z M24.5,36 H25.8 V43.3 H24.5 Z M28.1,36 H29.4 V43.3 H28.1 Z M31.7,36 H33 V43.3 H31.7 Z M35.3,36 H36.6 V43.3 H35.3 Z M38.9,36 H40.2 V43.3 H38.9 Z M42.5,36 H43.8 V43.3 H42.5 Z M46.1,36 H47.4 V43.3 H46.1 Z M49.7,36 H51 V43.3 H49.7 Z M53.3,36 H54.6 V43.3 H53.3 Z M56.9,36 H58.2 V43.3 H56.9 Z M60.5,36 H61.8 V43.3 H60.5 Z M64.1,36 H65.4 V43.3 H64.1 Z M67.7,36 H69 V43.3 H67.7 Z M71.3,36 H72.6 V43.3 H71.3 Z M74.9,36 H76.2 V43.3 H74.9 Z M78.5,36 H79.8 V43.3 H78.5 Z M82.1,36 H83.4 V43.3 H82.1 Z M85.7,36 H87 V43.3 H85.7 Z M89.3,36 H90.6 V43.3 H89.3 Z M92.9,36 H94.2 V43.3 H92.9 Z M3.5,45.18 H96.5 V45.88 H3.5 Z M6,69.81 H20.25 V71.48 H6 Z M79.75,69.81 H94 V71.48 H79.75 Z M42,2.6 H58 V3.5 H42 Z M30,4.6 H70 V6 H30 Z M33,7 H67 V7.9 H33 Z M35,9 H65 V9.9 H35 Z",
+          "dz": 0.05
+        }
+      ]
+    },
+    "museo-rossini": {
+      "note": "Museo Nazionale Rossini, Palazzo Montani Antaldi, Via Passeri 72, Pesaro",
+      "panels": [
+        {
+          "path": "M3,100 V11 H1 V6.5 H6 L12,3 H88 L94,6.5 H99 V11 H97 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.32,
+          "color": 2,
+          "ink": "M5,11.6 H6.4 V13.2 H5 Z M8.75,11.6 H10.15 V13.2 H8.75 Z M12.5,11.6 H13.9 V13.2 H12.5 Z M16.25,11.6 H17.65 V13.2 H16.25 Z M20,11.6 H21.4 V13.2 H20 Z M23.75,11.6 H25.15 V13.2 H23.75 Z M27.5,11.6 H28.9 V13.2 H27.5 Z M31.25,11.6 H32.65 V13.2 H31.25 Z M35,11.6 H36.4 V13.2 H35 Z M38.75,11.6 H40.15 V13.2 H38.75 Z M42.5,11.6 H43.9 V13.2 H42.5 Z M46.25,11.6 H47.65 V13.2 H46.25 Z M50,11.6 H51.4 V13.2 H50 Z M53.75,11.6 H55.15 V13.2 H53.75 Z M57.5,11.6 H58.9 V13.2 H57.5 Z M61.25,11.6 H62.65 V13.2 H61.25 Z M65,11.6 H66.4 V13.2 H65 Z M68.75,11.6 H70.15 V13.2 H68.75 Z M72.5,11.6 H73.9 V13.2 H72.5 Z M76.25,11.6 H77.65 V13.2 H76.25 Z M80,11.6 H81.4 V13.2 H80 Z M83.75,11.6 H85.15 V13.2 H83.75 Z M87.5,11.6 H88.9 V13.2 H87.5 Z M91.25,11.6 H92.65 V13.2 H91.25 Z M95,11.6 H96.4 V13.2 H95 Z M7.7,17 H12.3 V29 H7.7 Z M6.8,14.6 H13.2 V15.8 H6.8 Z M20.2,17 H24.8 V29 H20.2 Z M19.3,14.6 H25.7 V15.8 H19.3 Z M32.7,17 H37.3 V29 H32.7 Z M31.8,14.6 H38.2 V15.8 H31.8 Z M47.7,17 H52.3 V29 H47.7 Z M46.8,14.6 H53.2 V15.8 H46.8 Z M62.7,17 H67.3 V29 H62.7 Z M61.8,14.6 H68.2 V15.8 H61.8 Z M75.2,17 H79.8 V29 H75.2 Z M74.3,14.6 H80.7 V15.8 H74.3 Z M87.7,17 H92.3 V29 H87.7 Z M86.8,14.6 H93.2 V15.8 H86.8 Z M4,33.4 H96 V34.6 H4 Z M7.7,42 H12.3 V58 H7.7 Z M6.6,40.4 L10,37 L13.4,40.4 Z M7.5,68 H12.5 V83 H7.5 Z M7.7,90 H12.3 V94.5 H7.7 Z M20.2,42 H24.8 V58 H20.2 Z M19.1,40.4 Q22.5,36 25.9,40.4 Z M20,68 H25 V83 H20 Z M20.2,90 H24.8 V94.5 H20.2 Z M32.7,42 H37.3 V58 H32.7 Z M31.6,40.4 L35,37 L38.4,40.4 Z M32.5,68 H37.5 V83 H32.5 Z M32.7,90 H37.3 V94.5 H32.7 Z M62.7,42 H67.3 V58 H62.7 Z M61.6,40.4 L65,37 L68.4,40.4 Z M62.5,68 H67.5 V83 H62.5 Z M62.7,90 H67.3 V94.5 H62.7 Z M75.2,42 H79.8 V58 H75.2 Z M74.1,40.4 Q77.5,36 80.9,40.4 Z M75,68 H80 V83 H75 Z M75.2,90 H79.8 V94.5 H75.2 Z M87.7,42 H92.3 V58 H87.7 Z M86.6,40.4 L90,37 L93.4,40.4 Z M87.5,68 H92.5 V83 H87.5 Z M87.7,90 H92.3 V94.5 H87.7 Z M47.4,41 H52.6 V59.6 H47.4 Z M46,39.6 L50,35.6 L54,39.6 Z M4,60.4 H96 V61.2 H4 Z M4,63.9 H96 V64.7 H4 Z M6,61.9 H11.31 V63.2 H6 Z M12.69,61.9 H14.81 V63.2 H12.69 Z M16.19,61.9 H25.74 V63.2 H16.19 Z M27.12,61.9 H29.24 V63.2 H27.12 Z M30.62,61.9 H36.99 V63.2 H30.62 Z M63,61.9 H68.31 V63.2 H63 Z M69.69,61.9 H71.81 V63.2 H69.69 Z M73.19,61.9 H82.74 V63.2 H73.19 Z M84.12,61.9 H86.24 V63.2 H84.12 Z M87.62,61.9 H93.99 V63.2 H87.62 Z M44.5,99.4 V81.7 A5.5,8.6 0 0 1 55.5,81.7 V99.4 Z"
+        },
+        {
+          "path": "M14.6,100 V33.2 H4.2 V27.5 H5 V15.2 H10 V17 H40 V15.2 H45 V17 H55 V15.2 H60 V17 H90 V15.2 H95 V27.5 H95.8 V33.2 H85.4 V100 H68.75 V65.6 A18.75,13.2 0 0 0 31.25,65.6 V100 Z",
+          "hinge": "parallel",
+          "w": 0.24,
+          "h": 0.17,
+          "color": "paper",
+          "ink": "M12,19 H13.2 V26 H12 Z M14.8,19 H16 V26 H14.8 Z M17.6,19 H18.8 V26 H17.6 Z M20.4,19 H21.6 V26 H20.4 Z M23.2,19 H24.4 V26 H23.2 Z M26,19 H27.2 V26 H26 Z M28.8,19 H30 V26 H28.8 Z M31.6,19 H32.8 V26 H31.6 Z M34.4,19 H35.6 V26 H34.4 Z M37.2,19 H38.4 V26 H37.2 Z M62,19 H63.2 V26 H62 Z M64.8,19 H66 V26 H64.8 Z M67.6,19 H68.8 V26 H67.6 Z M70.4,19 H71.6 V26 H70.4 Z M73.2,19 H74.4 V26 H73.2 Z M76,19 H77.2 V26 H76 Z M78.8,19 H80 V26 H78.8 Z M81.6,19 H82.8 V26 H81.6 Z M84.4,19 H85.6 V26 H84.4 Z M87.2,19 H88.4 V26 H87.2 Z M46.6,22 A3.4,3.2 0 1 1 53.4,22 A3.4,3.2 0 1 1 46.6,22 Z M5,29.6 H95 V30.8 H5 Z M17,34.2 H28 V38 Q28,41.5 24.5,41.5 H20.5 Q17,41.5 17,38 Z M72,34.2 H83 V38 Q83,41.5 79.5,41.5 H75.5 Q72,41.5 72,38 Z M46,41 L54,41 L52.6,51.4 L47.4,51.4 Z M24.01,65.22 L24.12,63.81 L24.39,62.42 L24.82,61.05 L25.39,59.7 L31.11,61.07 L30.68,62.11 L30.35,63.16 L30.15,64.23 L30.05,65.31 Z M25.76,58.98 L26.55,57.69 L27.48,56.45 L28.55,55.26 L29.74,54.13 L34.45,56.8 L33.54,57.66 L32.72,58.57 L32.01,59.53 L31.4,60.52 Z M30.44,53.55 L31.81,52.53 L33.29,51.58 L34.86,50.72 L36.53,49.95 L39.67,53.58 L38.39,54.18 L37.18,54.84 L36.04,55.56 L34.99,56.35 Z M37.47,49.56 L39.26,48.93 L41.11,48.4 L43.01,47.97 L44.95,47.65 L46.13,51.82 L44.64,52.07 L43.18,52.4 L41.76,52.8 L40.39,53.29 Z M55.05,47.65 L56.99,47.97 L58.89,48.4 L60.74,48.93 L62.53,49.56 L59.61,53.29 L58.24,52.8 L56.82,52.4 L55.36,52.07 L53.87,51.82 Z M63.47,49.95 L65.14,50.72 L66.71,51.58 L68.19,52.53 L69.56,53.55 L65.01,56.35 L63.96,55.56 L62.82,54.84 L61.61,54.18 L60.33,53.58 Z M70.26,54.13 L71.45,55.26 L72.52,56.45 L73.45,57.69 L74.24,58.98 L68.6,60.52 L67.99,59.53 L67.28,58.57 L66.46,57.66 L65.55,56.8 Z M74.61,59.7 L75.18,61.05 L75.61,62.42 L75.88,63.81 L75.99,65.22 L69.95,65.31 L69.85,64.23 L69.65,63.16 L69.32,62.11 L68.89,61.07 Z M16,70 H30 V70.9 H16 Z M70,70 H84 V70.9 H70 Z M16,74.5 H30 V75.4 H16 Z M70,74.5 H84 V75.4 H70 Z M16,79 H30 V79.9 H16 Z M70,79 H84 V79.9 H70 Z M16,83.5 H30 V84.4 H16 Z M70,83.5 H84 V84.4 H70 Z M16,88 H30 V88.9 H16 Z M70,88 H84 V88.9 H70 Z M16,92.5 H30 V93.4 H16 Z M70,92.5 H84 V93.4 H70 Z",
+          "dz": 0.03
+        }
+      ]
+    },
+    "palazzo-mosca": {
+      "note": "Palazzo Mosca (Musei Civici), Piazzetta Mosca",
+      "panels": [
+        {
+          "path": "M0,100 V8 L13,0 H87 L100,8 V100 Z",
+          "hinge": "parallel",
+          "w": 1.05,
+          "h": 0.227,
+          "color": 0,
+          "dz": -0.02
+        },
+        {
+          "path": "M1,100 V9.5 H0 V5.5 H100 V9.5 H99 V100 Z",
+          "hinge": "parallel",
+          "w": 1.05,
+          "h": 0.21,
+          "color": 2,
+          "ink": "M1.8,10.2 H98.2 V11.6 H1.8 Z M3.01,17 H4.56 V35 H3.01 Z M4.96,17 H6.51 V35 H4.96 Z M2.56,35.8 H6.96 V37 H2.56 Z M3.01,47 H4.56 V60.5 H3.01 Z M4.96,47 H6.51 V60.5 H4.96 Z M2.56,61.3 H6.96 V62.5 H2.56 Z M2.96,72 H4.01 V85.5 H2.96 Z M4.31,72 H5.21 V85.5 H4.31 Z M5.51,72 H6.56 V85.5 H5.51 Z M2.56,86.3 H6.96 V87.3 H2.56 Z M13.59,17 H15.14 V35 H13.59 Z M15.54,17 H17.09 V35 H15.54 Z M13.14,35.8 H17.54 V37 H13.14 Z M13.59,47 H15.14 V60.5 H13.59 Z M15.54,47 H17.09 V60.5 H15.54 Z M13.14,61.3 H17.54 V62.5 H13.14 Z M13.54,72 H14.59 V85.5 H13.54 Z M14.89,72 H15.79 V85.5 H14.89 Z M16.09,72 H17.14 V85.5 H16.09 Z M13.14,86.3 H17.54 V87.3 H13.14 Z M24.17,17 H25.72 V35 H24.17 Z M26.12,17 H27.67 V35 H26.12 Z M23.72,35.8 H28.12 V37 H23.72 Z M24.17,47 H25.72 V60.5 H24.17 Z M26.12,47 H27.67 V60.5 H26.12 Z M23.72,61.3 H28.12 V62.5 H23.72 Z M24.12,72 H25.17 V85.5 H24.12 Z M25.47,72 H26.37 V85.5 H25.47 Z M26.67,72 H27.72 V85.5 H26.67 Z M23.72,86.3 H28.12 V87.3 H23.72 Z M34.75,17 H36.3 V35 H34.75 Z M36.7,17 H38.25 V35 H36.7 Z M34.3,35.8 H38.7 V37 H34.3 Z M34.75,47 H36.3 V60.5 H34.75 Z M36.7,47 H38.25 V60.5 H36.7 Z M34.3,61.3 H38.7 V62.5 H34.3 Z M34.7,72 H35.75 V85.5 H34.7 Z M36.05,72 H36.95 V85.5 H36.05 Z M37.25,72 H38.3 V85.5 H37.25 Z M34.3,86.3 H38.7 V87.3 H34.3 Z M45.33,17 H46.88 V35 H45.33 Z M47.28,17 H48.83 V35 H47.28 Z M44.88,35.8 H49.28 V37 H44.88 Z M55.91,17 H57.46 V35 H55.91 Z M57.86,17 H59.41 V35 H57.86 Z M55.46,35.8 H59.86 V37 H55.46 Z M55.91,47 H57.46 V60.5 H55.91 Z M57.86,47 H59.41 V60.5 H57.86 Z M55.46,61.3 H59.86 V62.5 H55.46 Z M55.86,72 H56.91 V85.5 H55.86 Z M57.21,72 H58.11 V85.5 H57.21 Z M58.41,72 H59.46 V85.5 H58.41 Z M55.46,86.3 H59.86 V87.3 H55.46 Z M66.49,17 H68.04 V35 H66.49 Z M68.44,17 H69.99 V35 H68.44 Z M66.04,35.8 H70.44 V37 H66.04 Z M66.49,47 H68.04 V60.5 H66.49 Z M68.44,47 H69.99 V60.5 H68.44 Z M66.04,61.3 H70.44 V62.5 H66.04 Z M66.44,72 H67.49 V85.5 H66.44 Z M67.79,72 H68.69 V85.5 H67.79 Z M68.99,72 H70.04 V85.5 H68.99 Z M66.04,86.3 H70.44 V87.3 H66.04 Z M77.07,17 H78.62 V35 H77.07 Z M79.02,17 H80.57 V35 H79.02 Z M76.62,35.8 H81.02 V37 H76.62 Z M77.07,47 H78.62 V60.5 H77.07 Z M79.02,47 H80.57 V60.5 H79.02 Z M76.62,61.3 H81.02 V62.5 H76.62 Z M76.92,72 H80.72 V99.3 H76.92 Z M87.65,17 H89.2 V35 H87.65 Z M89.6,17 H91.15 V35 H89.6 Z M87.2,35.8 H91.6 V37 H87.2 Z M87.65,47 H89.2 V60.5 H87.65 Z M89.6,47 H91.15 V60.5 H89.6 Z M87.2,61.3 H91.6 V62.5 H87.2 Z M87.6,72 H88.65 V85.5 H87.6 Z M88.95,72 H89.85 V85.5 H88.95 Z M90.15,72 H91.2 V85.5 H90.15 Z M87.2,86.3 H91.6 V87.3 H87.2 Z M43.45,99.3 V67 A3.6,9 0 0 1 50.65,67 V99.3 Z M93.2,42 H98.4 V47.4 H93.2 Z M95.4,48.38 H98.4 V53.78 H95.4 Z M93.2,54.76 H98.4 V60.16 H93.2 Z M95.4,61.14 H98.4 V66.54 H95.4 Z M93.2,67.52 H98.4 V72.92 H93.2 Z M95.4,73.9 H98.4 V79.3 H95.4 Z M93.2,80.28 H98.4 V85.68 H93.2 Z M95.4,86.66 H98.4 V92.06 H95.4 Z M93.2,93.04 H98.4 V98.44 H93.2 Z"
+        },
+        {
+          "path": "M3,100 V12 H1 V7 H0 V2.5 L2,0.5 H98 L100,2.5 V7 H99 V12 H97 V100 H72 V45 A22,15 0 0 0 28,45 V100 Z",
+          "hinge": "parallel",
+          "w": 0.172,
+          "h": 0.126,
+          "color": "paper",
+          "ink": "M2.5,8.6 H97.5 V10.4 H2.5 Z M4.6,13.6 H22.2 V20.2 H4.6 Z M77.8,13.6 H95.4 V20.2 H77.8 Z M9.4,21.4 H22.2 V28 H9.4 Z M77.8,21.4 H90.6 V28 H77.8 Z M4.6,29.2 H22.2 V35.8 H4.6 Z M77.8,29.2 H95.4 V35.8 H77.8 Z M9.4,37 H22.2 V43.6 H9.4 Z M77.8,37 H90.6 V43.6 H77.8 Z M4.6,44.8 H22.2 V51.4 H4.6 Z M77.8,44.8 H95.4 V51.4 H77.8 Z M9.4,52.6 H22.2 V59.2 H9.4 Z M77.8,52.6 H90.6 V59.2 H77.8 Z M4.6,60.4 H22.2 V67 H4.6 Z M77.8,60.4 H95.4 V67 H77.8 Z M9.4,68.2 H22.2 V74.8 H9.4 Z M77.8,68.2 H90.6 V74.8 H77.8 Z M4.6,76 H22.2 V82.6 H4.6 Z M77.8,76 H95.4 V82.6 H77.8 Z M9.4,83.8 H22.2 V90.4 H9.4 Z M77.8,83.8 H90.6 V90.4 H77.8 Z M4.6,91.6 H22.2 V98.2 H4.6 Z M77.8,91.6 H95.4 V98.2 H77.8 Z M26.69,43.58 L23.11,43.36 L23.75,40.68 L24.97,38.09 L28.31,39 Z M28.66,38.44 L25.37,37.44 L27.27,35.05 L29.66,32.87 L32.37,34.48 Z M32.98,34.02 L30.36,32.35 L33.29,30.51 L36.6,28.99 L38.38,31.11 Z M39.17,30.82 L37.5,28.65 L41.16,27.58 L45.01,26.88 L45.67,29.28 Z M54.33,29.28 L54.99,26.88 L58.84,27.58 L62.5,28.65 L60.83,30.82 Z M61.62,31.11 L63.4,28.99 L66.71,30.51 L69.64,32.35 L67.02,34.02 Z M67.63,34.48 L70.34,32.87 L72.73,35.05 L74.63,37.44 L71.34,38.44 Z M71.69,39 L75.03,38.09 L76.25,40.68 L76.89,43.36 L73.31,43.58 Z M46.56,29.17 L44.6,13.4 Q50,11.6 55.4,13.4 L53.44,29.17 Z",
+          "dx": -0.031,
+          "dz": 0.03
+        }
+      ]
+    },
+    "domus-abbondanza": {
+      "note": "Domus di via dell'Abbondanza (archaeological area)",
+      "panels": [
+        {
+          "path": "M0,100 V0 H100 V100 H94 V20 H6 V100 Z",
+          "hinge": "parallel",
+          "w": 1.05,
+          "h": 0.26,
+          "color": "paper",
+          "ink": "M9,6 H23 V14 H9 Z M26,6 H40 V14 H26 Z M43,6 H57 V14 H43 Z M60,6 H74 V14 H60 Z M77,6 H91 V14 H77 Z",
+          "dz": -0.03,
+          "hex": "#E6E1D8"
+        },
+        {
+          "path": "M0,100 V60 L4,57 L8,59 L12,55 L16,58 L20,56 V70 L23,68 L26,70 V24 L29,20 L32,23 L35,14 L39,17 L43,10 L47,13 L51,8 L55,12 L59,9 L62,15 L65,13 L68,20 V46 L72,44 L76,47 L80,45 V58 L84,56 L88,59 L92,57 L96,60 L100,58 V100 H57 V54 A10,23.75 0 0 0 37,54 V100 Z",
+          "hinge": "parallel",
+          "w": 0.95,
+          "h": 0.2,
+          "color": 0,
+          "ink": "M57.33,48.39 L56.67,43.7 L60.33,39.82 L61.23,46.28 L61.59,53.03 L57.6,53.3 Z M55.29,38.29 L53.84,34.74 L56.42,27.49 L58.41,32.36 L59.97,38.08 L56.42,42.44 Z M51.6,31.3 L49.65,29.6 L50.64,20.4 L53.33,22.74 L55.78,26.28 L53.38,33.87 Z M47,28.8 L44.93,29.28 L44.15,19.97 L47,19.3 L49.85,19.97 L49.07,29.28 Z M42.4,31.3 L40.62,33.87 L38.22,26.28 L40.67,22.74 L43.36,20.4 L44.35,29.6 Z M38.71,38.29 L37.58,42.44 L34.03,38.08 L35.59,32.36 L37.58,27.49 L40.16,34.74 Z M36.67,48.39 L36.4,53.3 L32.41,53.03 L32.77,46.28 L33.67,39.82 L37.33,43.7 Z M2,68 H18 V70 H2 Z M2,82 H18 V84 H2 Z M2,93 H18 V95 H2 Z M28,62 H35 V64 H28 Z M59,62 H66 V64 H59 Z M28,76 H35 V78 H28 Z M59,76 H66 V78 H59 Z M28,90 H35 V92 H28 Z M59,90 H66 V92 H59 Z M70,66 H98 V68 H70 Z M70,80 H98 V82 H70 Z M70,93 H98 V95 H70 Z"
+        },
+        {
+          "path": "M0,100 V76 H9.8 V72 H11.2 V21 L12.8,19 L14.6,22 L16.2,20 L16.8,25 V72 H18.2 V76 H41.8 V72 H43.2 V52 L44.8,50 L46.6,53 L48.2,51 L48.8,56 V72 H50.2 V76 H79.8 V72 H81.2 V36 L82.8,34 L84.6,37 L86.2,35 L86.8,40 V72 H88.2 V76 H100 V100 Z",
+          "hinge": "parallel",
+          "w": 0.9,
+          "h": 0.13,
+          "color": "paper",
+          "ink": "M2,79 H98 V80.5 H2 Z M2,96.5 H98 V98 H2 Z M4.5,82.5 L6.5,88.5 L4.5,94.5 L2.5,88.5 Z M11.5,82.5 L13.5,88.5 L11.5,94.5 L9.5,88.5 Z M18.5,82.5 L20.5,88.5 L18.5,94.5 L16.5,88.5 Z M25.5,82.5 L27.5,88.5 L25.5,94.5 L23.5,88.5 Z M32.5,82.5 L34.5,88.5 L32.5,94.5 L30.5,88.5 Z M39.5,82.5 L41.5,88.5 L39.5,94.5 L37.5,88.5 Z M46.5,82.5 L48.5,88.5 L46.5,94.5 L44.5,88.5 Z M53.5,82.5 L55.5,88.5 L53.5,94.5 L51.5,88.5 Z M60.5,82.5 L62.5,88.5 L60.5,94.5 L58.5,88.5 Z M67.5,82.5 L69.5,88.5 L67.5,94.5 L65.5,88.5 Z M74.5,82.5 L76.5,88.5 L74.5,94.5 L72.5,88.5 Z M81.5,82.5 L83.5,88.5 L81.5,94.5 L79.5,88.5 Z M88.5,82.5 L90.5,88.5 L88.5,94.5 L86.5,88.5 Z M95.5,82.5 L97.5,88.5 L95.5,94.5 L93.5,88.5 Z M7,85.5 H9 V91.5 H7 Z M14,85.5 H16 V91.5 H14 Z M21,85.5 H23 V91.5 H21 Z M28,85.5 H30 V91.5 H28 Z M35,85.5 H37 V91.5 H35 Z M42,85.5 H44 V91.5 H42 Z M49,85.5 H51 V91.5 H49 Z M56,85.5 H58 V91.5 H56 Z M63,85.5 H65 V91.5 H63 Z M70,85.5 H72 V91.5 H70 Z M77,85.5 H79 V91.5 H77 Z M84,85.5 H86 V91.5 H84 Z M91,85.5 H93 V91.5 H91 Z M12.6,28 H13.4 V70 H12.6 Z M14.6,28 H15.4 V70 H14.6 Z M44.6,59 H45.4 V70 H44.6 Z M46.6,59 H47.4 V70 H46.6 Z M82.6,43 H83.4 V70 H82.6 Z M84.6,43 H85.4 V70 H84.6 Z",
+          "dz": 0.035
+        }
+      ]
+    },
+    "parco-miralfiore": {
+      "note": "Parco Miralfiore with Villa Miralfiore",
+      "panels": [
+        {
+          "path": "M0,100 V64 C0,48 6,40 12,43 L12.8,46 C12.2,32 13.6,18 15,8 C16.4,18 17.8,32 17.2,46 C20,40 27,38 33.4,43 L33.6,44 C32.8,28 34.6,12 36.3,2 C38,12 39.6,28 39.1,44 L39.6,46 C39.2,34 40.6,24 42,16 C43.4,24 44.8,34 44.4,46 C46,38 52,33 56,36 C59,33 63,37 64.2,44 L64.3,46 C63.6,30 65.4,16 67,6 C68.6,16 70.4,30 69.7,46 Q70.8,42 72,46 C71.3,28 73.2,12 75,0.5 C76.8,12 78.7,28 78,46 C79.5,40 82,38.5 85.3,41 L85.5,46 C84.9,32 86.4,20 87.8,12 C89.2,20 90.7,32 90.1,46 C92,38 98,37 100,45 V100 Z",
+          "hinge": "parallel",
+          "w": 1.1,
+          "h": 0.3,
+          "color": 1,
+          "dz": -0.03
+        },
+        {
+          "path": "M0,100 V51 H1 V48 H10 V12.5 H9 V10.5 L18.9,2.1 V0.3 H20.1 V2.1 L30,10.5 V12.5 H29 V48 H56 V46 H55.5 V44.5 H57.5 Q60.5,40.5 63.5,44.5 H65.5 V46 H65 V47 H99.6 V58.6 H99 V97.6 H99.5 V100 H96.3 V97.6 H96.8 V58.6 H96.2 V57 H93.8 V58.6 H93.2 V97.6 H93.7 V100 H90.5 V97.6 H91 V58.6 H90.4 V57 H88 V58.6 H87.4 V97.6 H87.9 V100 H84.7 V97.6 H85.2 V58.6 H84.6 V57 H82.2 V58.6 H81.6 V97.6 H82.1 V100 H78.9 V97.6 H79.4 V58.6 H78.8 V57 H76.4 V58.6 H75.8 V97.6 H76.3 V100 H73.1 V97.6 H73.6 V58.6 H73 V57 H70.6 V58.6 H70 V97.6 H70.5 V100 H67.3 V97.6 H67.8 V58.6 H67.2 V57 H65 V100 Z",
+          "hinge": "parallel",
+          "w": 0.95,
+          "h": 0.187,
+          "color": 2,
+          "ink": "M1.5,51.6 H54.5 V52.6 H1.5 Z M10.6,14 H28.4 V14.8 H10.6 Z M13.4,17 H17.2 V28 H13.4 Z M21.8,17 H25.6 V28 H21.8 Z M1.8,61 H4.4 V69 H1.8 Z M1.4,75 H4.8 V96.5 H1.4 Z M8,61 H10.6 V69 H8 Z M7.6,75 H11 V96.5 H7.6 Z M14.2,61 H16.8 V69 H14.2 Z M13.8,75 H17.2 V96.5 H13.8 Z M20.4,61 H23 V69 H20.4 Z M20,75 H23.4 V96.5 H20 Z M26.6,61 H29.2 V69 H26.6 Z M26.2,75 H29.6 V96.5 H26.2 Z M32.8,61 H35.4 V69 H32.8 Z M32.4,75 H35.8 V96.5 H32.4 Z M39,61 H41.6 V69 H39 Z M38.6,75 H42 V96.5 H38.6 Z M45.2,61 H47.8 V69 H45.2 Z M44.8,75 H48.2 V96.5 H44.8 Z M51.4,61 H54 V69 H51.4 Z M51,75 H54.4 V96.5 H51 Z M58.3,96 V60 A2.2,5.5 0 0 1 62.7,60 V96 Z M65.8,50.8 H99 V52 H65.8 Z"
+        },
+        {
+          "path": "M2,100 V74 H3.5 L6,20 L8.5,74 H22.4 V71.6 A3,20 0 1 1 23.6,71.6 V74 H35 V100 Z M37,100 V90 Q37,87 39,87 H48.6 V72 H46.5 Q44.6,71.5 44,68.5 H49.2 L49.6,57 Q50,52 50.4,57 L50.8,68.5 H56 Q55.4,71.5 53.5,72 H51.4 V87 H61 Q63,87 63,90 V100 Z M65,100 V74 H76.4 V71.6 A3,20 0 1 1 77.6,71.6 V74 H91.5 L94,20 L96.5,74 H98 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.075,
+          "color": 1,
+          "ink": "M11,80 H19.5 V94 H11 Z M27,80 H33.5 V94 H27 Z M39,90.5 H61 V92.5 H39 Z M66.5,80 H73 V94 H66.5 Z M80.5,80 H89 V94 H80.5 Z",
+          "dz": 0.045,
+          "hex": "#5FB487"
+        }
+      ]
+    },
+    "piazza-popolo-albero": {
+      "note": "Piazza del Popolo with the Palazzo Ducale and the Christmas tree",
+      "panels": [
+        {
+          "path": "M0,100 V4 H2.4 V10.5 H5.08 V4 H7.48 V10.5 H10.17 V4 H12.57 V10.5 H15.25 V4 H17.65 V10.5 H20.34 V4 H22.74 V10.5 H25.42 V4 H27.82 V10.5 H30.51 V4 H32.91 V10.5 H35.59 V4 H37.99 V10.5 H40.67 V4 H43.07 V10.5 H45.76 V4 H48.16 V10.5 H50.84 V4 H53.24 V10.5 H55.93 V4 H58.33 V10.5 H61.01 V4 H63.41 V10.5 H66.09 V4 H68.49 V10.5 H71.18 V4 H73.58 V10.5 H76.26 V4 H78.66 V10.5 H81.35 V4 H83.75 V10.5 H86.43 V4 H88.83 V10.5 H91.52 V4 H93.92 V10.5 H96.6 V0 H100 V100 Z",
+          "hinge": "parallel",
+          "w": 1.05,
+          "h": 0.305,
+          "color": 2,
+          "ink": "M1.2,16.5 H98.8 V18.8 H1.2 Z M1.2,19.8 H98.8 V20.6 H1.2 Z M8,24 H19 V27.5 Q16.25,32 13.5,28.3 Q10.75,32 8,27.5 Z M8.5,32.5 H18.5 V34 H8.5 Z M10.7,35.5 H16.3 V51 H10.7 Z M9.5,52 H17.5 V53.2 H9.5 Z M26.25,24 H37.25 V27.5 Q34.5,32 31.75,28.3 Q29,32 26.25,27.5 Z M26.75,32.5 H36.75 V34 H26.75 Z M28.95,35.5 H34.55 V51 H28.95 Z M27.75,52 H35.75 V53.2 H27.75 Z M44.5,24 H55.5 V27.5 Q52.75,32 50,28.3 Q47.25,32 44.5,27.5 Z M45,32.5 H55 V34 H45 Z M47.2,35.5 H52.8 V51 H47.2 Z M46,52 H54 V53.2 H46 Z M62.75,24 H73.75 V27.5 Q71,32 68.25,28.3 Q65.5,32 62.75,27.5 Z M63.25,32.5 H73.25 V34 H63.25 Z M65.45,35.5 H71.05 V51 H65.45 Z M64.25,52 H72.25 V53.2 H64.25 Z M81,24 H92 V27.5 Q89.25,32 86.5,28.3 Q83.75,32 81,27.5 Z M81.5,32.5 H91.5 V34 H81.5 Z M83.7,35.5 H89.3 V51 H83.7 Z M82.5,52 H90.5 V53.2 H82.5 Z M1.2,55 H98.8 V56.5 H1.2 Z M8.26,84 H12.66 V90 H8.26 Z M24.08,84 H28.48 V90 H24.08 Z M39.9,84 H44.3 V90 H39.9 Z M54.92,80 H60.92 V99.5 H54.92 Z M71.54,84 H75.94 V90 H71.54 Z M87.36,84 H91.76 V90 H87.36 Z"
+        },
+        {
+          "path": "M0,100 V0 H100 V100 H95.42 V52 A5.86,34 0 0 0 83.7,52 V100 H79.6 V52 A5.86,34 0 0 0 67.88,52 V100 H63.78 V52 A5.86,34 0 0 0 52.06,52 V100 H47.96 V52 A5.86,34 0 0 0 36.24,52 V100 H32.14 V52 A5.86,34 0 0 0 20.42,52 V100 H16.32 V52 A5.86,34 0 0 0 4.6,52 V100 Z",
+          "hinge": "parallel",
+          "w": 1.05,
+          "h": 0.116,
+          "color": 2,
+          "ink": "M1,3 H99 V6.5 H1 Z M16.07,22 A2.3,10 0 1 1 20.67,22 A2.3,10 0 1 1 16.07,22 Z M31.89,22 A2.3,10 0 1 1 36.49,22 A2.3,10 0 1 1 31.89,22 Z M47.71,22 A2.3,10 0 1 1 52.31,22 A2.3,10 0 1 1 47.71,22 Z M63.53,22 A2.3,10 0 1 1 68.13,22 A2.3,10 0 1 1 63.53,22 Z M79.35,22 A2.3,10 0 1 1 83.95,22 A2.3,10 0 1 1 79.35,22 Z M0.8,52.8 H4.15 V54.4 H0.8 Z M0.8,61 H4.15 V62 H0.8 Z M0.8,69.5 H4.15 V70.5 H0.8 Z M0.8,78 H4.15 V79 H0.8 Z M0.8,86.5 H4.15 V87.5 H0.8 Z M0.8,95 H4.15 V96 H0.8 Z M16.77,52.8 H19.97 V54.4 H16.77 Z M16.77,61 H19.97 V62 H16.77 Z M16.77,69.5 H19.97 V70.5 H16.77 Z M16.77,78 H19.97 V79 H16.77 Z M16.77,86.5 H19.97 V87.5 H16.77 Z M16.77,95 H19.97 V96 H16.77 Z M32.59,52.8 H35.79 V54.4 H32.59 Z M32.59,61 H35.79 V62 H32.59 Z M32.59,69.5 H35.79 V70.5 H32.59 Z M32.59,78 H35.79 V79 H32.59 Z M32.59,86.5 H35.79 V87.5 H32.59 Z M32.59,95 H35.79 V96 H32.59 Z M48.41,52.8 H51.61 V54.4 H48.41 Z M48.41,61 H51.61 V62 H48.41 Z M48.41,69.5 H51.61 V70.5 H48.41 Z M48.41,78 H51.61 V79 H48.41 Z M48.41,86.5 H51.61 V87.5 H48.41 Z M48.41,95 H51.61 V96 H48.41 Z M64.23,52.8 H67.43 V54.4 H64.23 Z M64.23,61 H67.43 V62 H64.23 Z M64.23,69.5 H67.43 V70.5 H64.23 Z M64.23,78 H67.43 V79 H64.23 Z M64.23,86.5 H67.43 V87.5 H64.23 Z M64.23,95 H67.43 V96 H64.23 Z M80.05,52.8 H83.25 V54.4 H80.05 Z M80.05,61 H83.25 V62 H80.05 Z M80.05,69.5 H83.25 V70.5 H80.05 Z M80.05,78 H83.25 V79 H80.05 Z M80.05,86.5 H83.25 V87.5 H80.05 Z M80.05,95 H83.25 V96 H80.05 Z M95.87,52.8 H99.2 V54.4 H95.87 Z M95.87,61 H99.2 V62 H95.87 Z M95.87,69.5 H99.2 V70.5 H95.87 Z M95.87,78 H99.2 V79 H95.87 Z M95.87,86.5 H99.2 V87.5 H95.87 Z M95.87,95 H99.2 V96 H95.87 Z",
+          "dz": 0.03,
+          "hex": "#FFB89E"
+        },
+        {
+          "path": "M38,100 H62 V95 H54 V91.6 Q75,90.5 96,88 L70,68 L88,68 L64,48 L80,48 L60,28 L72,28 L51,10 V6.4 L54.11,6.91 L52.8,4.47 L56.66,2.89 L51.73,2.78 L50,0.4 L48.27,2.78 L43.34,2.89 L47.2,4.47 L45.89,6.91 L49,6.4 V10 L28,28 L40,28 L20,48 L36,48 L12,68 L30,68 L4,88 Q25,90.5 46,91.6 V95 H38 Z",
+          "hinge": "parallel",
+          "w": 0.26,
+          "h": 0.28,
+          "color": 1,
+          "ink": "M19.8,82 A2.2,1.1 0 1 0 24.2,82 A2.2,1.1 0 1 0 19.8,82 Z M33.8,82 A2.2,1.1 0 1 0 38.2,82 A2.2,1.1 0 1 0 33.8,82 Z M47.8,82 A2.2,1.1 0 1 0 52.2,82 A2.2,1.1 0 1 0 47.8,82 Z M61.8,82 A2.2,1.1 0 1 0 66.2,82 A2.2,1.1 0 1 0 61.8,82 Z M75.8,82 A2.2,1.1 0 1 0 80.2,82 A2.2,1.1 0 1 0 75.8,82 Z M26.8,74 A2.2,1.1 0 1 0 31.2,74 A2.2,1.1 0 1 0 26.8,74 Z M40.8,74 A2.2,1.1 0 1 0 45.2,74 A2.2,1.1 0 1 0 40.8,74 Z M54.8,74 A2.2,1.1 0 1 0 59.2,74 A2.2,1.1 0 1 0 54.8,74 Z M68.8,74 A2.2,1.1 0 1 0 73.2,74 A2.2,1.1 0 1 0 68.8,74 Z M27.8,62 A2.2,1.1 0 1 0 32.2,62 A2.2,1.1 0 1 0 27.8,62 Z M40.8,62 A2.2,1.1 0 1 0 45.2,62 A2.2,1.1 0 1 0 40.8,62 Z M54.8,62 A2.2,1.1 0 1 0 59.2,62 A2.2,1.1 0 1 0 54.8,62 Z M67.8,62 A2.2,1.1 0 1 0 72.2,62 A2.2,1.1 0 1 0 67.8,62 Z M34.3,54 A2.2,1.1 0 1 0 38.7,54 A2.2,1.1 0 1 0 34.3,54 Z M47.8,54 A2.2,1.1 0 1 0 52.2,54 A2.2,1.1 0 1 0 47.8,54 Z M61.3,54 A2.2,1.1 0 1 0 65.7,54 A2.2,1.1 0 1 0 61.3,54 Z M35.8,42 A2.2,1.1 0 1 0 40.2,42 A2.2,1.1 0 1 0 35.8,42 Z M47.8,42 A2.2,1.1 0 1 0 52.2,42 A2.2,1.1 0 1 0 47.8,42 Z M59.8,42 A2.2,1.1 0 1 0 64.2,42 A2.2,1.1 0 1 0 59.8,42 Z M41.8,34 A2.2,1.1 0 1 0 46.2,34 A2.2,1.1 0 1 0 41.8,34 Z M53.8,34 A2.2,1.1 0 1 0 58.2,34 A2.2,1.1 0 1 0 53.8,34 Z M41.8,23 A2.2,1.1 0 1 0 46.2,23 A2.2,1.1 0 1 0 41.8,23 Z M53.8,23 A2.2,1.1 0 1 0 58.2,23 A2.2,1.1 0 1 0 53.8,23 Z M47.8,16 A2.2,1.1 0 1 0 52.2,16 A2.2,1.1 0 1 0 47.8,16 Z",
+          "dx": 0.4,
+          "dz": 0.06
+        }
+      ]
+    },
+    "garden-florio": {
+      "note": "Natale al Garden Center Florio (plan B)",
+      "panels": [
+        {
+          "path": "M0,100 V54 L14,40 L28,54 V34 L50,4 L72,34 V54 L86,40 L100,54 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.22,
+          "color": "paper",
+          "ink": "M32,32.5 L49.2,9 V32.5 Z M50.8,9 L68,32.5 H50.8 Z M30,38 H36 V54 H30 Z M30,56 H36 V72 H30 Z M37.5,38 H43.5 V54 H37.5 Z M37.5,56 H43.5 V72 H37.5 Z M45,38 H55 V54 H45 Z M45,56 H55 V72 H45 Z M56.5,38 H62.5 V54 H56.5 Z M56.5,56 H62.5 V72 H56.5 Z M64,38 H70 V54 H64 Z M64,56 H70 V72 H64 Z M30,74 H36 V98.5 H30 Z M37.5,74 H43.5 V98.5 H37.5 Z M56.5,74 H62.5 V98.5 H56.5 Z M64,74 H70 V98.5 H64 Z M45,74 H49.6 V98.5 H45 Z M50.4,74 H55 V98.5 H50.4 Z M4,53 L14,43.5 L24,53 Z M2,57 H8.5 V76 H2 Z M2,78 H8.5 V98.5 H2 Z M10,57 H18 V76 H10 Z M10,78 H18 V98.5 H10 Z M19.5,57 H26 V76 H19.5 Z M19.5,78 H26 V98.5 H19.5 Z M76,53 L86,43.5 L96,53 Z M74,57 H80.5 V76 H74 Z M74,78 H80.5 V98.5 H74 Z M82,57 H90 V76 H82 Z M82,78 H90 V98.5 H82 Z M91.5,57 H98 V76 H91.5 Z M91.5,78 H98 V98.5 H91.5 Z",
+          "hex": "#E4F3EC"
+        },
+        {
+          "path": "M14,100 V52 H4 L50,14 L66,27.2 V13 H64 V9 H78 V13 H76 V35.5 L96,52 H86 V100 Z",
+          "hinge": "parallel",
+          "w": 0.26,
+          "h": 0.11,
+          "color": "accent",
+          "ink": "M16,56 H84 V57.5 H16 Z M16,60 H84 V61.5 H16 Z M22,99 V70 Q22,64 31,64 Q40,64 40,70 V99 Z M54,64 H64.4 V73.4 H54 Z M65.6,64 H76 V73.4 H65.6 Z M54,74.6 H64.4 V84 H54 Z M65.6,74.6 H76 V84 H65.6 Z M43,88 H84 V89.5 H43 Z M43,92 H84 V93.5 H43 Z M45,36 A5,5.9 0 1 1 55,36 A5,5.9 0 1 1 45,36 Z",
+          "dx": 0.22,
+          "dz": 0.045
+        },
+        {
+          "path": "M44,100 V90 H8 L32,64 H18 L38,40 H26 L50,6 L74,40 H62 L82,64 H68 L92,90 H56 V100 Z",
+          "hinge": "parallel",
+          "w": 0.14,
+          "h": 0.12,
+          "color": 1,
+          "dx": -0.3,
+          "dz": 0.05
+        }
+      ]
+    },
+    "palazzo-ducale-urbino": {
+      "note": "Palazzo Ducale di Urbino – Facciata dei Torricini",
+      "panels": [
+        {
+          "path": "M0,100 V43 L2,40 H27 V3 H98 L100,5 V100 Z",
+          "hinge": "parallel",
+          "w": 1.1,
+          "h": 0.42,
+          "color": 2,
+          "ink": "M5,50 H9 V57 H5 Z M14,50 H18 V57 H14 Z M5,64 H9 V71 H5 Z M14,64 H18 V71 H14 Z M5,78 H9 V85 H5 Z M14,78 H18 V85 H14 Z M38,13 H42 V19 H38 Z M38,34.5 H42 V40.5 H38 Z M38,55.8 H42 V61.8 H38 Z M58,13 H62 V19 H58 Z M58,34.5 H62 V40.5 H58 Z M58,55.8 H62 V61.8 H58 Z M81,13 H85 V19 H81 Z M90,13 H94 V19 H90 Z M81,34.5 H85 V40.5 H81 Z M90,34.5 H94 V40.5 H90 Z M81,55.8 H85 V61.8 H81 Z M90,55.8 H94 V61.8 H90 Z M81,76 H85 V82 H81 Z M90,76 H94 V82 H90 Z"
+        },
+        {
+          "path": "M0,100 V8 H4 V5 H22 L50,0 L78,5 H96 V8 H100 V100 Z",
+          "hinge": "parallel",
+          "w": 0.135,
+          "h": 0.43,
+          "color": "paper",
+          "ink": "M18,25 V16 A32,5 0 0 1 82,16 V25 Z M18,46 V37 A32,5 0 0 1 82,37 V46 Z M18,66.5 V58 A32,5 0 0 1 82,58 V66.5 Z",
+          "dz": 0.02
+        },
+        {
+          "path": "M0.8,100 L2.5,86 V25.5 L0.5,22.5 V19 H0 V17.5 H4.5 V11 H3 V9.5 H8.25 L13.75,1 L19.25,9.5 H24.5 V11 H23 V17.5 H27.5 V19 H27 V22.5 L25,25.5 V76 H75 V25.5 L73,22.5 V19 H72.5 V17.5 H77 V11 H75.5 V9.5 H80.75 L86.25,1 L91.75,9.5 H97 V11 H95.5 V17.5 H100 V19 H99.5 V22.5 L97.5,25.5 V86 L99.2,100 Z",
+          "hinge": "parallel",
+          "w": 0.6,
+          "h": 0.54,
+          "color": 0,
+          "ink": "M1.75,19.8 H3.75 V22.2 H1.75 Z M6.15,19.8 H8.15 V22.2 H6.15 Z M10.55,19.8 H12.55 V22.2 H10.55 Z M14.95,19.8 H16.95 V22.2 H14.95 Z M19.35,19.8 H21.35 V22.2 H19.35 Z M23.75,19.8 H25.75 V22.2 H23.75 Z M74.25,19.8 H76.25 V22.2 H74.25 Z M78.65,19.8 H80.65 V22.2 H78.65 Z M83.05,19.8 H85.05 V22.2 H83.05 Z M87.45,19.8 H89.45 V22.2 H87.45 Z M91.85,19.8 H93.85 V22.2 H91.85 Z M96.25,19.8 H98.25 V22.2 H96.25 Z M7.75,16.5 V13.6 A1,0.56 0 0 1 9.75,13.6 V16.5 Z M12.75,16.5 V13.6 A1,0.56 0 0 1 14.75,13.6 V16.5 Z M17.75,16.5 V13.6 A1,0.56 0 0 1 19.75,13.6 V16.5 Z M80.25,16.5 V13.6 A1,0.56 0 0 1 82.25,13.6 V16.5 Z M85.25,16.5 V13.6 A1,0.56 0 0 1 87.25,13.6 V16.5 Z M90.25,16.5 V13.6 A1,0.56 0 0 1 92.25,13.6 V16.5 Z M11.95,29 H15.55 V31.2 H11.95 Z M11.95,37 H15.55 V39.2 H11.95 Z M11.95,45 H15.55 V47.2 H11.95 Z M11.95,53 H15.55 V55.2 H11.95 Z M11.95,61 H15.55 V63.2 H11.95 Z M11.95,69 H15.55 V71.2 H11.95 Z M11.95,77 H15.55 V79.2 H11.95 Z M84.45,29 H88.05 V31.2 H84.45 Z M84.45,37 H88.05 V39.2 H84.45 Z M84.45,45 H88.05 V47.2 H84.45 Z M84.45,53 H88.05 V55.2 H84.45 Z M84.45,61 H88.05 V63.2 H84.45 Z M84.45,69 H88.05 V71.2 H84.45 Z M84.45,77 H88.05 V79.2 H84.45 Z M43.5,99 V83.6 A6.5,3.6 0 0 1 56.5,83.6 V99 Z",
+          "dz": 0.04
+        }
+      ]
+    },
+    "urbino-presepi": {
+      "note": "Urbino historic centre – Duomo, campanile and brick houses (Le Vie dei Presepi)",
+      "panels": [
+        {
+          "path": "M58.5,100 V31 A11.5,12 0 0 1 67.5,19.29 V11 H66.8 V10 H67.5 A2.5,2.5 0 0 1 69.4,7.57 L70,4 L70.6,7.57 A2.5,2.5 0 0 1 72.5,10 H73.2 V11 H72.5 V19.29 A11.5,12 0 0 1 81.5,31 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.5,
+          "color": "paper",
+          "ink": "M69,12.5 H71 V17.5 H69 Z",
+          "dz": -0.02,
+          "hex": "#B6BED2"
+        },
+        {
+          "path": "M0,100 V62 L4,60 H34 V44.5 H33 V43 H34 V31 H33 V29.5 H34 V17.5 H33 V16 H36 V13 H36.5 A6.5,7 0 0 1 42,6.083 V3.5 H41.5 V2.5 H42.3 L43,0.5 L43.7,2.5 H44.5 V3.5 H44 V6.083 A6.5,7 0 0 1 49.5,13 H50 V16 H53 V17.5 H52 V29.5 H53 V31 H52 V43 H53 V44.5 H52 V52 H57.5 V33 H56 V30.5 H84 V33 H82.5 V52 H95 L100,56 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.5,
+          "color": 2,
+          "ink": "M38,12.5 A5,5.6 0 0 1 48,12.5 Z M37.5,27.5 V21.5 A2,2 0 0 1 41.5,21.5 V27.5 Z M44.5,27.5 V21.5 A2,2 0 0 1 48.5,21.5 V27.5 Z M37.5,41.5 V35 A2,2 0 0 1 41.5,35 V41.5 Z M44.5,41.5 V35 A2,2 0 0 1 48.5,35 V41.5 Z M40,50 A3,3 0 1 0 46,50 A3,3 0 1 0 40,50 Z M61,47 V39 A2,2 0 0 1 65,39 V47 Z M68,47 V39 A2,2 0 0 1 72,39 V47 Z M75,47 V39 A2,2 0 0 1 79,39 V47 Z M8,63 H11 V67 H8 Z M16,63 H19 V67 H16 Z M24,63 H27 V67 H24 Z M87,59 H90 V64 H87 Z"
+        },
+        {
+          "path": "M0,100 V70 L7,64 L14,70 V52 L22,45 L30,52 V36 L37,30 L44,36 V22 L51,16 L58,22 V30 L66,24 L74,30 V46 L81,40 L88,46 V62 L94,57 L100,62 V100 Z",
+          "hinge": "parallel",
+          "w": 1.1,
+          "h": 0.24,
+          "color": 0,
+          "ink": "M5.5,76 H8.5 V82 H5.5 Z M17.5,58 H20.5 V64 H17.5 Z M17.5,74 H20.5 V80 H17.5 Z M24.5,58 H27.5 V64 H24.5 Z M24.5,74 H27.5 V80 H24.5 Z M33,42 H36 V48 H33 Z M33,58 H36 V64 H33 Z M38,42 H41 V48 H38 Z M38,58 H41 V64 H38 Z M35.5,86 H38.5 V99 H35.5 Z M47,28 H50 V34 H47 Z M47,44 H50 V50 H47 Z M47,60 H50 V66 H47 Z M52,28 H55 V34 H52 Z M52,44 H55 V50 H52 Z M52,60 H55 V66 H52 Z M61,36 H64 V42 H61 Z M61,52 H64 V58 H61 Z M68,36 H71 V42 H68 Z M68,52 H71 V58 H68 Z M77,52 H80 V58 H77 Z M77,68 H80 V74 H77 Z M82,52 H85 V58 H82 Z M82,68 H85 V74 H82 Z M92.5,68 H95.5 V74 H92.5 Z M92.5,82 H95.5 V88 H92.5 Z",
+          "dz": 0.04
+        }
+      ]
+    },
+    "fortezza-albornoz": {
+      "note": "Fortezza Albornoz, Urbino (with Parco della Resistenza)",
+      "panels": [
+        {
+          "path": "M0,100 L2.5,52 H26 V24 H25 V20 H26 V9 H96 V20 H97 V24 H96.5 L100,100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.15,
+          "color": 2,
+          "ink": "M63.5,99 V58.3 A2.5,8.33 0 0 1 68.5,58.3 V99 Z M78,41 H80 V49 H78 Z M27,21 H95.5 V23 H27 Z M12,66 H13.2 V80 H12 Z",
+          "dx": -0.05
+        },
+        {
+          "path": "M19.5,100 L21,24 H20.3 V20 H21 V9 H31 V20 H31.7 V24 H31 L32.5,100 Z M85,100 L86.5,24 H85.8 V20 H86.5 V9 H96.5 V20 H97.2 V24 H96.5 L98.5,100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.15,
+          "color": 2,
+          "ink": "M21.5,21 H30.5 V23 H21.5 Z M25.4,40 H26.6 V56 H25.4 Z M87,21 H96 V23 H87 Z M90.9,40 H92.1 V56 H90.9 Z",
+          "dx": -0.05,
+          "dz": 0.03
+        },
+        {
+          "path": "M10.5,100 V60 C4.8,61 0.8,55 1.6,47 C0.4,38 2.3,24 6.3,17 C8.8,9.5 15.3,8 18.3,14.5 C22.3,21 23.3,36 21.4,46 C22,55 17.8,61 12.5,60 V100 Z M92.6,100 V94 C89.6,74 91,42 93.2,14 C95.4,42 96.8,74 93.8,94 V100 Z M97.4,100 V95 C95,79 96.3,52 98,30 C99.7,52 100,79 98.6,95 V100 Z",
+          "hinge": "parallel",
+          "w": 1.1,
+          "h": 0.26,
+          "color": 1,
+          "dz": 0.05
+        }
+      ]
+    },
+    "fiorenzuola-focara": {
+      "note": "Fiorenzuola di Focara",
+      "panels": [
+        {
+          "path": "M8.33,100 V26.3 H6.5 V25 H8.33 V14.2 H5.5 V12.5 H19 L29.6,7.4 V4.3 H27.5 V3.2 H29.6 V1.6 H32.9 V3.2 H35 V4.3 H32.9 V7.4 L43.5,12.5 H57 V14.2 H54.17 V25 H56 V26.3 H54.17 V43.48 L75,38.59 L95.83,43.48 V100 Z",
+          "hinge": "parallel",
+          "w": 0.24,
+          "h": 0.46,
+          "color": 2,
+          "ink": "M16.25,19.6 A15,3.91 0 0 1 46.25,19.6 A15,3.91 0 0 1 16.25,19.6 Z M23.75,37.5 V31.5 A7.5,1.96 0 0 1 38.75,31.5 V37.5 Z M28.75,44.57 L33.75,44.57 L33.75,49.46 L28.75,49.46 Z M65,47.83 L72.5,47.83 L72.5,50.65 L65,50.65 Z M79.17,47.83 L86.67,47.83 L86.67,50.65 L79.17,50.65 Z",
+          "dx": 0.175
+        },
+        {
+          "path": "M0,100 V38.89 L11.96,32.64 L23.91,38.89 V42.36 H28.26 V22.92 H32.2 V21.53 H36.1 V20.14 H46.51 V21.53 H50.41 V22.92 H54.35 V36.11 L64.13,31.25 L73.91,36.11 V34.72 L100,39.58 V100 Z",
+          "hinge": "parallel",
+          "w": 0.46,
+          "h": 0.36,
+          "color": "paper",
+          "ink": "M34.78,53.47 V45.83 A6.52,4.17 0 0 1 47.83,45.83 V53.47 Z M35.43,35.56 L47.17,35.56 L47.17,39.72 L35.43,39.72 Z M38.26,26.39 L44.35,26.39 L44.35,32.22 L38.26,32.22 Z M4.35,41.94 L8.7,41.94 L8.7,45.56 L4.35,45.56 Z M15.22,41.94 L19.57,41.94 L19.57,45.56 L15.22,45.56 Z M58.26,39.17 L62.17,39.17 L62.17,42.78 L58.26,42.78 Z M66.09,39.17 L70,39.17 L70,42.78 L66.09,42.78 Z M79.35,42.5 L83.7,42.5 L83.7,46.11 L79.35,46.11 Z M89.13,43.33 L93.48,43.33 L93.48,46.94 L89.13,46.94 Z M4.35,48.89 L8.7,48.89 L8.7,52.22 L4.35,52.22 Z M15.22,48.89 L19.57,48.89 L19.57,52.22 L15.22,52.22 Z M58.26,48.06 L62.17,48.06 L62.17,51.39 L58.26,51.39 Z M66.09,48.06 L70,48.06 L70,51.39 L66.09,51.39 Z M79.35,49.17 L83.7,49.17 L83.7,52.5 L79.35,52.5 Z M89.13,49.44 L93.48,49.44 L93.48,52.78 L89.13,52.78 Z M1.74,54.72 L33.04,54.72 L33.04,55.69 L1.74,55.69 Z M49.57,54.72 L98.26,54.72 L98.26,55.69 L49.57,55.69 Z",
+          "dx": 0.06,
+          "dz": 0.025,
+          "hex": "#FFF1E2"
+        },
+        {
+          "path": "M0,100 V84.21 C7.27,82.46 14.55,75.44 21.82,66.67 Q24.55,57.02 28.18,61.4 Q30.91,52.63 34.55,55.26 Q37.27,45.61 40.91,47.37 Q41.82,39.47 44.55,38.6 L81.82,38.6 L83.18,45.61 L85.45,47.37 L86.82,59.65 L89.09,62.28 L90.91,75.44 L94.09,78.07 L96.36,91.23 L100,94.74 V100 Z",
+          "hinge": "parallel",
+          "w": 1.1,
+          "h": 0.285,
+          "color": 1,
+          "ink": "M75.45,49.12 L83.91,50.18 L83.82,51.93 L75.45,51.05 Z M78.18,63.16 L87.27,64.56 L87.27,66.32 L78.18,65.09 Z M81.82,78.95 L91.36,80.35 L91.27,82.11 L81.82,80.88 Z M9.64,91.23 A1.27,2.46 0 0 1 12.18,91.23 A1.27,2.46 0 0 1 9.64,91.23 Z M23.18,81.58 A1.36,2.63 0 0 1 25.91,81.58 A1.36,2.63 0 0 1 23.18,81.58 Z M36.09,70.18 A1.18,2.28 0 0 1 38.45,70.18 A1.18,2.28 0 0 1 36.09,70.18 Z M51.45,56.14 A1.27,2.46 0 0 1 54,56.14 A1.27,2.46 0 0 1 51.45,56.14 Z M64.18,66.67 A1.27,2.46 0 0 1 66.73,66.67 A1.27,2.46 0 0 1 64.18,66.67 Z",
+          "dx": -0.06,
+          "dz": 0.05
+        }
+      ]
+    },
+    "casteldimezzo": {
+      "note": "Casteldimezzo",
+      "panels": [
+        {
+          "path": "M0,100 V51.61 L21.62,50.81 L29.73,52.42 V57.26 L36.49,58.06 L37.84,62.1 L44.59,62.9 L45.95,67.74 L52.7,68.55 L54.05,74.19 H63.51 V36.6 H62.4 V35.2 H63.51 V19.35 H61.62 V17.1 H62.7 L78.11,8.92 V5.48 H75.14 V3.87 H78.11 V1.61 H81.35 V3.87 H84.32 V5.48 H81.35 V8.92 L96.76,17.1 H97.84 V19.35 H95.95 V35.2 H97.06 V36.6 H95.95 V100 Z",
+          "hinge": "parallel",
+          "w": 0.37,
+          "h": 0.31,
+          "color": 0,
+          "ink": "M74.32,33.06 V25.81 A5.41,3.23 0 0 1 85.14,25.81 V33.06 Z M76.13,44.6 A3.6,2.15 0 0 1 83.33,44.6 A3.6,2.15 0 0 1 76.13,44.6 Z M76.13,55.4 A3.6,2.15 0 0 1 83.33,55.4 A3.6,2.15 0 0 1 76.13,55.4 Z M12.43,60.48 L15.68,60.48 L15.68,66.13 L12.43,66.13 Z",
+          "dx": -0.295
+        },
+        {
+          "path": "M0,100 V32.5 L3.59,25 L13.08,25 L16.67,32.5 V45 L19.23,38.75 L25.64,38.75 L28.21,45 V27.5 L32.05,18.75 H41.03 V12.5 H43.59 V18.75 H44.87 L48.72,27.5 V35 L56.41,25 L64.1,35 V30 L67.95,21.25 H80.77 L84.62,30 V40 L87.82,33.75 H96.79 L100,40 V100 Z",
+          "hinge": "parallel",
+          "w": 0.78,
+          "h": 0.2,
+          "color": 2,
+          "ink": "M3.21,38.75 L5.51,38.75 L5.51,45.75 L3.21,45.75 Z M11.15,38.75 L13.46,38.75 L13.46,45.75 L11.15,45.75 Z M21.28,50.5 L23.59,50.5 L23.59,57.5 L21.28,57.5 Z M31.41,33.75 L33.72,33.75 L33.72,40.75 L31.41,40.75 Z M37.31,33.75 L39.62,33.75 L39.62,40.75 L37.31,40.75 Z M43.21,33.75 L45.51,33.75 L45.51,40.75 L43.21,40.75 Z M31.41,48 L33.72,48 L33.72,55 L31.41,55 Z M37.31,48 L39.62,48 L39.62,55 L37.31,55 Z M43.21,48 L45.51,48 L45.51,55 L43.21,55 Z M55.26,42 L57.56,42 L57.56,49 L55.26,49 Z M67.31,36.25 L69.62,36.25 L69.62,43.25 L67.31,43.25 Z M73.21,36.25 L75.51,36.25 L75.51,43.25 L73.21,43.25 Z M79.1,36.25 L81.41,36.25 L81.41,43.25 L79.1,43.25 Z M67.31,50 L69.62,50 L69.62,57 L67.31,57 Z M79.1,50 L81.41,50 L81.41,57 L79.1,57 Z M88.46,46.5 L90.77,46.5 L90.77,53.5 L88.46,53.5 Z M93.85,46.5 L96.15,46.5 L96.15,53.5 L93.85,53.5 Z M3.21,52.5 L5.51,52.5 L5.51,59.5 L3.21,59.5 Z M11.15,52.5 L13.46,52.5 L13.46,59.5 L11.15,59.5 Z M55.26,55 L57.56,55 L57.56,62 L55.26,62 Z M73.21,50 L75.51,50 L75.51,57 L73.21,57 Z M88.46,60 L90.77,60 L90.77,67 L88.46,67 Z M93.85,60 L96.15,60 L96.15,67 L93.85,67 Z M21.28,63.5 L23.59,63.5 L23.59,70.5 L21.28,70.5 Z M55.32,31.75 A1.09,2.12 0 0 1 57.5,31.75 A1.09,2.12 0 0 1 55.32,31.75 Z",
+          "dx": 0.03,
+          "dz": 0.025
+        },
+        {
+          "path": "M0,100 V67.86 Q2,50 6,57.14 Q9,48.21 13,55.36 C20,51.79 30,50 40,50 L78,51.79 Q81,41.07 84,50 L88.2,52.14 V36.43 L83,37.14 C83,26.43 87,19.64 92,19.29 C97,19.29 99.5,25.71 99.5,32.86 Q99.5,37.14 96,37.14 L89.6,36.43 V53.57 L100,57.14 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.14,
+          "color": 1,
+          "ink": "M8.8,75 A1.2,4.29 0 0 1 11.2,75 A1.2,4.29 0 0 1 8.8,75 Z M28.7,67.86 A1.3,4.64 0 0 1 31.3,67.86 A1.3,4.64 0 0 1 28.7,67.86 Z M53.8,71.43 A1.2,4.29 0 0 1 56.2,71.43 A1.2,4.29 0 0 1 53.8,71.43 Z M74.7,69.64 A1.3,4.64 0 0 1 77.3,69.64 A1.3,4.64 0 0 1 74.7,69.64 Z M90.8,78.57 A1.2,4.29 0 0 1 93.2,78.57 A1.2,4.29 0 0 1 90.8,78.57 Z",
+          "dz": 0.05
+        }
+      ]
+    },
+    "rocca-gradara": {
+      "note": "Rocca e borgo di Gradara",
+      "panels": [
+        {
+          "path": "M1.25,100 V34.44 H0 V27.22 L3.25,27.22 L3.25,30.56 L5.87,30.56 L5.87,27.22 L9.12,27.22 L9.12,30.56 L11.75,30.56 L11.75,27.22 L15,27.22 V34.44 H13.75 V39.44 H16 L16,35.56 L19.25,35.56 L19.25,39.44 L21.85,39.44 L21.85,35.56 L25.1,35.56 L25.1,39.44 L27.7,39.44 L27.7,35.56 L30.95,35.56 L30.95,39.44 L33.55,39.44 L33.55,35.56 L36.8,35.56 L36.8,39.44 L39.4,39.44 L39.4,35.56 L42.65,35.56 L42.65,39.44 L45.25,39.44 L45.25,35.56 L48.5,35.56 L48.5,39.44 L51.1,39.44 L51.1,35.56 L54.35,35.56 L54.35,39.44 L56.95,39.44 L56.95,35.56 L60.2,35.56 L60.2,39.44 L62.8,39.44 L62.8,35.56 L66.05,35.56 L66.05,39.44 L68.65,39.44 L68.65,35.56 L71.9,35.56 L71.9,39.44 L74.5,39.44 L74.5,35.56 L77.75,35.56 V39.44 H80.62 V11.11 H78.75 L78.75,2.22 L82.25,2.22 L82.25,5.56 L84.67,5.56 L84.67,2.22 L88.17,2.22 L88.17,5.56 L90.58,5.56 L90.58,2.22 L94.08,2.22 L94.08,5.56 L96.5,5.56 L96.5,2.22 L100,2.22 V11.11 H98.12 V100 Z",
+          "hinge": "parallel",
+          "w": 0.8,
+          "h": 0.45,
+          "color": 2,
+          "ink": "M17,40.67 L18.5,40.67 L18.5,42.44 L17,42.44 Z M20,40.67 L21.5,40.67 L21.5,42.44 L20,42.44 Z M23,40.67 L24.5,40.67 L24.5,42.44 L23,42.44 Z M26,40.67 L27.5,40.67 L27.5,42.44 L26,42.44 Z M29,40.67 L30.5,40.67 L30.5,42.44 L29,42.44 Z M32,40.67 L33.5,40.67 L33.5,42.44 L32,42.44 Z M35,40.67 L36.5,40.67 L36.5,42.44 L35,42.44 Z M38,40.67 L39.5,40.67 L39.5,42.44 L38,42.44 Z M41,40.67 L42.5,40.67 L42.5,42.44 L41,42.44 Z M44,40.67 L45.5,40.67 L45.5,42.44 L44,42.44 Z M47,40.67 L48.5,40.67 L48.5,42.44 L47,42.44 Z M50,40.67 L51.5,40.67 L51.5,42.44 L50,42.44 Z M53,40.67 L54.5,40.67 L54.5,42.44 L53,42.44 Z M56,40.67 L57.5,40.67 L57.5,42.44 L56,42.44 Z M59,40.67 L60.5,40.67 L60.5,42.44 L59,42.44 Z M62,40.67 L63.5,40.67 L63.5,42.44 L62,42.44 Z M65,40.67 L66.5,40.67 L66.5,42.44 L65,42.44 Z M68,40.67 L69.5,40.67 L69.5,42.44 L68,42.44 Z M71,40.67 L72.5,40.67 L72.5,42.44 L71,42.44 Z M74,40.67 L75.5,40.67 L75.5,42.44 L74,42.44 Z M80.56,8 L81.94,8 L81.94,9.89 L80.56,9.89 Z M83.81,8 L85.19,8 L85.19,9.89 L83.81,9.89 Z M87.06,8 L88.44,8 L88.44,9.89 L87.06,9.89 Z M90.31,8 L91.69,8 L91.69,9.89 L90.31,9.89 Z M93.56,8 L94.94,8 L94.94,9.89 L93.56,9.89 Z M96.81,8 L98.19,8 L98.19,9.89 L96.81,9.89 Z M2.06,31.78 L3.44,31.78 L3.44,33.56 L2.06,33.56 Z M6.81,31.78 L8.19,31.78 L8.19,33.56 L6.81,33.56 Z M11.56,31.78 L12.94,31.78 L12.94,33.56 L11.56,33.56 Z M35.88,55.56 V51.67 A1.63,1.44 0 0 1 39.12,51.67 V55.56 Z M48.38,55.56 V51.67 A1.62,1.44 0 0 1 51.62,51.67 V55.56 Z M60.88,55.56 V51.67 A1.62,1.44 0 0 1 64.12,51.67 V55.56 Z M69,60 L71.25,60 L71.25,62.67 L69,62.67 Z M55.25,61.11 L57.25,61.11 L57.25,63.56 L55.25,63.56 Z M88.5,18.89 L90.25,18.89 L90.25,23.89 L88.5,23.89 Z M87.75,40.56 V36.67 A1.62,1.44 0 0 1 91,36.67 V40.56 Z M88.5,53.33 L90.25,53.33 L90.25,58.33 L88.5,58.33 Z M6.62,44.44 L8.38,44.44 L8.38,49.44 L6.62,49.44 Z",
+          "dx": 0.06
+        },
+        {
+          "path": "M0,100 L0,15 L2.18,15 L2.18,22.5 L3.45,22.5 L3.45,15 L5.64,15 L5.64,22.5 L6.91,22.5 L6.91,15 L9.09,15 L9.09,42.5 L11.64,42.5 L11.64,35 L13.82,35 L13.82,42.5 L16.36,42.5 L16.36,15 L18.55,15 L18.55,22.5 L21.45,22.5 L21.45,15 L23.64,15 L23.64,42.5 L25.27,42.5 L25.27,35 L27.45,35 L27.45,42.5 L28.91,42.5 L28.91,35 L31.09,35 L31.09,42.5 L32.55,42.5 L32.55,35 L34.73,35 L34.73,42.5 L36.18,42.5 L36.18,35 L38.36,35 L38.36,42.5 L39.82,42.5 L39.82,35 L42,35 L42,42.5 L43.45,42.5 L43.45,35 L45.64,35 L45.64,42.5 L47.09,42.5 L47.09,35 L49.27,35 L49.27,42.5 L50.73,42.5 L50.73,35 L52.91,35 L52.91,42.5 L54.36,42.5 L54.36,35 L56.55,35 L56.55,42.5 L58.18,42.5 L58.18,15 L60.36,15 L60.36,22.5 L61.64,22.5 L61.64,15 L63.82,15 L63.82,22.5 L65.09,22.5 L65.09,15 L67.27,15 L67.27,42.5 L68.91,42.5 L68.91,35 L71.09,35 L71.09,42.5 L72.55,42.5 L72.55,35 L74.73,35 L74.73,42.5 L76.18,42.5 L76.18,35 L78.36,35 L78.36,42.5 L79.82,42.5 L79.82,35 L82,35 L82,42.5 L83.64,42.5 L83.64,15 L85.82,15 L85.82,22.5 L87.09,22.5 L87.09,15 L89.27,15 L89.27,22.5 L90.55,22.5 L90.55,15 L92.73,15 L92.73,42.5 L95.27,42.5 L95.27,35 L97.45,35 L97.45,42.5 L100,42.5 V100 Z",
+          "hinge": "parallel",
+          "w": 1.1,
+          "h": 0.2,
+          "color": 0,
+          "ink": "M4,30 L5.09,30 L5.09,41.25 L4,41.25 Z M3.82,62.5 A0.73,2 0 0 1 5.27,62.5 A0.73,2 0 0 1 3.82,62.5 Z M19.45,30 L20.55,30 L20.55,41.25 L19.45,41.25 Z M19.27,62.5 A0.73,2 0 0 1 20.73,62.5 A0.73,2 0 0 1 19.27,62.5 Z M62.18,30 L63.27,30 L63.27,41.25 L62.18,41.25 Z M62,62.5 A0.73,2 0 0 1 63.45,62.5 A0.73,2 0 0 1 62,62.5 Z M87.64,30 L88.73,30 L88.73,41.25 L87.64,41.25 Z M87.45,62.5 A0.73,2 0 0 1 88.91,62.5 A0.73,2 0 0 1 87.45,62.5 Z M12.27,52.5 L13.18,52.5 L13.18,61.25 L12.27,61.25 Z M39.55,52.5 L40.45,52.5 L40.45,61.25 L39.55,61.25 Z M50.45,52.5 L51.36,52.5 L51.36,61.25 L50.45,61.25 Z M75.91,52.5 L76.82,52.5 L76.82,61.25 L75.91,61.25 Z M95.91,52.5 L96.82,52.5 L96.82,61.25 L95.91,61.25 Z",
+          "dz": 0.025
+        },
+        {
+          "path": "M8,100 V52 H3 V30 H2 V28 H3 V19 L8,11.5 L13,19 V24 Q14,15.5 27,15.5 H34 V10 L50,3 L66,10 V15.5 H73 Q86,15.5 87,24 V19 L92,11.5 L97,19 V28 H98 V30 H97 V52 H92 V100 Z",
+          "hinge": "parallel",
+          "w": 0.2,
+          "h": 0.3,
+          "color": "paper",
+          "ink": "M44,24.5 V18 A6,2 0 0 1 56,18 V24.5 Z M18,44 V36.5 A4,1.33 0 0 1 26,36.5 V44 Z M41.5,38.5 A8.5,2.83 0 0 1 58.5,38.5 A8.5,2.83 0 0 1 41.5,38.5 Z M74,44 V36.5 A4,1.33 0 0 1 82,36.5 V44 Z M7.5,47 L14.5,47 L14.5,51 L7.5,51 Z M20.5,47 L27.5,47 L27.5,51 L20.5,51 Z M33.5,47 L40.5,47 L40.5,51 L33.5,51 Z M46.5,47 L53.5,47 L53.5,51 L46.5,51 Z M59.5,47 L66.5,47 L66.5,51 L59.5,51 Z M72.5,47 L79.5,47 L79.5,51 L72.5,51 Z M85.5,47 L92.5,47 L92.5,51 L85.5,51 Z M21,57 L26,57 L26,83 L21,83 Z M74,57 L79,57 L79,83 L74,83 Z M43,61 H57 V66.5 Q57,70.5 50,72.5 Q43,70.5 43,66.5 Z M32,98.6 V86 A18,6 0 0 1 68,86 V98.6 Z",
+          "dx": -0.14,
+          "dz": 0.05,
+          "hex": "#FFEBD6"
+        }
+      ]
+    },
+    "candelara": {
+      "note": "Candelara",
+      "panels": [
+        {
+          "path": "M2.17,100 V68.75 H11.96 V51.56 L14.13,47.66 H25 L27.17,51.56 V54.69 L29.35,50.78 H41.3 L43.48,54.69 V49.22 L46.2,45.31 H54.35 V41.88 H56.3 V45.31 H59.24 L61.96,49.22 V48.44 H82.61 V57.81 H85.87 V23.44 H85.22 V21.25 H87.1 V16.9 C87.1,13.6 89.4,11.4 90.4,9.9 V8.2 H89.3 V7.2 H90.4 V4.4 H91.12 V7.2 H92.22 V8.2 H91.12 V9.9 C92.12,11.4 94.42,13.6 94.42,16.9 V21.25 H96.3 V23.44 H95.65 V59.38 H100 V100 Z",
+          "hinge": "parallel",
+          "w": 0.92,
+          "h": 0.32,
+          "color": 0,
+          "ink": "M88.7,34.2 V29.2 A2.06,2.97 0 0 1 92.83,29.2 V34.2 Z M90,45.31 L91.52,45.31 L91.52,52.34 L90,52.34 Z M15.22,56.25 L17.17,56.25 L17.17,60 L15.22,60 Z M21.74,56.25 L23.7,56.25 L23.7,60 L21.74,60 Z M30.43,58.75 L32.39,58.75 L32.39,62.5 L30.43,62.5 Z M37.5,58.75 L39.46,58.75 L39.46,62.5 L37.5,62.5 Z M46.74,53.12 L48.7,53.12 L48.7,56.88 L46.74,56.88 Z M52.17,53.12 L54.13,53.12 L54.13,56.88 L52.17,56.88 Z M57.61,53.12 L59.57,53.12 L59.57,56.88 L57.61,56.88 Z M46.74,60.62 L48.7,60.62 L48.7,64.38 L46.74,64.38 Z M57.61,60.62 L59.57,60.62 L59.57,64.38 L57.61,64.38 Z M15.22,67.19 L17.17,67.19 L17.17,70.94 L15.22,70.94 Z M21.74,67.19 L23.7,67.19 L23.7,70.94 L21.74,70.94 Z M30.43,67.5 L32.39,67.5 L32.39,71.25 L30.43,71.25 Z M37.5,67.5 L39.46,67.5 L39.46,71.25 L37.5,71.25 Z M52.17,67.81 L54.13,67.81 L54.13,71.56 L52.17,71.56 Z",
+          "dx": -0.04
+        },
+        {
+          "path": "M0,100 L1.2,66.67 L1.2,30.21 L3.6,30.21 L3.6,37.5 L5,37.5 L5,30.21 L7.4,30.21 L7.4,37.5 L8.8,37.5 L8.8,30.21 L11.2,30.21 V54.17 H58 V17.5 H57.2 L59.8,11.67 H68.6 V4.6 H68 V3.2 H74 V4.6 H73.4 V11.67 H74.2 L76.8,17.5 H76 V58.33 H100 V100 Z",
+          "hinge": "parallel",
+          "w": 1,
+          "h": 0.24,
+          "color": 2,
+          "ink": "M62,98.54 V85 A5,10.42 0 0 1 72,85 V98.54 Z M63.7,32.5 A3.3,6.88 0 0 1 70.3,32.5 A3.3,6.88 0 0 1 63.7,32.5 Z M59.9,22.92 L61.3,22.92 L61.3,62.5 L59.9,62.5 Z M72.7,22.92 L74.1,22.92 L74.1,62.5 L72.7,62.5 Z M12.5,76.25 L57,76.25 L57,77.92 L12.5,77.92 Z M77.5,76.25 L98.8,76.25 L98.8,77.92 L77.5,77.92 Z M5.4,44.79 L6.6,44.79 L6.6,54.17 L5.4,54.17 Z M5.2,63.54 A0.8,1.67 0 0 1 6.8,63.54 A0.8,1.67 0 0 1 5.2,63.54 Z M17.25,85.42 A0.75,1.56 0 0 1 18.75,85.42 A0.75,1.56 0 0 1 17.25,85.42 Z M29.25,85.42 A0.75,1.56 0 0 1 30.75,85.42 A0.75,1.56 0 0 1 29.25,85.42 Z M41.25,85.42 A0.75,1.56 0 0 1 42.75,85.42 A0.75,1.56 0 0 1 41.25,85.42 Z M51.25,85.42 A0.75,1.56 0 0 1 52.75,85.42 A0.75,1.56 0 0 1 51.25,85.42 Z M83.25,85.42 A0.75,1.56 0 0 1 84.75,85.42 A0.75,1.56 0 0 1 83.25,85.42 Z M93.25,85.42 A0.75,1.56 0 0 1 94.75,85.42 A0.75,1.56 0 0 1 93.25,85.42 Z M14.25,70.52 C14.25,67.9 14.85,66.08 15,64.58 C15.15,66.08 15.75,67.9 15.75,70.52 A0.75,1.56 0 0 1 14.25,70.52 Z M20.25,70.52 C20.25,67.9 20.85,66.08 21,64.58 C21.15,66.08 21.75,67.9 21.75,70.52 A0.75,1.56 0 0 1 20.25,70.52 Z M26.25,70.52 C26.25,67.9 26.85,66.08 27,64.58 C27.15,66.08 27.75,67.9 27.75,70.52 A0.75,1.56 0 0 1 26.25,70.52 Z M32.25,70.52 C32.25,67.9 32.85,66.08 33,64.58 C33.15,66.08 33.75,67.9 33.75,70.52 A0.75,1.56 0 0 1 32.25,70.52 Z M38.25,70.52 C38.25,67.9 38.85,66.08 39,64.58 C39.15,66.08 39.75,67.9 39.75,70.52 A0.75,1.56 0 0 1 38.25,70.52 Z M44.25,70.52 C44.25,67.9 44.85,66.08 45,64.58 C45.15,66.08 45.75,67.9 45.75,70.52 A0.75,1.56 0 0 1 44.25,70.52 Z M50.25,70.52 C50.25,67.9 50.85,66.08 51,64.58 C51.15,66.08 51.75,67.9 51.75,70.52 A0.75,1.56 0 0 1 50.25,70.52 Z M79.75,70.52 C79.75,67.9 80.35,66.08 80.5,64.58 C80.65,66.08 81.25,67.9 81.25,70.52 A0.75,1.56 0 0 1 79.75,70.52 Z M85.75,70.52 C85.75,67.9 86.35,66.08 86.5,64.58 C86.65,66.08 87.25,67.9 87.25,70.52 A0.75,1.56 0 0 1 85.75,70.52 Z M91.75,70.52 C91.75,67.9 92.35,66.08 92.5,64.58 C92.65,66.08 93.25,67.9 93.25,70.52 A0.75,1.56 0 0 1 91.75,70.52 Z M97.25,70.52 C97.25,67.9 97.85,66.08 98,64.58 C98.15,66.08 98.75,67.9 98.75,70.52 A0.75,1.56 0 0 1 97.25,70.52 Z M70.1,9.6 V7.4 A0.9,1.88 0 0 1 71.9,7.4 V9.6 Z",
+          "dz": 0.025
+        },
+        {
+          "path": "M2.65,100 V50 H3.15 C2.25,36.2 3.8,20.1 4.4,4 C5,20.1 6.55,36.2 5.65,50 H6.15 V100 Z M12.65,100 V60 H13.15 C12.25,46.2 13.8,30.1 14.4,14 C15,30.1 16.55,46.2 15.65,60 H16.15 V100 Z M22.65,100 V46 H23.15 C22.25,32.2 23.8,16.1 24.4,0 C25,16.1 26.55,32.2 25.65,46 H26.15 V100 Z M32.65,100 V56 H33.15 C32.25,42.2 33.8,26.1 34.4,10 C35,26.1 36.55,42.2 35.65,56 H36.15 V100 Z M42.65,100 V48 H43.15 C42.25,34.2 43.8,18.1 44.4,2 C45,18.1 46.55,34.2 45.65,48 H46.15 V100 Z M51.55,100 V62 H52.05 C51.15,48.2 52.7,32.1 53.3,16 C53.9,32.1 55.45,48.2 54.55,62 H55.05 V100 Z M59.35,100 V54 H59.85 C58.95,40.2 60.5,24.1 61.1,8 C61.7,24.1 63.25,40.2 62.35,54 H62.85 V100 Z M74.95,100 V54 H75.45 C74.55,40.2 76.1,24.1 76.7,8 C77.3,24.1 78.85,40.2 77.95,54 H78.45 V100 Z M83.85,100 V47 H84.35 C83.45,33.2 85,17.1 85.6,1 C86.2,17.1 87.75,33.2 86.85,47 H87.35 V100 Z M93.85,100 V58 H94.35 C93.45,44.2 95,28.1 95.6,12 C96.2,28.1 97.75,44.2 96.85,58 H97.35 V100 Z",
+          "hinge": "parallel",
+          "w": 0.9,
+          "h": 0.05,
+          "color": "accent",
+          "ink": "M4.4,22.4 C4.9,32.34 5.2,40.06 4.4,44.48 C3.6,40.06 3.9,32.34 4.4,22.4 Z M14.4,32.4 C14.9,42.34 15.2,50.06 14.4,54.48 C13.6,50.06 13.9,42.34 14.4,32.4 Z M24.4,18.4 C24.9,28.34 25.2,36.06 24.4,40.48 C23.6,36.06 23.9,28.34 24.4,18.4 Z M34.4,28.4 C34.9,38.34 35.2,46.06 34.4,50.48 C33.6,46.06 33.9,38.34 34.4,28.4 Z M44.4,20.4 C44.9,30.34 45.2,38.06 44.4,42.48 C43.6,38.06 43.9,30.34 44.4,20.4 Z M53.3,34.4 C53.8,44.34 54.1,52.06 53.3,56.48 C52.5,52.06 52.8,44.34 53.3,34.4 Z M61.1,26.4 C61.6,36.34 61.9,44.06 61.1,48.48 C60.3,44.06 60.6,36.34 61.1,26.4 Z M76.7,26.4 C77.2,36.34 77.5,44.06 76.7,48.48 C75.9,44.06 76.2,36.34 76.7,26.4 Z M85.6,19.4 C86.1,29.34 86.4,37.06 85.6,41.48 C84.8,37.06 85.1,29.34 85.6,19.4 Z M95.6,30.4 C96.1,40.34 96.4,48.06 95.6,52.48 C94.8,48.06 95.1,40.34 95.6,30.4 Z",
+          "dz": 0.05
+        }
+      ]
+    },
+    "arco-augusto-fano": {
+      "note": "Arco d'Augusto, Fano",
+      "panels": [
+        {
+          "path": "M 2 100 L 2 26 L 1 26 L 1 24.5 L 0 24.5 L 0 20 L 2 20 L 2 14 L 3 14 L 3 9 L 5.5 9 L 5.5 14 L 8 14 L 9 17 L 9 20 L 63 20 L 63 16 L 65.5 15.5 L 65.5 8 L 70 8 L 70 15 L 79 15 L 79 0 L 83 0 L 83 13 L 87 14.5 L 91 17 L 92 20 L 100 20 L 100 24.5 L 99 24.5 L 99 26 L 98 26 L 98 100 Z M 33.7 96 L 66.3 96 L 66.3 68.4 A 16.3 20.38 0 0 0 33.7 68.4 Z M 10.6 96 L 21.2 96 L 21.2 80.2 A 5.3 6.63 0 0 0 10.6 80.2 Z M 78.8 96 L 89.4 96 L 89.4 80.2 A 5.3 6.63 0 0 0 78.8 80.2 Z",
+          "hinge": "parallel",
+          "w": 0.82,
+          "h": 0.328,
+          "color": "paper",
+          "ink": "M 5 27.6 L 9 27.6 L 9 31.4 L 5 31.4 Z M 10.5 27.6 L 18.5 27.6 L 18.5 31.4 L 10.5 31.4 Z M 20 27.6 L 25 27.6 L 25 31.4 L 20 31.4 Z M 26.5 27.6 L 28 27.6 L 28 31.4 L 26.5 31.4 Z M 29.5 27.6 L 39.5 27.6 L 39.5 31.4 L 29.5 31.4 Z M 41 27.6 L 50.5 27.6 L 50.5 31.4 L 41 31.4 Z M 52 27.6 L 61.5 27.6 L 61.5 31.4 L 52 31.4 Z M 63 27.6 L 67 27.6 L 67 31.4 L 63 31.4 Z M 68.5 27.6 L 73.5 27.6 L 73.5 31.4 L 68.5 31.4 Z M 75 27.6 L 84 27.6 L 84 31.4 L 75 31.4 Z M 85.5 27.6 L 95 27.6 L 95 31.4 L 85.5 31.4 Z M 4 33.4 L 96 33.4 L 96 34.6 L 4 34.6 Z M 32.7 68.4 A 17.3 21.63 0 0 1 47.4 47.02 L 47 44.32 A 19.5 24.38 0 0 0 30.5 68.4 Z M 67.3 68.4 A 17.3 21.63 0 0 0 52.6 47.02 L 53 44.32 A 19.5 24.38 0 0 1 69.5 68.4 Z M 48 47.43 L 52 47.43 L 52.8 40.53 L 47.2 40.53 Z M 30.2 69 L 33.3 69 L 33.3 71 L 30.2 71 Z M 66.7 69 L 69.8 69 L 69.8 71 L 66.7 71 Z",
+          "dx": 0.145
+        },
+        {
+          "path": "M 2 100 L 2 23 L 0 23 L 0 20 L 2 20 L 2 3 Q 2 0 5 0 L 95 0 Q 98 0 98 3 L 98 20 L 100 20 L 100 23 L 98 23 L 98 100 Z",
+          "hinge": "parallel",
+          "w": 0.32,
+          "h": 0.24,
+          "color": 2,
+          "ink": "M 6 9.5 L 94 9.5 L 94 11 L 6 11 Z M 13 63 L 24 63 L 24 47.67 A 5.5 3.67 0 0 0 13 47.67 Z M 60 63 L 71 63 L 71 47.67 A 5.5 3.67 0 0 0 60 47.67 Z M 22 83 L 41 83 L 41 97 L 22 97 Z",
+          "dx": -0.395,
+          "dz": 0.025
+        }
+      ]
+    },
+    "fano-sotterranea": {
+      "note": "Fano sotterranea",
+      "panels": [
+        {
+          "path": "M 0 100 L 100 100 L 100 0 L 0 0 Z",
+          "hinge": "parallel",
+          "w": 0.9,
+          "h": 0.135,
+          "color": 0,
+          "ink": "M 42.69 86.17 L 52.2 86.17 L 52.2 62.96 A 4.75 15.84 0 0 0 42.69 62.96 Z M 63.14 86.17 L 72.64 86.17 L 72.64 62.96 A 4.75 15.84 0 0 0 63.14 62.96 Z M 83.58 86.17 L 93.09 86.17 L 93.09 62.96 A 4.75 15.84 0 0 0 83.58 62.96 Z M 10 30 L 34 30 L 34 31.6 L 10 31.6 Z M 10 40 L 34 40 L 34 41.6 L 10 41.6 Z M 10 50 L 34 50 L 34 51.6 L 10 51.6 Z M 10 60 L 34 60 L 34 61.6 L 10 61.6 Z"
+        },
+        {
+          "path": "M 0 100 L 0 0 L 10 0 L 10 14.67 L 16 14.67 L 16 29.33 L 22 29.33 L 22 44 L 28 44 L 28 58.67 L 34 58.67 L 34 73.33 L 40 73.33 L 40 88 L 55 88 L 55 61.3 A 7.5 23 0 0 0 40 61.3 L 24 0 L 100 0 L 100 100 Z M 60 88 L 75 88 L 75 61.3 A 7.5 23 0 0 0 60 61.3 Z M 80 88 L 95 88 L 95 61.3 A 7.5 23 0 0 0 80 61.3 Z",
+          "hinge": "parallel",
+          "w": 0.92,
+          "h": 0.15,
+          "color": 2,
+          "ink": "M 1.5 3 L 8.5 3 L 8.5 5 L 1.5 5 Z M 26.5 3 L 98.5 3 L 98.5 5 L 26.5 5 Z M 46.4 37.3 L 48.6 37.3 L 49 29.3 L 46 29.3 Z M 66.4 37.3 L 68.6 37.3 L 69 29.3 L 66 29.3 Z M 86.4 37.3 L 88.6 37.3 L 89 29.3 L 86 29.3 Z",
+          "dz": 0.03
+        },
+        {
+          "path": "M 0 100 L 0 0 L 20 0 L 20 17.18 L 40 17.18 L 40 34.37 L 60 34.37 L 60 51.56 L 80 51.56 L 80 68.74 L 100 68.74 L 100 100 Z",
+          "hinge": "parallel",
+          "w": 0.276,
+          "h": 0.128,
+          "color": "paper",
+          "dx": -0.23,
+          "dz": 0.055
+        }
+      ]
+    }
+  }
 }

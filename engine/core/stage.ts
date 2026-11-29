@@ -2,6 +2,7 @@
 // call stage.invalidate() whenever something moved; animators registered with
 // stage.animate() keep the loop alive while they return true.
 import * as THREE from 'three';
+import type { Look } from '../types.ts';
 
 export type Animator = (dt: number, now: number) => boolean; // return true while still moving
 
@@ -33,34 +34,49 @@ export class Stage {
 
   readonly canvas: HTMLCanvasElement;
 
-  constructor(canvas: HTMLCanvasElement, deskColor: string) {
+  readonly look: Look | null;
+  hemi: THREE.HemisphereLight | null = null;
+  ambient: THREE.AmbientLight | null = null;
+
+  constructor(canvas: HTMLCanvasElement, deskColor: string, look: Look | null = null) {
     this.canvas = canvas;
+    this.look = look;
     this.quality = detectQuality();
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(this.quality.dpr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.0;
+    // Neutral keeps pastel hues true; ACES would grey them out.
+    this.renderer.toneMapping = look ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = look ? 1.18 : 1.0;
     this.renderer.shadowMap.enabled = this.quality.shadows;
-    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    this.renderer.shadowMap.type = look ? THREE.VSMShadowMap : THREE.PCFShadowMap;
 
-    const desk = new THREE.Color(deskColor);
-    this.scene.background = desk.clone().multiplyScalar(0.55);
-    this.scene.fog = new THREE.Fog(this.scene.background as THREE.Color, 4, 9);
-
-    // Lamp: warm key light from upper-left-front, soft shadows on a tight frustum.
-    this.lamp.position.set(-1.4, 3.2, 2.2);
+    // Key light: the low sun of a golden hour (diorama) or a desk lamp.
+    this.lamp.position.set(-1.6, 2.4, 1.9);
     this.lamp.castShadow = this.quality.shadows;
     this.lamp.shadow.mapSize.set(this.quality.shadowMap, this.quality.shadowMap);
     const sc = this.lamp.shadow.camera;
-    sc.left = -1.1; sc.right = 1.1; sc.top = 1.1; sc.bottom = -1.1; sc.near = 1; sc.far = 7;
-    this.lamp.shadow.bias = -0.0004;
-    this.lamp.shadow.normalBias = 0.015;
-    this.lamp.shadow.radius = 4;
+    sc.left = -0.9; sc.right = 0.9; sc.top = 0.9; sc.bottom = -0.9; sc.near = 1; sc.far = 6;
+    this.lamp.shadow.bias = look ? -0.0008 : -0.0004;
+    this.lamp.shadow.normalBias = look ? 0.004 : 0.015;
+    this.lamp.shadow.radius = look ? 9 : 4;
+    this.lamp.shadow.blurSamples = 16;
     this.scene.add(this.lamp, this.lamp.target);
-    this.scene.add(new THREE.HemisphereLight(0xfff6ea, 0x9a8670, 0.95));
 
-    this.scene.add(makeDesk(desk));
+    if (look) {
+      this.lamp.color.set(look.light);
+      this.lamp.intensity = 2.6;
+      this.hemi = new THREE.HemisphereLight(look.fill[0], look.fill[1], 1.1);
+      this.ambient = new THREE.AmbientLight(0xffffff, 0.55); // lifts the shade side so pastels stay clean
+      this.scene.add(this.hemi, this.ambient);
+      this.scene.background = gradientTexture(look.background[0], look.background[1]);
+    } else {
+      const desk = new THREE.Color(deskColor);
+      this.scene.background = desk.clone().multiplyScalar(0.55);
+      this.scene.fog = new THREE.Fog(this.scene.background as THREE.Color, 4, 9);
+      this.scene.add(new THREE.HemisphereLight(0xfff6ea, 0x9a8670, 0.95));
+      this.scene.add(makeDesk(desk));
+    }
 
     const ro = new ResizeObserver(() => this.resize());
     ro.observe(canvas);
@@ -110,6 +126,19 @@ export class Stage {
     if (this.animators.size) requestAnimationFrame(this.frame);
     else this.running = false;
   };
+}
+
+/** Vertical screen-space gradient used as the scene background. */
+function gradientTexture(top: string, bottom: string): THREE.Texture {
+  const c = document.createElement('canvas');
+  c.width = 2; c.height = 256;
+  const g = c.getContext('2d')!;
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, top); grad.addColorStop(1, bottom);
+  g.fillStyle = grad; g.fillRect(0, 0, 2, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 
 // A dark, softly grained desk surface (procedural, no image assets).

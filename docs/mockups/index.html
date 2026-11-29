@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Paperplane · tre direzioni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Figtree:wght@400;500;600;700&family=Gloock&family=Nunito:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #d9d4cc; font-family: Figtree, system-ui, sans-serif; padding: 36px 28px 56px; color: #222; }
+  .wall-of-phones { display: flex; gap: 36px; justify-content: center; flex-wrap: wrap; }
+  figure { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { font: 600 15px/1.3 Figtree, sans-serif; color: #3a342e; text-align: center; max-width: 360px; }
+  figcaption span { display: block; font-weight: 400; color: #4f4741; margin-top: 4px; }
+  .phone { width: 390px; height: 844px; border-radius: 54px; overflow: hidden; position: relative; box-shadow: 0 0 0 10px #111, 0 30px 70px rgb(0 0 0 / .35); }
+  .status { height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0; font: 600 15px/1 Figtree, sans-serif; }
+  .scene { position: absolute; left: 0; right: 0; top: 150px; height: 420px; }
+  .scene svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  /* ── A · Cartotecnica ─────────────────────────────── */
+  .a { background: radial-gradient(120% 70% at 30% 20%, #fbf9f5 0%, #ece7df 70%, #e3ddd3 100%); color: #26221e; }
+  .a .head { padding: 10px 26px 0; }
+  .a .kicker { font: 500 13px/1 Figtree; color: #675d53; letter-spacing: .01em; }
+  .a h1 { font: 400 40px/1.05 Newsreader, serif; letter-spacing: -.01em; margin-top: 8px; }
+  .a .meta { display: flex; gap: 10px; margin-top: 12px; align-items: center; font: 500 13px Figtree; color: #5a524a; }
+  .a .meta b { font-weight: 600; color: #26221e; }
+  .a .dots { position: absolute; top: 580px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; align-items: center; }
+  .a .dots i { width: 6px; height: 6px; border-radius: 3px; background: #cfc6ba; }
+  .a .dots i.on { width: 22px; background: #d6452f; }
+  .a .sheet { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 232px; border-radius: 30px; background: #fffdf9; box-shadow: 0 1px 0 rgb(0 0 0 / .04), 0 18px 40px rgb(70 55 40 / .14); padding: 18px 20px; }
+  .a .now { font: 600 12px Figtree; color: #b8361f; display: flex; gap: 6px; align-items: center; }
+  .a .now::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d6452f; box-shadow: 0 0 0 4px rgb(214 69 47 / .15); }
+  .a .stop { font: 400 25px/1.15 Newsreader, serif; margin-top: 6px; }
+  .a .sub { font: 400 14px/1.4 Figtree; color: #5a5149; margin-top: 4px; }
+  .a .row { display: flex; gap: 8px; margin-top: 14px; }
+  .a .btn { height: 44px; border-radius: 22px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px; font: 600 14px Figtree; border: 1px solid #e3dbd0; background: #fff; color: #26221e; }
+  .a .btn.primary { background: #26221e; color: #fffdf9; border-color: #26221e; }
+  .a .strip { display: flex; gap: 6px; margin-top: 16px; overflow: hidden; }
+  .a .chip { flex: 0 0 auto; font: 500 12px Figtree; color: #574e46; padding: 7px 10px; border-radius: 10px; background: #f4efe8; }
+  .a .chip.on { background: #26221e; color: #fff; }
+  .a .chip.done { opacity: .45; text-decoration: line-through; }
+
+  /* ── B · Libro illustrato ─────────────────────────── */
+  .b { background: #f3e2cb; color: #3d2c22; }
+  .b::before { content: ""; position: absolute; inset: 0; background: radial-gradient(60% 40% at 80% 10%, rgb(255 255 255 / .55), transparent 70%), radial-gradient(50% 35% at 10% 90%, rgb(200 100 74 / .14), transparent 70%); pointer-events: none; }
+  .b .head { padding: 6px 24px 0; position: relative; }
+  .b .kicker { font: 700 13px Nunito; color: #8f4330; }
+  .b h1 { font: 400 42px/1 Gloock, serif; margin-top: 6px; color: #3d2c22; }
+  .b .weather { position: absolute; right: 22px; top: 2px; width: 74px; height: 74px; border-radius: 50%; background: #fff6e6; display: grid; place-items: center; text-align: center; font: 800 18px/1 Nunito; color: #3d2c22; box-shadow: 0 6px 0 #e7c9a2; }
+  .b .weather small { display: block; font: 600 11px Nunito; color: #6e5442; margin-top: 3px; }
+  .b .days { position: absolute; top: 578px; left: 22px; right: 22px; display: flex; gap: 6px; }
+  .b .days span { flex: 1; text-align: center; font: 800 13px Nunito; color: #6e5442; padding: 7px 0; border-radius: 12px; background: rgb(255 255 255 / .45); }
+  .b .days span.on { background: #c8644a; color: #fff6e6; box-shadow: 0 4px 0 #9c4a35; }
+  .b .sheet { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 210px; border-radius: 26px; background: #fff8ec; padding: 18px 20px; box-shadow: 0 6px 0 #e3c39c; }
+  .b .tag { display: inline-block; font: 800 12px Nunito; color: #fff8ec; background: #3d8c95; padding: 4px 10px; border-radius: 999px; }
+  .b .stop { font: 400 26px/1.1 Gloock, serif; margin-top: 8px; }
+  .b .sub { font: 600 14px/1.4 Nunito; color: #654f40; margin-top: 4px; }
+  .b .row { display: flex; gap: 8px; margin-top: 14px; }
+  .b .btn { height: 46px; flex: 1; border-radius: 16px; display: grid; place-items: center; font: 800 15px Nunito; background: #f1dfc6; color: #3d2c22; box-shadow: 0 4px 0 #dcc1a0; }
+  .b .btn.primary { background: #3d8c95; color: #fff8ec; box-shadow: 0 4px 0 #2b6a71; }
+  .b .hint { position: absolute; top: 300px; right: 18px; font: 700 12px Nunito; color: #7a6250; background: #fff8ec; padding: 6px 10px; border-radius: 12px; transform: rotate(4deg); box-shadow: 0 3px 0 #e3c39c; }
+
+  /* ── C · Diorama contemporaneo ────────────────────── */
+  .c { background: linear-gradient(180deg, #2a2440 0%, #3b2f55 45%, #5a3f63 100%); color: #fff; font-family: Outfit, sans-serif; }
+  .c .head { padding: 8px 26px 0; }
+  .c .kicker { font: 500 13px Outfit; color: #c9b8e8; letter-spacing: .02em; }
+  .c h1 { font: 600 38px/1.05 Outfit; letter-spacing: -.02em; margin-top: 6px; }
+  .c .meta { margin-top: 10px; display: flex; gap: 8px; }
+  .c .pill { font: 500 13px Outfit; padding: 7px 12px; border-radius: 999px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .14); }
+  .c .timeline { position: absolute; top: 584px; left: 26px; right: 26px; height: 26px; }
+  .c .timeline .bar { position: absolute; top: 12px; left: 0; right: 0; height: 2px; background: rgb(255 255 255 / .18); border-radius: 1px; }
+  .c .timeline .fill { position: absolute; top: 12px; left: 0; width: 22%; height: 2px; background: linear-gradient(90deg, #ffb48a, #ff8a9a); }
+  .c .timeline i { position: absolute; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: #3b2f55; border: 2px solid rgb(255 255 255 / .5); }
+  .c .timeline i.on { background: #ffb48a; border-color: #fff; box-shadow: 0 0 0 6px rgb(255 180 138 / .25); }
+  .c .sheet { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 214px; border-radius: 30px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .16); backdrop-filter: blur(20px); padding: 20px 22px; }
+  .c .now { font: 500 13px Outfit; color: #ffb48a; }
+  .c .stop { font: 600 24px/1.15 Outfit; margin-top: 6px; letter-spacing: -.01em; }
+  .c .sub { font: 300 14px/1.45 Outfit; color: #ddd3ee; margin-top: 4px; }
+  .c .row { display: flex; gap: 8px; margin-top: 16px; }
+  .c .btn { height: 46px; padding: 0 18px; border-radius: 23px; display: inline-flex; align-items: center; font: 500 14px Outfit; background: rgb(255 255 255 / .12); color: #fff; }
+  .c .btn.primary { background: linear-gradient(90deg, #ffb48a, #ff8a9a); color: #2a2440; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wall-of-phones">
+
+  <figure>
+    <div class="phone a">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="head">
+        <p class="kicker">Sabato 5 dicembre · Giorno 2 di 5</p>
+        <h1>Centro e luci</h1>
+        <p class="meta"><b>3° / 9°</b> nuvoloso · 6 tappe · 4,6 km a piedi</p>
+      </div>
+      <div class="scene" id="sceneA"></div>
+      <div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="sheet">
+        <p class="now">Adesso · 10:00–11:30</p>
+        <p class="stop">Musei Civici di Palazzo Mosca</p>
+        <p class="sub">La Pala di Bellini, le maioliche e la Libreria di carta in corte.</p>
+        <div class="row"><span class="btn primary">Apri in Mappe</span><span class="btn">Dettagli</span><span class="btn">Piano B</span></div>
+        <div class="strip"><span class="chip done">9:00 Alberini</span><span class="chip on">10:00 Palazzo Mosca</span><span class="chip">11:40 Domus</span><span class="chip">12:30 Pranzo</span></div>
+      </div>
+    </div>
+    <figcaption>A · Cartotecnica<span>Cartoncino bianco tagliato, un solo colore per ciò che conta adesso. Silenzioso, elegante, molto “oggetto vero”.</span></figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone b">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="head">
+        <p class="kicker">Sabato 5 dicembre</p>
+        <h1>Centro<br/>e luci</h1>
+        <div class="weather">9°<small>nuvole</small></div>
+      </div>
+      <div class="scene" id="sceneB"></div>
+      <span class="hint">tira la linguetta ↓ se piove</span>
+      <div class="days"><span>Ven</span><span class="on">Sab</span><span>Dom</span><span>Lun</span><span>Mar</span></div>
+      <div class="sheet">
+        <span class="tag">Adesso · fino alle 11:30</span>
+        <p class="stop">Palazzo Mosca</p>
+        <p class="sub">Maioliche, la Pala di Bellini e una libreria di carta che piace ai bambini.</p>
+        <div class="row"><span class="btn primary">Andiamo!</span><span class="btn">Racconta</span></div>
+      </div>
+    </div>
+    <figcaption>B · Libro illustrato<span>Carta acquerellata, tetti in cotto e mare Adriatico. Caldo, giocoso, pensato anche per i bambini.</span></figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone c">
+      <div class="status"><span>9:41</span><span>●●● 5G</span></div>
+      <div class="head">
+        <p class="kicker">SAB 5 DIC — GIORNO 2</p>
+        <h1>Centro e luci</h1>
+        <div class="meta"><span class="pill">☁ 3°–9°</span><span class="pill">6 tappe</span><span class="pill">a piedi</span></div>
+      </div>
+      <div class="scene" id="sceneC"></div>
+      <div class="timeline"><div class="bar"></div><div class="fill"></div><i style="left:0%"></i><i class="on" style="left:20%"></i><i style="left:40%"></i><i style="left:58%"></i><i style="left:78%"></i><i style="left:97%"></i></div>
+      <div class="sheet">
+        <p class="now">In corso · ancora 70 min</p>
+        <p class="stop">Musei Civici di Palazzo Mosca</p>
+        <p class="sub">Pinacoteca e maioliche rinascimentali. Poi 2′ a piedi verso la Domus.</p>
+        <div class="row"><span class="btn primary">Apri in Mappe</span><span class="btn">Dettagli</span></div>
+      </div>
+    </div>
+    <figcaption>C · Diorama contemporaneo<span>Pastelli dell'ora d'oro, volumi puliti con luce e ombra vere. Atmosferico, moderno, da app di design.</span></figcaption>
+  </figure>
+
+</div>
+
+<script>
+// One scene generator, three art directions. Floor point (u across, v depth) → screen.
+const STOPS = [
+  { u: .1, v: .18, kind: 'houses', name: 'Alberini' },
+  { u: .27, v: .62, kind: 'palace', name: 'Palazzo Mosca', on: true },
+  { u: .44, v: .2, kind: 'arch', name: 'Domus' },
+  { u: .6, v: .66, kind: 'houses2', name: "C'era Una Volta" },
+  { u: .76, v: .22, kind: 'trees', name: 'Miralfiore' },
+  { u: .9, v: .64, kind: 'tower', name: 'Albero' },
+];
+const W = 390, H = 420, SPINE = 200, WL = 26, WR = 364;
+const floorPt = (u, v) => {
+  const l = WL + (0 - WL) * v, r = WR + (W - WR) * v;
+  return { x: l + (r - l) * u, y: SPINE + v * 200, s: .8 + .55 * v };
+};
+// silhouettes in a 100-wide box, base at y=0, height up (negative y)
+const SHAPES = {
+  houses: ['M0,0 V-46 L12,-60 L24,-46 V-54 H40 V-70 H54 V-50 L66,-62 L78,-50 V-58 H92 V-44 H100 V0 Z', [[6,-34,7,9],[44,-58,6,8],[44,-34,6,8],[68,-38,6,8],[86,-30,6,8]]],
+  houses2: ['M0,0 V-40 L16,-56 L32,-40 V-48 H58 V-36 L76,-52 L100,-36 V0 Z', [[10,-28,8,10],[40,-34,8,10],[72,-26,8,10]]],
+  palace: ['M4,0 V-58 H0 V-64 L50,-92 L100,-64 V-58 H96 V0 Z', [[12,-52,4,44],[28,-52,4,44],[44,-52,4,44],[56,-52,4,44],[72,-52,4,44],[88,-52,4,44]]],
+  arch: ['M0,0 V-78 H100 V0 H72 V-38 C72,-56 62,-62 50,-62 C38,-62 28,-56 28,-38 V0 Z', []],
+  trees: ['M10,0 V-18 C-6,-24 -2,-50 16,-52 C14,-74 40,-84 52,-68 C58,-92 90,-90 90,-66 C106,-62 108,-36 92,-26 C96,-12 86,-4 78,-8 V0 H58 V-12 C52,-6 42,-6 38,-12 V0 Z', []],
+  tower: ['M34,0 V-96 H28 V-104 L50,-128 L72,-104 V-96 H66 V0 Z', [[44,-86,12,12]]],
+};
+const sky = { A: '', B: '', C: '' };
+
+function scene(style) {
+  const S = style;
+  let defs = `<defs>
+    <filter id="soft${S.id}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${S.shadowBlur}"/></filter>
+    <filter id="wash${S.id}" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${S.wobble}"/></filter>
+    <filter id="paper${S.id}"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .5  0 0 0 0 .45  0 0 0 0 .4  0 0 0 ${S.grain} 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
+    <linearGradient id="wallG${S.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S.wall[0]}"/><stop offset="1" stop-color="${S.wall[1]}"/></linearGradient>
+    <linearGradient id="floorG${S.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S.floor[0]}"/><stop offset="1" stop-color="${S.floor[1]}"/></linearGradient>
+    <linearGradient id="seaG${S.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${S.sea[0]}"/><stop offset="1" stop-color="${S.sea[1]}"/></linearGradient>
+    <radialGradient id="halo${S.id}"><stop offset="0" stop-color="${S.accent}" stop-opacity=".55"/><stop offset="1" stop-color="${S.accent}" stop-opacity="0"/></radialGradient>
+  </defs>`;
+  let g = '';
+  // book shadow on the "desk"
+  g += `<ellipse cx="195" cy="408" rx="205" ry="16" fill="${S.deskShadow}" filter="url(#soft${S.id})"/>`;
+  // wall (standing page) and floor (lying page)
+  g += `<path d="M${WL},14 H${WR} V${SPINE} H${WL} Z" fill="url(#wallG${S.id})" ${S.pageFilter}/>`;
+  g += `<path d="M${WL},${SPINE} H${WR} L${W},${SPINE + 200} H0 Z" fill="url(#floorG${S.id})" ${S.pageFilter}/>`;
+  // spine crease shading
+  g += `<path d="M${WL},${SPINE - 18} H${WR} V${SPINE} H${WL} Z" fill="${S.crease}" opacity=".5"/>`;
+  g += `<path d="M${WL},${SPINE} H${WR} L${WR + 3},${SPINE + 14} H${WL - 3} Z" fill="${S.crease}" opacity=".35"/>`;
+  g += S.wallArt();
+  // backdrop layers standing just in front of the wall
+  g += S.backdrop();
+  // printed path
+  const pts = STOPS.map((s) => floorPt(s.u, s.v + .1));
+  let d = `M${floorPt(0, .45).x},${floorPt(0, .45).y}`;
+  [...pts, floorPt(1, .45)].forEach((p, i, arr) => { const q = i ? arr[i - 1] : floorPt(0, .45); const mx = (q.x + p.x) / 2; d += ` C${mx},${q.y} ${mx},${p.y} ${p.x},${p.y}`; });
+  g += `<path d="${d}" fill="none" stroke="${S.path}" stroke-width="${S.pathW}" stroke-dasharray="${S.pathDash}" stroke-linecap="round" opacity="${S.pathOp}"/>`;
+  // stops, back to front
+  [...STOPS].sort((a, b) => a.v - b.v).forEach((st) => { g += S.model(st, floorPt(st.u, st.v)); });
+  return `<svg viewBox="0 0 ${W} ${H}">${defs}${g}</svg>`;
+}
+
+const shape = (k, p, w, h) => {
+  const [d, win] = SHAPES[k];
+  return { d, win, t: `translate(${p.x - w / 2},${p.y}) scale(${w / 100},${h / 100})` };
+};
+
+// ── A · Cartotecnica: white cardstock, one accent, deep soft shadows ──
+const A = {
+  id: 'A', wall: ['#fdfcf9', '#f1ece4'], floor: ['#f3eee6', '#fbf8f3'], sea: ['#e9e4dc', '#e9e4dc'], accent: '#d6452f',
+  shadowBlur: 6, wobble: 0, grain: .06, deskShadow: 'rgb(80 60 40 / .28)', crease: '#d9d1c4', path: '#d6452f', pathW: 1.6, pathDash: '1 6', pathOp: .9, pageFilter: '',
+  wallArt() {
+    return `<text x="44" y="46" font-family="Newsreader" font-size="13" fill="#b3a99c">II</text>
+      <circle cx="318" cy="64" r="26" fill="#fff" stroke="#e5ded3"/><circle cx="318" cy="64" r="14" fill="none" stroke="#d6452f" stroke-width="1.2"/>
+      <path d="M318,64 L318,52" stroke="#26221e" stroke-width="1.4" stroke-linecap="round"/><path d="M318,64 L326,68" stroke="#26221e" stroke-width="1.4" stroke-linecap="round"/>`;
+  },
+  backdrop() {
+    const hills = 'M26,200 V150 C60,118 96,112 130,134 C160,108 200,104 236,128 C268,112 310,106 364,138 V200 Z';
+    const sea = 'M26,200 V176 Q40,168 54,176 T82,176 T110,176 T138,176 T166,176 T194,176 T222,176 T250,176 T278,176 T306,176 T334,176 T364,176 V200 Z';
+    return `<path d="${hills}" transform="translate(4,6)" fill="rgb(90 70 50 / .14)" filter="url(#softA)"/>
+      <path d="${hills}" fill="#fbfaf7" stroke="#e2dbcf" stroke-width=".8"/>
+      <path d="${sea}" transform="translate(3,5)" fill="rgb(90 70 50 / .12)" filter="url(#softA)"/>
+      <path d="${sea}" fill="#f7f4ee" stroke="#e2dbcf" stroke-width=".8"/>`;
+  },
+  model(st, p) {
+    const w = 46 * p.s, h = 46 * p.s, { d, win, t } = shape(st.kind, p, w, h);
+    const back = shape(st.kind, { x: p.x - 3 * p.s, y: p.y - 6 * p.s }, w * .92, h * 1.05);
+    let o = '';
+    if (st.on) o += `<ellipse cx="${p.x}" cy="${p.y + 3}" rx="${34 * p.s}" ry="${10 * p.s}" fill="url(#haloA)"/>`;
+    // long soft cast shadow toward bottom-right
+    o += `<path d="${d}" transform="translate(${p.x - w / 2 + 10 * p.s},${p.y + 2}) scale(${w / 100},${h / 260}) skewX(-35)" fill="rgb(70 55 40 / .22)" filter="url(#softA)"/>`;
+    o += `<path d="${back.d}" transform="${back.t}" fill="#f2eee7" stroke="#e1d9cd" stroke-width="${.8 / (w / 100)}"/>`;
+    o += `<path d="${d}" transform="${t}" fill="#fffefb" stroke="#e1d9cd" stroke-width="${.8 / (w / 100)}"/>`;
+    // cut windows reveal darker layer behind
+    win.forEach(([x, y, ww, hh]) => { o += `<rect transform="${t}" x="${x}" y="${y}" width="${ww}" height="${hh}" rx="1" fill="${st.on ? '#d6452f' : '#e7e0d5'}"/>`; });
+    o += `<text x="${p.x}" y="${p.y + 16 * p.s}" text-anchor="middle" font-family="Figtree" font-weight="${st.on ? 600 : 500}" font-size="${8.5 * p.s}" fill="${st.on ? '#d6452f' : '#8a7f74'}">${st.name}</text>`;
+    return o;
+  },
+};
+
+// ── B · Libro illustrato: watercolour washes, warm palette, wobbly hand-cut edges ──
+const B = {
+  id: 'B', wall: ['#fbf1df', '#f4dfc0'], floor: ['#f1dcbc', '#f8ead3'], sea: ['#5fa5ad', '#3d8c95'], accent: '#c8644a',
+  shadowBlur: 3.5, wobble: 3, grain: .12, deskShadow: 'rgb(120 70 40 / .3)', crease: '#d8b98f', path: '#c8644a', pathW: 3, pathDash: '0.1 9', pathOp: .85, pageFilter: 'filter="url(#paperB)"',
+  wallArt() {
+    return `<g filter="url(#washB)"><circle cx="310" cy="66" r="30" fill="#f2c25e" opacity=".9"/>
+      <path d="M270,92 c-14,0 -20,-16 -6,-22 c2,-16 26,-20 32,-6 c14,-6 28,6 20,18 c10,4 6,18 -6,16 z" fill="#fffaf0" opacity=".95"/></g>
+      <g fill="none" stroke="#e0b98a" stroke-width="1.4" filter="url(#washB)"><path d="M50,40 q10,-8 20,0 t20,0"/><path d="M120,58 q8,-6 16,0 t16,0"/></g>`;
+  },
+  backdrop() {
+    const hills = 'M26,200 V146 C56,120 90,116 122,136 C152,112 196,108 230,130 C262,116 306,108 364,140 V200 Z';
+    return `<g filter="url(#washB)"><path d="${hills}" fill="#8db07a"/><path d="M26,200 V160 C80,146 120,150 160,160 C220,148 300,150 364,162 V200 Z" fill="#6f9a62"/>
+      <path d="M26,200 V176 Q40,168 54,176 T82,176 T110,176 T138,176 T166,176 T194,176 T222,176 T250,176 T278,176 T306,176 T334,176 T364,176 V200 Z" fill="url(#seaGB)"/></g>
+      <g fill="none" stroke="#fff8ec" stroke-width="1.2" stroke-linecap="round" opacity=".8"><path d="M60,186 q6,-3 12,0"/><path d="M180,190 q6,-3 12,0"/><path d="M300,186 q6,-3 12,0"/></g>`;
+  },
+  model(st, p) {
+    const pal = { houses: ['#e7b97a', '#c8644a'], houses2: ['#f0cf98', '#b5573f'], palace: ['#f6ead2', '#c8644a'], arch: ['#d98a5f', '#a85a3f'], trees: ['#7aa36a', '#557f4a'], tower: ['#d4795a', '#9c4a35'] }[st.kind];
+    const w = 50 * p.s, h = 54 * p.s, { d, win, t } = shape(st.kind, p, w, h);
+    const back = shape(st.kind, { x: p.x + 4 * p.s, y: p.y - 5 * p.s }, w * .9, h * 1.08);
+    let o = `<ellipse cx="${p.x + 6 * p.s}" cy="${p.y + 2}" rx="${30 * p.s}" ry="${6 * p.s}" fill="rgb(120 70 40 / .25)" filter="url(#softB)"/>`;
+    if (st.on) o += `<ellipse cx="${p.x}" cy="${p.y + 4}" rx="${36 * p.s}" ry="${11 * p.s}" fill="none" stroke="#c8644a" stroke-width="2" stroke-dasharray="3 5" filter="url(#washB)"/>`;
+    o += `<g filter="url(#washB)"><path d="${back.d}" transform="${back.t}" fill="${pal[1]}" opacity=".85"/><path d="${d}" transform="${t}" fill="${pal[0]}"/></g>`;
+    o += `<path d="${d}" transform="${t}" fill="none" stroke="#5a4033" stroke-width="${1.1 / (w / 100)}" stroke-linejoin="round" filter="url(#washB)" opacity=".7"/>`;
+    win.forEach(([x, y, ww, hh]) => { o += `<rect transform="${t}" x="${x}" y="${y}" width="${ww}" height="${hh}" rx="2" fill="#5a4033" opacity=".55"/>`; });
+    o += `<text x="${p.x}" y="${p.y + 17 * p.s}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="${9 * p.s}" fill="${st.on ? '#b0573f' : '#7a6250'}">${st.name}</text>`;
+    return o;
+  },
+};
+B.model = B.model; // palette per kind
+
+// ── C · Diorama: golden-hour gradient, clean volumes with lit and shaded faces ──
+const C = {
+  id: 'C', wall: ['#ffcfae', '#c9b3e6'], floor: ['#e9d3d6', '#f6e6df'], sea: ['#9db6e8', '#7d93d6'], accent: '#ff8a9a',
+  shadowBlur: 4, wobble: 0, grain: 0, deskShadow: 'rgb(10 5 30 / .5)', crease: '#b49bc9', path: '#ffffff', pathW: 2, pathDash: '0.1 7', pathOp: .9, pageFilter: '',
+  wallArt() {
+    return `<circle cx="300" cy="90" r="34" fill="#fff1d6" opacity=".9"/><circle cx="300" cy="90" r="52" fill="#fff1d6" opacity=".18"/>
+      <g fill="#ffffff" opacity=".55"><ellipse cx="96" cy="58" rx="34" ry="7"/><ellipse cx="120" cy="50" rx="20" ry="7"/><ellipse cx="220" cy="40" rx="26" ry="5"/></g>`;
+  },
+  backdrop() {
+    return `<path d="M26,200 V150 L70,126 L104,140 L150,112 L196,138 L240,120 L292,140 L332,124 L364,136 V200 Z" fill="#b597cf"/>
+      <path d="M26,200 V164 L84,150 L130,160 L190,146 L250,160 L310,148 L364,158 V200 Z" fill="#9c80c2"/>
+      <path d="M26,200 V178 H364 V200 Z" fill="url(#seaGC)"/>
+      <path d="M40,186 H120 M200,190 H260 M300,184 H350" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>`;
+  },
+  model(st, p) {
+    const pal = { houses: ['#ffd9c2', '#e8a98f'], houses2: ['#fff0e2', '#e3b8a6'], palace: ['#ffffff', '#d9c6e6'], arch: ['#ffc2a6', '#e0907a'], trees: ['#9fd1b0', '#6fae8f'], tower: ['#ffb08f', '#d97f69'] }[st.kind];
+    const w = 48 * p.s, h = 52 * p.s, { d, win, t } = shape(st.kind, p, w, h);
+    const depth = 9 * p.s;
+    let o = `<path d="${d}" transform="translate(${p.x - w / 2 + 14 * p.s},${p.y + 1}) scale(${w / 100},${h / 300}) skewX(-50)" fill="rgb(60 30 80 / .28)" filter="url(#softC)"/>`;
+    if (st.on) o += `<ellipse cx="${p.x}" cy="${p.y + 3}" rx="${40 * p.s}" ry="${12 * p.s}" fill="url(#haloC)"/>`;
+    // extruded side face (shaded) then front face (lit)
+    o += `<path d="${d}" transform="translate(${p.x - w / 2 + depth},${p.y - depth * .55}) scale(${w / 100},${h / 100})" fill="${pal[1]}"/>`;
+    for (let k = 1; k < 6; k++) o += `<path d="${d}" transform="translate(${p.x - w / 2 + depth * k / 6},${p.y - depth * .55 * k / 6}) scale(${w / 100},${h / 100})" fill="${pal[1]}"/>`;
+    o += `<path d="${d}" transform="${t}" fill="${pal[0]}"/>`;
+    win.forEach(([x, y, ww, hh]) => { o += `<rect transform="${t}" x="${x}" y="${y}" width="${ww}" height="${hh}" rx="1.5" fill="${st.on ? '#ff8a9a' : pal[1]}"/>`; });
+    o += `<text x="${p.x}" y="${p.y + 16 * p.s}" text-anchor="middle" font-family="Outfit" font-weight="${st.on ? 600 : 500}" font-size="${8.5 * p.s}" fill="${st.on ? '#c4466b' : '#7d6a86'}">${st.name}</text>`;
+    return o;
+  },
+};
+
+document.fonts.ready.then(() => {
+  document.getElementById('sceneA').innerHTML = scene(A);
+  document.getElementById('sceneB').innerHTML = scene(B);
+  document.getElementById('sceneC').innerHTML = scene(C);
+});
+</script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 // trips/<slug>/trip.draft.json → trips/<slug>/trip.json
 // Draft = trip.json where places may carry `q` (geocode query) instead of lat/lng,
 // and stops may carry `mode` (walk|drive|transit|taxi) for the leg to the next stop.
-// Fills lat/lng (Nominatim, 1 req/s) and legToNext (OSRM demo, with a fallback estimate).
+// Fills lat/lng (Nominatim, 1 req/s), town (last part of `q`) and legToNext (OSRM demo,
+// with a fallback estimate). Everything else, `map` included, passes through unchanged.
 // Usage: npx tsx scripts/fill-geo.ts <slug>
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,7 +29,10 @@ async function geocode(q: string): Promise<[number, number]> {
 }
 
 const failed: string[] = [];
-async function fill(place: any) {
+async function fill(place: any, withTown = false) {
+  // Maps searches "name, town" to open the place itself (hours, phone). "Via Rossini 34, Pesaro"
+  // → "Pesaro"; a query without a comma names no town. An explicit draft `town` wins.
+  if (withTown && !place.town && place.q?.includes(',')) place.town = place.q.split(',').at(-1).trim();
   if (place.lat == null && place.q) {
     try { [place.lat, place.lng] = await geocode(place.q); } catch { failed.push(place.q); return; }
   }
@@ -68,7 +72,7 @@ const travel: Record<string, string> = { walk: 'walking', drive: 'driving', taxi
 
 await fill(draft.base);
 for (const day of draft.days) {
-  for (const s of day.stops) { await fill(s); if (s.planB) await fill(s.planB); }
+  for (const s of day.stops) { await fill(s, true); if (s.planB) await fill(s.planB, true); }
 }
 writeFileSync(cachePath, JSON.stringify(cache, null, 2));
 if (failed.length) {

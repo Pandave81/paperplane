@@ -2,7 +2,7 @@
 // up (or tap it) to take it out; the overlay then shows it full size.
 import * as THREE from 'three';
 import type { Stop, Theme, Trip } from '../types.ts';
-import { drawCard, drawPocket } from '../book/art.ts';
+import { drawCard, drawDioramaCard, drawDioramaPocket, drawPocket } from '../book/art.ts';
 import { S } from '../book/layout.ts';
 import { canvasTexture, paperMaterial } from '../materials/paper.ts';
 import { Spring, reducedMotion } from '../core/spring.ts';
@@ -24,14 +24,15 @@ export class PocketSpread implements SpreadRig {
   private tex: THREE.Texture[] = [];
 
   constructor(trip: Trip, t: Theme, poke: () => void, onCard: (stop: Stop) => void) {
-    const ptex = canvasTexture(drawPocket(t, PW, PH)); this.tex.push(ptex);
+    const ptex = canvasTexture(t.look ? drawDioramaPocket(PW, PH) : drawPocket(t, PW, PH)); this.tex.push(ptex);
     this.pocket = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH).translate(0, PH / 2, 0), paperMaterial({ map: ptex, grain: t.paper.grain }));
     this.pocket.castShadow = true;
     this.group.add(this.pocket);
     const list = bookings(trip);
     const n = list.length;
     list.forEach(({ day, stop }, i) => {
-      const ctex = canvasTexture(drawCard({ title: stop.name, when: `${fmtDayLong(day.date, trip.timezone)}, ${stop.time.start}`, notes: stop.booking?.notes ?? '' }, t)); this.tex.push(ctex);
+      const lines = { title: stop.name, when: `${fmtDayLong(day.date, trip.timezone)}, ${stop.time.start}`, notes: stop.booking?.notes ?? '' };
+      const ctex = canvasTexture(t.look ? drawDioramaCard(lines, t) : drawCard(lines, t)); this.tex.push(ctex);
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH).translate(0, CH / 2, 0), paperMaterial({ map: ctex, grain: t.paper.grain }));
       mesh.castShadow = true;
       const x = n === 1 ? 0 : -PW / 2 + CW / 2 + 0.02 + ((PW - CW - 0.04) * i) / (n - 1);

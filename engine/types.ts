@@ -1,9 +1,22 @@
 // Shapes of trips/<slug>/trip.json and theme.json (see schema/*.schema.json).
 export type ArchetypeId =
   | 'tower' | 'dome' | 'bridge' | 'arch' | 'castle' | 'lighthouse' | 'ferris-wheel'
-  | 'colonnade' | 'house-row' | 'tree-cluster' | 'sea-waves' | 'mountain' | 'generic-building';
+  | 'colonnade' | 'house-row' | 'tree-cluster' | 'sea-waves' | 'mountain' | 'generic-building'
+  | 'cafe' | 'restaurant';
 
 export interface Place { name: string; lat: number; lng: number }
+
+export interface TripPanel {
+  path: string;
+  ink?: string;
+  hinge: 'parallel' | 'layer';
+  w: number;
+  h: number;
+  dx?: number;
+  dz?: number;
+  color: 0 | 1 | 2 | 'accent' | 'paper' | 'ink';
+  hex?: string;
+}
 
 export interface Leg {
   mode: 'walk' | 'transit' | 'drive' | 'taxi';
@@ -15,14 +28,19 @@ export interface Leg {
 
 export interface Stop extends Place {
   id: string;
-  archetype: ArchetypeId;
+  /** a built-in ArchetypeId or a key of trip.archetypes */
+  archetype: string;
   time: { start: string; end: string };
   indoor: boolean;
   summary: string;
   details?: string;
   booking?: { required: boolean; url?: string; notes?: string };
   tags?: string[];
-  planB?: Place & { archetype: ArchetypeId; summary: string };
+  /** Town for map searches ("name, town"), so Maps opens the place itself. */
+  town?: string;
+  /** exact Google Maps place query (e.g. "Rocca di Gradara"); else the coordinates are used */
+  maps?: string;
+  planB?: Place & { archetype: string; summary: string; town?: string; maps?: string };
   legToNext?: Leg;
 }
 
@@ -31,6 +49,8 @@ export interface Day {
   date: string;
   title: string;
   mood?: 'lento' | 'intenso';
+  /** backdrop for this day when it differs from the trip's (e.g. an inland day on a coast trip) */
+  terrain?: Theme['terrain'];
   tips?: string[];
   stops: Stop[];
 }
@@ -45,6 +65,10 @@ export interface Trip {
   travellers?: string[];
   base: Place;
   days: Day[];
+  /** Landmark silhouettes made for this trip (same format as the built-in archetypes). */
+  archetypes?: Record<string, { panels: TripPanel[]; note?: string }>;
+  /** Endpaper map extras: coastline as [lat, lng] points (sea drawn on the side away from the base) and town labels. */
+  map?: { coast?: [number, number][]; labels?: Place[] };
   memories?: unknown[];
   generatedAt?: string;
 }
@@ -57,4 +81,29 @@ export interface Theme {
   terrain: 'flat' | 'hills' | 'coast' | 'coast-hills' | 'mountains' | 'lagoon';
   ornament: 'none' | 'maiolica' | 'azulejo' | 'waves' | 'stripes';
   cover: { material: 'cloth' | 'board' | 'kraft'; emboss: boolean; image?: string | null };
+  look?: Look;
+}
+
+/** Diorama look: painted sky and ground, extruded pastel volumes, golden-hour light. */
+export interface Look {
+  background: [string, string];
+  sky: [string, string];
+  sun: string;
+  ground: [string, string];
+  hills: [string, string];
+  sea: string;
+  light: string;
+  fill: [string, string];
+  /** Optional palettes by time of day; the scene blends between them. Missing → the base look all day. */
+  moments?: Record<'morning' | 'noon' | 'golden' | 'night', Moment>;
+}
+
+export interface Moment {
+  sky: [string, string];
+  sun: string;
+  ground: [string, string];
+  hills: [string, string];
+  sea: string;
+  light: string;
+  fill: [string, string];
 }

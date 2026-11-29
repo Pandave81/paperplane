@@ -3,17 +3,22 @@ import * as THREE from 'three';
 import { Stage } from './core/stage.ts';
 import { Book, type ArtProvider, type Hit, type SpreadFactory } from './book/Book.ts';
 import * as art from './book/art.ts';
-import { E, PX, K } from './book/layout.ts';
+import { E, PX, K, spreadKind } from './book/layout.ts';
 import { fmtDayLong, nextStop, todayDay, toMin, tripMode, zoned } from './core/time.ts';
 import { store } from './core/store.ts';
+import { TimeOfDay } from './core/tod.ts';
+import { reducedMotion } from './core/spring.ts';
 import { DaySpread, type Interactive } from './mechanics/day.ts';
 import { PocketSpread } from './mechanics/pocket.ts';
 import { DetailView } from './ui/detail.ts';
 import { Overlay } from './ui/overlay.ts';
+import { DayUI } from './ui/dayui.ts';
 import { buildMirror } from './a11y/mirror.ts';
 import { cachedWeather, loadWeather, rainDuring, skyOf, type Weather } from './services/weather.ts';
+import { sound } from './services/sound.ts';
+import { registerArchetypes } from './popups/archetypes.ts';
 import type { StopRig } from './popups/rig.ts';
-import type { Theme, Trip } from './types.ts';
+import type { Stop, Theme, Trip } from './types.ts';
 
 // Trips are bundled at build time: one build serves every trip, and the
 // service worker precaches them for offline use.
@@ -37,30 +42,51 @@ async function boot() {
     themeFiles[`../trips/${slug}/theme.json`](),
   ]);
   document.title = `${trip.title} · Paperplane`;
-  document.documentElement.style.setProperty('--paper', theme.palette.paper);
-  document.documentElement.style.setProperty('--ink', theme.palette.ink);
-  document.documentElement.style.setProperty('--accent', theme.palette.accent);
-  await art.loadFonts(theme);
+  registerArchetypes(trip.archetypes);
+  store.loadPlanB(trip.slug);
+  const root = document.documentElement.style;
+  root.setProperty('--paper', theme.palette.paper);
+  root.setProperty('--ink', theme.palette.ink);
+  root.setProperty('--accent', theme.palette.accent);
+  // never waits more than ~2 s: on a stalled connection the book opens with fallback fonts
+  const { late: fontsLate } = await art.loadFonts(theme);
 
   const now = zoned(trip.timezone);
   const mode = tripMode(trip, now.date);
   const today = todayDay(trip, now.date);
   let weather: Weather | null = cachedWeather(trip);
+  const weatherFor = (date: string) => weather?.days[date];
 
   const mirrorEl = document.getElementById('mirror')!;
-  const overlay = new Overlay(document.getElementById('ui')!);
+  const uiEl = document.getElementById('ui')!;
+  const overlay = new Overlay(uiEl);
 
   if (!webgl2()) { // flat fallback: the mirror becomes the book
     document.body.classList.add('flat');
-    buildMirror(mirrorEl, trip, { focusDay() {}, focusStop() {}, openStop() {}, togglePlanB() {}, blur() {} });
+    buildMirror(mirrorEl, trip, { focusDay() {}, openDay() {}, focusStop() {}, openStop() {}, togglePlanB() {}, blur() {} });
     return;
   }
 
-  const stage = new Stage(document.getElementById('stage') as HTMLCanvasElement, '#3a2c22');
+  const look = theme.look ?? null;
+  if (look) document.body.classList.add('diorama');
+  const stage = new Stage(document.getElementById('stage') as HTMLCanvasElement, '#3a2c22', look);
+  const tod = look?.moments ? new TimeOfDay(look) : null;
   let mapHits: art.MapHit[] = [];
-  const weatherFor = (date: string) => weather?.days[date];
 
-  const provider: ArtProvider = {
+  // ── printed faces ────────────────────────────────────────────────
+  const provider: ArtProvider = look ? {
+    cover: () => art.drawDioramaCover(trip, theme),
+    cloth: () => art.drawDioramaBack(theme),
+    floor: (_s, k) =>
+      k.kind === 'endpaper' ? art.drawDioramaGround(theme, [])
+        : k.kind === 'day' ? (tod ? art.drawGroundBase() : art.drawGroundFloor(k.day, theme))
+          : art.drawDioramaGround(theme, ['Buon viaggio', trip.subtitle ?? '']),
+    wall: (_s, k) => {
+      if (k.kind === 'endpaper') { const r = art.drawDioramaMap(trip, theme); mapHits = r.hits; return r.canvas; }
+      if (k.kind === 'day') return art.drawSkyWall(theme);
+      return art.drawSkyWall(theme);
+    },
+  } : {
     cover: () => art.drawCover(trip, theme),
     cloth: () => art.drawCloth(theme),
     floor: (_s, k) =>
@@ -77,22 +103,30 @@ async function boot() {
     },
   };
 
-  let book: Book;
+  // ── spread rigs ──────────────────────────────────────────────────
+  let book!: Book;
+  let dui: DayUI | null = null;
   const detail = new DetailView(stage, trip, theme);
   let pocket: PocketSpread | null = null;
 
-  const factory: SpreadFactory = (_s, k) => {
+  const factory: SpreadFactory = (s, k) => {
     if (k.kind === 'day') {
-      return new DaySpread(k.day, k.index, {
+      const ds = new DaySpread(k.day, k.index, {
         theme, camera: stage.camera, canvas: stage.canvas,
         rainAt: (stop) => rainDuring(weather, k.day.date, stop),
         sky: skyOf(weatherFor(k.day.date)),
         poke: () => book.poke(),
-        onStopTap: (rig) => openDetail(rig, k.day.date),
+        // only the spread in front reacts: neighbours stay mounted (hidden) for smooth turns
+        onStopTap: (rig) => { if (book.spread !== s) return; if (dui) selectStop(rig.stop); else openDetail(rig, k.day.date); },
+        tod: tod ?? undefined,
+        floorMat: () => book.leaves[s]?.backMat ?? null,
       });
+      for (const r of ds.popups.rigs) if (store.planB.has(r.stop.id)) r.swap.snap(1); // remembered plan B
+      return ds;
     }
     if (k.kind === 'pocket') {
       pocket = new PocketSpread(trip, theme, () => book.poke(), (stop) => {
+        if (dui) { dui.showPocket(stop.id); return; }
         const day = trip.days.find((d) => d.stops.includes(stop))!;
         overlay.showBooking(trip, stop, fmtDayLong(day.date, trip.timezone));
       });
@@ -103,7 +137,9 @@ async function boot() {
 
   book = new Book(stage, trip, theme, provider, factory);
   Object.assign(window as object, { book, store }); // dev handles
+  if (fontsLate) art.fontsReady.then(() => { book.refreshAll(); book.redrawCover(); }); // redraw the printed faces once the real fonts arrive
 
+  // ── print look: 3D detail card ───────────────────────────────────
   function openDetail(rig: StopRig, date: string) {
     if (detail.isOpen) return;
     detail.open(rig, date);
@@ -115,25 +151,129 @@ async function boot() {
 
   book.onTap = (hit: Hit | null, i) => {
     if (detail.isOpen) return closeDetail();
+    if (book.spread < 0) return book.goTo(0); // a tap on the closed cover opens it
     const h = hit as unknown as Interactive | null;
     if (h?.tap) return h.tap();
-    // endpaper day chips
+    // endpaper map: numbered pins / day chips
     if (hit?.type === 'page' && i?.uv) {
       const face = book.faceOf(i);
       if (face?.spread === 0 && face.face === 'wall') {
         const x = i.uv.x * PX, y = (1 - i.uv.y) * E * K;
         const chip = mapHits.find((m) => x >= m.x && x <= m.x + m.w && y >= m.y && y <= m.y + m.h);
-        if (chip) { navigator.vibrate?.(8); book.goTo(chip.dayIndex + 1, true); }
+        if (chip) { navigator.vibrate?.(8); goDay(chip.dayIndex); }
       }
     }
   };
-  book.onDragStart = (hit, i) => {
-    if (detail.isOpen) return null;
-    return (hit as unknown as Interactive).drag?.(i) ?? null;
+  book.onDragStart = (hit, i) => (detail.isOpen ? null : (hit as unknown as Interactive).drag?.(i) ?? null);
+
+  // ── time of day (diorama) ────────────────────────────────────────
+  let todRunning = false;
+  const applyTod = () => {
+    if (!tod) return;
+    const s = tod.state;
+    stage.lamp.position.copy(s.lightPos); stage.lamp.color.copy(s.light); stage.lamp.intensity = s.lightIntensity;
+    if (stage.hemi) { stage.hemi.color.copy(s.fillSky); stage.hemi.groundColor.copy(s.fillGround); stage.hemi.intensity = s.hemi; }
+    if (stage.ambient) stage.ambient.intensity = s.ambient;
+  };
+  const runTod = () => {
+    if (!tod || todRunning) return;
+    todRunning = true;
+    stage.animate((dt) => {
+      const moving = tod.step(dt);
+      applyTod();
+      book.poke();
+      if (!moving) todRunning = false;
+      return moving;
+    });
+  };
+  const timeFor = (stop: Stop) => {
+    const day = trip.days.find((d) => d.stops.includes(stop));
+    const n = zoned(trip.timezone);
+    if (day && n.date === day.date && n.minutes >= toMin(stop.time.start) && n.minutes < toMin(stop.time.end)) return n.minutes;
+    return toMin(stop.time.start) + 20;
+  };
+  const lightFor = (stop: Stop | null) => { if (tod && stop) { tod.target(timeFor(stop)); runTod(); } };
+
+  // ── navigation & selection ───────────────────────────────────────
+  const rigOfStop = (stop: Stop) => {
+    const di = trip.days.findIndex((d) => d.stops.includes(stop));
+    return (book.rigOf(di + 1) as DaySpread | null)?.popups.rigs.find((r) => r.stop.id === stop.id) ?? null;
+  };
+  /** -1 → endpaper map, 0..D-1 → day, D → pocket */
+  function goDay(i: number) { book.goTo(THREE.MathUtils.clamp(i + 1, 0, trip.days.length + 1), true); }
+  function goToday() {
+    if (detail.isOpen) closeDetail();
+    const n = zoned(trip.timezone);
+    const td = todayDay(trip, n.date);
+    store.manualTime = false;
+    store.selectedStopId = td ? nextStop(td.day, n.minutes)?.id ?? null : null;
+    const target = td ? td.index + 1 : 0;
+    if (td) { store.setMinutes(n.minutes); refreshTravel(); }
+    // already there: re-select the current stop and reset the light instead of doing nothing
+    if (book.heading === target) syncUI(target); else goDay(target - 1);
+  }
+  function togglePlanB(stop: Stop): boolean {
+    const on = !store.planB.has(stop.id);
+    store.setPlanB(stop.id, on);
+    const r = rigOfStop(stop);
+    if (r) r.swap.target = on ? 1 : 0;
+    navigator.vibrate?.(8); sound.tick();
+    book.poke();
+    return on;
+  }
+  function selectStop(stop: Stop) {
+    lightFor(stop);
+    store.selectedStopId = stop.id;
+    dui?.select(stop);
+    navigator.vibrate?.(6);
+    sound.tick();
+    store.emit();
+    book.poke();
+  }
+
+  if (look) {
+    dui = new DayUI(uiEl, trip, {
+      openBook: () => book.goTo(0),
+      goDay, goToday, select: selectStop,
+      stepDay: (delta) => goDay(book.heading + delta - 1),
+      openStop: (stop) => {
+        const di = trip.days.findIndex((d) => d.stops.includes(stop));
+        store.selectedStopId = stop.id;
+        if (book.heading === di + 1) syncUI(di + 1); else goDay(di);
+      },
+      isPlanB: (stop) => store.planB.has(stop.id),
+      togglePlanB: (stop) => togglePlanB(stop),
+      weatherAgeH: () => (weather ? (Date.now() - weather.fetchedAt) / 3600_000 : null),
+      rainAt: (stop) => { const d = trip.days.find((x) => x.stops.includes(stop)); return d ? rainDuring(weather, d.date, stop) : null; },
+      weatherFor,
+      toggleSound: () => sound.toggle(),
+      soundOn: () => sound.enabled,
+    });
+    dui.onLayout = () => { book.insets = dui!.insets(); book.poke(); };
+    book.insetsClosed = { top: 40, bottom: 130, right: 0 }; // same as DayUI's cover insets
+  }
+
+  const syncUI = (s: number) => {
+    if (!dui) return;
+    const k = s < 0 ? null : spreadKind(trip, s);
+    if (!k) dui.showCover();
+    else if (k.kind === 'endpaper') dui.showMap();
+    else if (k.kind === 'pocket') dui.showPocket();
+    else {
+      const sel = k.day.stops.find((x) => x.id === store.selectedStopId) ?? null;
+      dui.showDay(k.day, k.index, sel); // null → the panel picks the current (or first) stop
+      store.selectedStopId = dui.current?.id ?? null;
+      lightFor(dui.current);
+      store.emit();
+    }
+    book.insets = dui.insets();
+    book.poke();
   };
 
-  // lamp follows the dial: sunrise on the left, sunset on the right
+  // ── print look lamp (follows the volvella) ───────────────────────
   const placeLamp = () => {
+    if (tod) return;
+    if (look) { stage.lamp.position.set(-1.7, 1.9, 1.6); stage.invalidate(); return; }
     const h = store.minutes / 60;
     const day = THREE.MathUtils.clamp((h - 7) / 10, 0, 1);
     const ang = Math.PI * (0.12 + 0.76 * day);
@@ -145,13 +285,14 @@ async function boot() {
   };
   store.on(placeLamp);
 
-  // ── modes ────────────────────────────────────────────────────────
-  const refreshTravel = () => {
+  // ── travel mode ──────────────────────────────────────────────────
+  function refreshTravel() {
     const n = zoned(trip.timezone);
     const td = todayDay(trip, n.date);
     if (!td) { overlay.setBanner(null); store.nextStopId = null; return; }
     const next = nextStop(td.day, n.minutes);
     store.nextStopId = next?.id ?? null;
+    if (dui) { dui.refreshStatus(); store.emit(); return; } // only the time lines change, no re-render
     if (!next) { overlay.setBanner('Giornata finita: buona serata'); return; }
     const startsIn = toMin(next.time.start) - n.minutes;
     const prev = td.day.stops[td.day.stops.indexOf(next) - 1];
@@ -159,45 +300,82 @@ async function boot() {
     const when = startsIn > 0 ? `tra ${startsIn >= 60 ? `${Math.floor(startsIn / 60)} h ${startsIn % 60}′` : `${startsIn}′`}` : 'adesso';
     overlay.setBanner(`Prossima tappa: ${next.name}, ${when}${leg ? `. ${leg.minutes}′ ${leg.mode === 'walk' ? 'a piedi' : leg.mode === 'drive' ? 'in auto' : 'coi mezzi'}` : ''}`);
     store.emit();
-  };
+  }
 
+  overlay.onRibbon = goToday;
   if (mode === 'travel' && today) {
     store.setMinutes(now.minutes);
     refreshTravel();
     setInterval(refreshTravel, 60_000);
     overlay.setRibbonLabel('Oggi', 'Vai a oggi e alla prossima tappa');
-    book.setP(0);
-    setTimeout(() => book.goTo(today.index + 1, true), 350);
+    // open straight on today with the next stop selected (no fly-through the cover and earlier days)
+    store.selectedStopId = nextStop(today.day, now.minutes)?.id ?? null;
+    book.setP(today.index + 2);
   } else {
-    overlay.setRibbonLabel(mode === 'plan' ? 'Mappa' : 'Mappa', 'Vai alla mappa del viaggio');
+    overlay.setRibbonLabel('Mappa', 'Vai alla mappa del viaggio');
     overlay.setHint('Trascina la copertina verso il basso per aprire');
   }
   placeLamp();
-  overlay.onRibbon = () => {
-    if (detail.isOpen) closeDetail();
-    const td = todayDay(trip, zoned(trip.timezone).date);
-    store.manualTime = false;
-    if (td) { store.setMinutes(zoned(trip.timezone).minutes); refreshTravel(); book.goTo(td.index + 1, true); }
-    else book.goTo(0, true);
-  };
+
   book.onSpreadChange = (s) => {
     if (s >= 0) overlay.setHint(null);
     if (detail.isOpen) closeDetail();
+    sound.page();
+    // a fast flip passes through other spreads: only the destination updates the UI, otherwise the
+    // in-between days would overwrite the stop the user asked for (e.g. "Vai alla tappa")
+    if (s !== book.heading) return;
+    syncUI(s);
   };
+  syncUI(book.spread);
+  if (tod) { applyTod(); runTod(); }
+
+  // ── parallax: pointer on desktop, device tilt on phones ──────────
+  if (!reducedMotion()) {
+    const target = new THREE.Vector2();
+    let drifting = false;
+    const drift = () => {
+      if (drifting) return;
+      drifting = true;
+      stage.animate(() => {
+        book.parallax.lerp(target, 0.08);
+        book.poke();
+        const moving = book.parallax.distanceTo(target) > 0.002;
+        if (!moving) drifting = false;
+        return moving;
+      });
+    };
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || e.buttons) return;
+      target.set((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1));
+      drift();
+    });
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null || e.beta == null) return;
+      target.set(THREE.MathUtils.clamp(e.gamma / 25, -1, 1), THREE.MathUtils.clamp((e.beta - 45) / 30, -1, 1));
+      drift();
+    };
+    // iOS asks permission, and only inside a user gesture: ask on the first tap
+    const DOE = (window as unknown as { DeviceOrientationEvent?: { requestPermission?: () => Promise<string> } }).DeviceOrientationEvent;
+    if (DOE?.requestPermission) {
+      addEventListener('pointerup', () => { DOE.requestPermission!().then((r) => { if (r === 'granted') addEventListener('deviceorientation', onTilt); }).catch(() => {}); }, { once: true });
+    } else addEventListener('deviceorientation', onTilt);
+  }
 
   // ── accessibility mirror ─────────────────────────────────────────
-  const rigFor = (dayIndex: number, stopId: string) => (book.rigOf(dayIndex + 1) as DaySpread | null)?.popups.rigs.find((r) => r.stop.id === stopId) ?? null;
   buildMirror(mirrorEl, trip, {
-    focusDay: (d) => book.goTo(d + 1),
-    focusStop: (d, stop) => { store.focusStopId = stop.id; if (book.spread !== d + 1) book.goTo(d + 1); store.emit(); },
+    // with the diorama UI, focus only highlights: pages turn on Enter/click, never on Tab
+    focusDay: (d) => { if (!dui) book.goTo(d + 1); },
+    openDay: (d) => goDay(d),
+    isPlanB: (stop) => store.planB.has(stop.id),
+    focusStop: (d, stop) => { store.focusStopId = stop.id; if (!dui && book.spread !== d + 1) book.goTo(d + 1); store.emit(); },
     openStop: (d, stop) => {
       book.goTo(d + 1);
-      setTimeout(() => { const r = rigFor(d, stop.id); if (r) openDetail(r, trip.days[d].date); }, reducedMotionDelay());
+      setTimeout(() => {
+        if (dui) { selectStop(stop); return; }
+        const r = rigOfStop(stop); if (r) openDetail(r, trip.days[d].date);
+      }, reducedMotion() ? 50 : 700);
     },
-    togglePlanB: (d, stop) => {
-      const r = rigFor(d, stop.id);
-      if (r) { r.swap.target = r.swap.target > 0.5 ? 0 : 1; book.poke(); }
-    },
+    togglePlanB: (_d, stop) => { togglePlanB(stop); dui?.refreshPanel(); },
     blur: () => { store.focusStopId = null; store.emit(); },
   });
 
@@ -206,12 +384,11 @@ async function boot() {
     if (!w || w === weather) return;
     weather = w;
     book.refreshAll();
+    syncUI(book.spread);
   });
 
   stage.invalidate();
 }
-
-const reducedMotionDelay = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 50 : 700);
 
 function showLibrary(slugs: string[]) {
   const ui = document.getElementById('ui')!;
