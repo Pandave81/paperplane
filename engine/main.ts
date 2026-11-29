@@ -12,7 +12,7 @@ import { DaySpread, type Interactive } from './mechanics/day.ts';
 import { PocketSpread } from './mechanics/pocket.ts';
 import { DetailView } from './ui/detail.ts';
 import { Overlay } from './ui/overlay.ts';
-import { DayUI } from './ui/dayui.ts';
+import { DayUI, DOUBLE_TAP_MS } from './ui/dayui.ts';
 import { buildMirror } from './a11y/mirror.ts';
 import { cachedWeather, loadWeather, rainDuring, skyOf, type Weather } from './services/weather.ts';
 import { sound } from './services/sound.ts';
@@ -108,6 +108,7 @@ async function boot() {
   let dui: DayUI | null = null;
   const detail = new DetailView(stage, trip, theme);
   let pocket: PocketSpread | null = null;
+  let lastStopTap = { id: '', t: 0 };
 
   const factory: SpreadFactory = (s, k) => {
     if (k.kind === 'day') {
@@ -117,7 +118,14 @@ async function boot() {
         sky: skyOf(weatherFor(k.day.date)),
         poke: () => book.poke(),
         // only the spread in front reacts: neighbours stay mounted (hidden) for smooth turns
-        onStopTap: (rig) => { if (book.spread !== s) return; if (dui) selectStop(rig.stop); else openDetail(rig, k.day.date); },
+        onStopTap: (rig) => {
+          if (book.spread !== s) return;
+          if (!dui) { openDetail(rig, k.day.date); return; }
+          // a double tap on a model with a plan B swaps it; a single tap selects it
+          const t = performance.now(), dbl = lastStopTap.id === rig.stop.id && t - lastStopTap.t < DOUBLE_TAP_MS;
+          lastStopTap = dbl ? { id: '', t: 0 } : { id: rig.stop.id, t };
+          if (dbl && rig.stop.planB) dui.flipPlanB(rig.stop); else selectStop(rig.stop);
+        },
         tod: tod ?? undefined,
         floorMat: () => book.leaves[s]?.backMat ?? null,
       });
@@ -151,6 +159,7 @@ async function boot() {
 
   book.onTap = (hit: Hit | null, i) => {
     if (detail.isOpen) return closeDetail();
+    if (dui?.justClosed) return; // the second tap of a double tap that just closed a sheet
     if (book.spread < 0) return book.goTo(0); // a tap on the closed cover opens it
     const h = hit as unknown as Interactive | null;
     if (h?.tap) return h.tap();
@@ -215,6 +224,8 @@ async function boot() {
   function togglePlanB(stop: Stop): boolean {
     const on = !store.planB.has(stop.id);
     store.setPlanB(stop.id, on);
+    const di = trip.days.findIndex((d) => d.stops.includes(stop)), sj = di >= 0 ? trip.days[di].stops.indexOf(stop) : -1;
+    mirrorEl.querySelector(`[data-day="${di}"][data-planb="${sj}"]`)?.setAttribute('aria-pressed', String(on));
     const r = rigOfStop(stop);
     if (r) r.swap.target = on ? 1 : 0;
     navigator.vibrate?.(8); sound.tick();
@@ -250,6 +261,7 @@ async function boot() {
       soundOn: () => sound.enabled,
     });
     dui.onLayout = () => { book.insets = dui!.insets(); book.poke(); };
+    dui.onPocketClose = () => { pocket?.reset(); book.poke(); };
     book.insetsClosed = { top: 40, bottom: 130, right: 0 }; // same as DayUI's cover insets
   }
 

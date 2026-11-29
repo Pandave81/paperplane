@@ -166,8 +166,13 @@ body.diorama .ribbon, body.diorama .banner, body.diorama .hint { display: none; 
   transform: translate(-50%, -25%) rotate(45deg); transition: transform 200ms ease; }
 .dui-toggle[aria-expanded="true"] .dui-caret::before { transform: translate(-50%, -75%) rotate(225deg); }
 .dui-toggle:focus-visible { outline: none; }
+.dui-toggle, .dui-dot { touch-action: manipulation; } /* no double-tap zoom: a double tap swaps to the plan B */
+.dui-panel.flip { animation: dui-flip 520ms ease; }
+.dui.phone[data-mode="day"] .dui-panel.open.flip { animation: dui-sheet 420ms cubic-bezier(.2,.8,.2,1), dui-flip 520ms ease; }
+.dui-dot.has-b.b-on::before { background: #ffc2a1; } /* the B badge lights up while the plan B is on */
+@keyframes dui-flip { 35% { box-shadow: 0 0 0 3px #bcd2ff; } }
 .dui-panel:has(.dui-toggle:focus-visible) { box-shadow: 0 0 0 3px #ffc2a1; }
-.dui[data-mode="day"] .dui-panel.bar { padding: 0; }
+.dui[data-mode="day"] .dui-panel.bar, .dui[data-mode="pocket"] .dui-panel.bar { padding: 0; }
 .dui-panel.bar .dui-toggle { padding: 12px 14px 12px 18px; min-height: 66px; }
 .dui-panel.bar .dui-stop { margin-top: 3px; font-size: 20px; }
 .dui-short.late { display: inline-block; font: 600 11.5px/1 var(--font-body); padding: 3px 6px; vertical-align: 1px; border-radius: 6px; background: #ff8a9a; color: #2a2440; }
@@ -198,7 +203,10 @@ body.diorama .ribbon, body.diorama .banner, body.diorama .hint { display: none; 
 .dui.phone[data-mode="endpaper"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 200ms ease;
   background: linear-gradient(rgb(28 22 46 / 0), rgb(28 22 46 / .62) 34%); }
 .dui.phone[data-mode="endpaper"]:has(> .dui-panel.open)::before { opacity: 1; }
-.dui.phone[data-mode="pocket"] .dui-panel.open { background: rgb(46 38 70 / .92); }
+.dui.phone[data-mode="pocket"] .dui-panel.open { background: rgb(46 38 70 / .92); scroll-padding-top: var(--bar-h, 68px); animation: dui-sheet 420ms cubic-bezier(.2,.8,.2,1); }
+.dui.phone[data-mode="pocket"]::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 200ms ease;
+  background: linear-gradient(rgb(28 22 46 / 0), rgb(28 22 46 / .62) 34%); }
+.dui.phone[data-mode="pocket"]:has(> .dui-panel.open)::before { opacity: 1; }
 .dui-maphead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
 .dui-maphead .dui-now { flex: 1 1 auto; min-width: 0; white-space: normal; line-height: 1.2; }
 .dui-listbtn { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 6px 0 12px; border-radius: 18px; border: 0; cursor: pointer;
@@ -249,6 +257,10 @@ body.diorama .ribbon, body.diorama .banner, body.diorama .hint { display: none; 
 .dui-booking small { display: block; margin-top: 2px; font: 400 13px var(--font-body); color: #ffc2a1; }
 .dui-booking p { margin: 8px 0 0; font: 300 14px/1.45 var(--font-body); color: #e6ddf3; }
 .dui-booking .dui-row { margin-top: 10px; flex-wrap: wrap; }
+.dui-booking.past { opacity: .55; }
+.dui-tag-past { background: rgb(255 255 255 / .7); }
+/* the bookings list open on a phone: the lone ‹ would float over the dimmed book */
+.dui.phone[data-mode="pocket"]:has(> .dui-panel.open) .dui-tl { visibility: hidden; }
 /* the map page: tighter day rows, so the bookings row fits without scrolling */
 .dui[data-mode="endpaper"] .dui-list { gap: 4px; }
 .dui[data-mode="endpaper"] .dui-row-btn { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
@@ -311,8 +323,9 @@ body.diorama .ribbon, body.diorama .banner, body.diorama .hint { display: none; 
 
 @media (prefers-reduced-motion: reduce) {
   .dui-panel, .dui-fill, .dui-dot::after, .dui-tl, .dui-btn, .dui-row-btn, .dui-caret::before, .dui-daychip, .dui.phone[data-mode="day"]::before { transition: none; }
-  .dui.phone[data-mode="day"] .dui-panel.open, .dui.phone[data-mode="endpaper"] .dui-panel.open { animation: none; }
-  .dui.phone[data-mode="endpaper"]::before { transition: none; }
+  .dui.phone[data-mode="day"] .dui-panel.open, .dui.phone[data-mode="endpaper"] .dui-panel.open, .dui.phone[data-mode="pocket"] .dui-panel.open { animation: none; }
+  .dui.phone[data-mode="endpaper"]::before, .dui.phone[data-mode="pocket"]::before { transition: none; }
+  .dui-panel.flip, .dui.phone[data-mode="day"] .dui-panel.open.flip { animation: none; }
   .dui.enter .dui-head, .dui.enter .dui-panel, .dui.enter .dui-tl { animation: none; }
   .dui-btn:active { transform: none; }
 }

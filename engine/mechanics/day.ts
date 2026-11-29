@@ -100,7 +100,9 @@ export class DaySpread implements SpreadRig {
     this.popups = new DayPopups(day, dayIndex, t);
     this.group.add(this.popups.group);
     for (const r of this.popups.rigs) {
-      for (const m of [...r.main, ...r.planB]) m.mesh.userData.hit = { type: 'stop', label: r.stop.name, tap: () => ctx.onStopTap(r) } satisfies Interactive;
+      // every pickable piece of the model, the invisible hit card behind see-through models included
+      const hit = { type: 'stop', label: r.stop.name, tap: () => ctx.onStopTap(r) } satisfies Interactive;
+      r.group.traverse((o) => { if ((o as THREE.Mesh).isMesh && o.userData.hit) o.userData.hit = hit; });
     }
 
     // plan-B tabs
