@@ -93,6 +93,8 @@ export interface Theme {
 export interface Look {
   /** day pages as maps of the day: models at their real places, legs with minutes */
   mapPages?: boolean;
+  /** Paper craft look: card boxes, stacked ground, side light (implies map pages). */
+  craft?: boolean;
   background: [string, string];
   sky: [string, string];
   sun: string;

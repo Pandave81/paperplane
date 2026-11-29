@@ -45,8 +45,10 @@ async function boot() {
   registerArchetypes(trip.archetypes);
   // map pages (preview: ?mappe): each day's floor becomes a map of the day, models at their places
   const qs = new URLSearchParams(location.search);
-  if (theme.look?.mapPages || qs.has('mappe') || qs.has('carta')) setMapPages(trip);
-  if (qs.has('carta')) setCraft(true); // preview: the paper craft look
+  // the paper craft look (theme.look.craft, or ?carta) implies map pages; ?classico opens the earlier diorama instead
+  const classic = qs.has('classico'), paper = !classic && (!!theme.look?.craft || qs.has('carta'));
+  if (paper || (!classic && theme.look?.mapPages) || qs.has('mappe')) setMapPages(trip);
+  if (paper) setCraft(true);
   store.loadPlanB(trip.slug);
   const root = document.documentElement.style;
   root.setProperty('--paper', theme.palette.paper);

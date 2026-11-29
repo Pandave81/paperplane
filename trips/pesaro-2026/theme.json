@@ -13,6 +13,7 @@
   "ornament": "none",
   "cover": { "material": "board", "emboss": false, "image": null },
   "look": {
+    "craft": true,
     "background": ["#2A2440", "#5A3F63"],
     "sky": ["#FFCFAE", "#C9B3E6"],
     "sun": "#FFF1D6",

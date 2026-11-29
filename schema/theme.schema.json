@@ -53,6 +53,7 @@
       "required": ["background", "sky", "sun", "ground", "hills", "sea", "light", "fill"],
       "properties": {
         "mapPages": { "type": "boolean", "description": "Day pages as maps of the day: models at their real places, legs with minutes." },
+        "craft": { "type": "boolean", "description": "Paper craft look: buildings as card boxes, stacked ground cards, side light. Implies mapPages." },
         "background": { "$ref": "#/definitions/pair" },
         "sky": { "$ref": "#/definitions/pair" },
         "sun": { "$ref": "#/definitions/hex" },
