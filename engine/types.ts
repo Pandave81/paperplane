@@ -24,6 +24,8 @@ export interface Leg {
   distanceKm?: number;
   note?: string;
   mapsUrl: string;
+  /** the road's shape for car and shuttle legs, [lat, lng] points (simplified), drawn on map pages */
+  path?: [number, number][];
 }
 
 export interface Stop extends Place {
@@ -89,6 +91,8 @@ export interface Theme {
 
 /** Diorama look: painted sky and ground, extruded pastel volumes, golden-hour light. */
 export interface Look {
+  /** day pages as maps of the day: models at their real places, legs with minutes */
+  mapPages?: boolean;
   background: [string, string];
   sky: [string, string];
   sun: string;

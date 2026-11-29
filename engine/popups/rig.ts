@@ -6,7 +6,7 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import type { Day, Stop, Theme } from '../types.ts';
 import { archetypePanels, type ColorSlot, type PanelDef } from './archetypes.ts';
 import { drawPanel } from '../book/art.ts';
-import { dayLayout, FOOT, type StopSlot } from '../book/layout.ts';
+import { dayLayout, FOOT, mapPages, type StopSlot } from '../book/layout.ts';
 import { terrainPanels } from './terrain.ts';
 import { canvasTexture, paperMaterial } from '../materials/paper.ts';
 import { parallelPose, strutPose } from './fold.ts';
@@ -262,7 +262,8 @@ export class DayPopups {
     this.rigs = dayLayout(day).map((slot, i) => new StopRig(slot, t, dayIndex,
       dayIndex + day.stops.slice(0, i).filter((s) => s.archetype === slot.stop.archetype).length));
     for (const r of this.rigs) this.group.add(r.group);
-    this.terrain = terrainPanels({ ...t, terrain: day.terrain ?? t.terrain }).flatMap((p) => buildPanels([p], { x: 0, d: p.d }, t, this.group, null));
+    const terrain = mapPages() ? 'hills' : day.terrain ?? t.terrain; // map pages draw the sea on the floor
+    this.terrain = terrainPanels({ ...t, terrain }).flatMap((p) => buildPanels([p], { x: 0, d: p.d }, t, this.group, null));
   }
   /** Diorama: recolour the backdrop layers (back ridge, front ridge, sea). */
   setTerrainColors(colors: THREE.Color[]) {

@@ -46,7 +46,7 @@ function haversineKm(a: any, b: any) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-async function route(a: any, b: any, mode: string): Promise<{ km: number; min: number }> {
+async function route(a: any, b: any, mode: string): Promise<{ km: number; min: number; path?: [number, number][] }> {
   // The public OSRM demo routes "foot" like a car (one-way streets), which badly
   // overestimates short urban walks, so walking legs use a detour-factor estimate.
   if (mode === 'walk') {
@@ -55,13 +55,17 @@ async function route(a: any, b: any, mode: string): Promise<{ km: number; min: n
   }
   const profile = 'driving';
   try {
-    const url = `https://router.project-osrm.org/route/v1/${profile}/${a.lng},${a.lat};${b.lng},${b.lat}?overview=false`;
+    const url = `https://router.project-osrm.org/route/v1/${profile}/${a.lng},${a.lat};${b.lng},${b.lat}?overview=simplified&geometries=geojson`;
     const res = await fetch(url, { headers: { 'User-Agent': UA } });
     const j = (await res.json()) as any;
     await sleep(600);
     const r = j.routes?.[0];
     if (!r) throw new Error('no route');
-    return { km: r.distance / 1000, min: r.duration / 60 + 5 }; // +5' parking
+    // the road's shape for map pages: [lat, lng], thinned to at most ~60 points
+    const coords: [number, number][] = (r.geometry?.coordinates ?? []).map(([lng, lat]: [number, number]) => [Math.round(lat * 1e5) / 1e5, Math.round(lng * 1e5) / 1e5]);
+    const step = Math.max(1, Math.ceil(coords.length / 60));
+    const path = coords.filter((_, i) => i % step === 0 || i === coords.length - 1);
+    return { km: r.distance / 1000, min: r.duration / 60 + 5, ...(path.length > 1 ? { path } : {}) }; // +5' parking
   } catch {
     const km = haversineKm(a, b) * 1.3;
     return { km, min: (km / (km < 8 ? 35 : 70)) * 60 + 5 };
@@ -85,13 +89,14 @@ for (const day of draft.days) {
     const mode = s.mode ?? 'walk';
     delete s.mode;
     if (!next) { delete s.legToNext; continue; }
-    const { km, min } = await route(s, next, mode);
+    const { km, min, path } = await route(s, next, mode);
     s.legToNext = {
       mode,
       minutes: Math.max(1, Math.round(min)),
       distanceKm: Math.round(km * 10) / 10,
       ...(s.legNote ? { note: s.legNote } : {}),
       mapsUrl: `https://www.google.com/maps/dir/?api=1&origin=${s.lat},${s.lng}&destination=${next.lat},${next.lng}&travelmode=${travel[mode]}`,
+      ...(path ? { path } : {}),
     };
     delete s.legNote;
   }

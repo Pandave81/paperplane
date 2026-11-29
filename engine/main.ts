@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Stage } from './core/stage.ts';
 import { Book, type ArtProvider, type Hit, type SpreadFactory } from './book/Book.ts';
 import * as art from './book/art.ts';
-import { E, PX, K, spreadKind } from './book/layout.ts';
+import { E, PX, K, spreadKind, setMapPages } from './book/layout.ts';
 import { fmtDayLong, nextStop, todayDay, toMin, tripMode, zoned } from './core/time.ts';
 import { store } from './core/store.ts';
 import { TimeOfDay } from './core/tod.ts';
@@ -43,6 +43,8 @@ async function boot() {
   ]);
   document.title = `${trip.title} · Paperplane`;
   registerArchetypes(trip.archetypes);
+  // map pages (preview: ?mappe): each day's floor becomes a map of the day, models at their places
+  if (theme.look?.mapPages || new URLSearchParams(location.search).has('mappe')) setMapPages(trip);
   store.loadPlanB(trip.slug);
   const root = document.documentElement.style;
   root.setProperty('--paper', theme.palette.paper);

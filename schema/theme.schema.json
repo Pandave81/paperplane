@@ -52,6 +52,7 @@
       "additionalProperties": false,
       "required": ["background", "sky", "sun", "ground", "hills", "sea", "light", "fill"],
       "properties": {
+        "mapPages": { "type": "boolean", "description": "Day pages as maps of the day: models at their real places, legs with minutes." },
         "background": { "$ref": "#/definitions/pair" },
         "sky": { "$ref": "#/definitions/pair" },
         "sun": { "$ref": "#/definitions/hex" },

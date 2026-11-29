@@ -1,7 +1,7 @@
 // Printed page art, drawn on 2D canvases and mapped onto the leaves.
 // Everything here is "ink on paper": flat colour, no gradients, slight wobble.
 import type { Day, Theme, Trip } from '../types.ts';
-import { dayLayout, E, K, PX, S, WALL } from './layout.ts';
+import { dayLayout, dayMapFrame, mapPages, E, FOOT, K, PX, S, WALL } from './layout.ts';
 import { fmtDayLong, fmtRange, daysUntil } from '../core/time.ts';
 
 export interface WeatherDay { min: number; max: number; code: number; rainMax: number; kind: 'forecast' | 'climate'; ageH?: number }
@@ -523,10 +523,11 @@ export function drawGroundBase() {
   return c;
 }
 
-/** Transparent overlay: the day's path as white dots and a soft glow at each stop. */
-export function drawPathOverlay(day: Day) {
+/** Transparent overlay: the day's path as white dots and a soft glow at each stop (or the day's map, with map pages on). */
+export function drawPathOverlay(day: Day, t?: Theme) {
   const { c, g } = sheet(PX, H);
-  drawPath(g, day);
+  const trip = mapPages();
+  if (trip) drawDayMap(g, day, trip, t); else drawPath(g, day);
   return c;
 }
 
@@ -536,9 +537,175 @@ export function drawGroundFloor(day: Day, t: Theme) {
   const gr = g.createLinearGradient(0, 0, 0, H);
   gr.addColorStop(0, L.ground[0]); gr.addColorStop(1, L.ground[1]);
   g.fillStyle = gr; g.fillRect(0, 0, PX, H);
-  drawPath(g, day);
+  const trip = mapPages();
+  if (trip) drawDayMap(g, day, trip, t); else drawPath(g, day);
   return c;
 }
+
+// ── map pages: the day's floor as a map ─────────────────────────────
+const durTxt = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ` ${String(m % 60).padStart(2, '0')}` : ''}` : `${m} min`);
+
+/** Tiny pictograms for the leg labels: walking, car, shuttle bus. */
+function legIcon(g: CanvasRenderingContext2D, mode: string, x: number, y: number, s: number, col: string) {
+  g.save(); g.translate(x, y); g.scale(s / 40, s / 40); g.fillStyle = col; g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (mode === 'walk') {
+    g.beginPath(); g.arc(2, -15, 5, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 6; g.beginPath(); g.moveTo(1, -8); g.lineTo(-2, 6); g.lineTo(-9, 18); g.moveTo(-2, 6); g.lineTo(6, 18); g.moveTo(-1, -4); g.lineTo(-10, 2); g.moveTo(0, -4); g.lineTo(9, 3); g.stroke();
+  } else if (mode === 'transit') {
+    g.beginPath(); g.roundRect(-16, -16, 32, 28, 6); g.fill();
+    g.fillStyle = '#FFFFFF'; g.fillRect(-12, -11, 24, 9);
+    g.fillStyle = col; g.beginPath(); g.arc(-9, 15, 4.5, 0, Math.PI * 2); g.arc(9, 15, 4.5, 0, Math.PI * 2); g.fill();
+  } else {
+    g.beginPath(); g.moveTo(-19, 6); g.lineTo(-19, -2); g.lineTo(-11, -4); g.lineTo(-6, -13); g.lineTo(8, -13); g.lineTo(14, -4); g.lineTo(19, -2); g.lineTo(19, 6); g.closePath(); g.fill();
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.moveTo(-4, -10); g.lineTo(6, -10); g.lineTo(10, -4); g.lineTo(-8, -4); g.closePath(); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(-10, 7, 5.5, 0, Math.PI * 2); g.arc(10, 7, 5.5, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+
+function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme | undefined) {
+  const f = dayMapFrame(day, trip);
+  const slots = dayLayout(day);
+  type Pt = readonly [number, number];
+  const P = (p: { lat: number; lng: number }): Pt => { const [x, d] = f.proj(p); return [(x + S / 2) * K, d * K]; };
+  const at = (s: { x: number; d: number }): Pt => [(s.x + S / 2) * K, s.d * K];
+  const ink = t?.palette.ink ?? '#2a2440';
+  g.lineCap = 'round'; g.lineJoin = 'round';
+
+  // sea: the coast densified and projected like everything else, closed on the side away from the land
+  const coast = trip.map?.coast ?? [];
+  if (coast.length > 1) {
+    const shore: Pt[] = [];
+    coast.forEach(([lat, lng], i) => {
+      const [pLat, pLng] = coast[Math.max(0, i - 1)];
+      for (let k = i ? 1 : 12; k <= 12; k++) shore.push(P({ lat: pLat + ((lat - pLat) * k) / 12, lng: pLng + ((lng - pLng) * k) / 12 }));
+    });
+    const far = 6 * (PX + H);
+    const onward = (a: Pt, b: Pt): Pt => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + ((b[0] - a[0]) / l) * far, b[1] + ((b[1] - a[1]) / l) * far]; };
+    const s0 = onward(shore[1], shore[0]), s1 = onward(shore[shore.length - 2], shore[shore.length - 1]);
+    const side = (turn: 1 | -1) => {
+      const p = new Path2D();
+      [s0, ...shore, s1].forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+      const a0 = Math.atan2(s1[1] - H / 2, s1[0] - PX / 2), a1 = Math.atan2(s0[1] - H / 2, s0[0] - PX / 2);
+      const da = ((((a1 - a0) * turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * turn;
+      for (let k = 0; k <= 32; k++) { const a = a0 + (da * k) / 32; p.lineTo(PX / 2 + Math.cos(a) * 2 * far, H / 2 + Math.sin(a) * 2 * far); }
+      p.closePath();
+      return p;
+    };
+    const [bx, by] = P(trip.base);
+    const sea = [side(1), side(-1)].find((p) => !g.isPointInPath(p, bx, by)) ?? side(1);
+    g.fillStyle = hexA(t?.look?.sea ?? '#8FA6E2', 0.42); g.fill(sea);
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 26; g.beginPath(); shore.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 6; g.stroke();
+  }
+
+  // a standing model hides the strip of floor behind it (toward the spine): text must keep out of it
+  type Box = { x0: number; y0: number; x1: number; y1: number };
+  const hidden: Box[] = slots.map((s) => {
+    const [x, y] = at(s), half = (FOOT * s.scale * K) / 2 + 30;
+    return { x0: x - half, x1: x + half, y0: y - px(0.34), y1: y + 45 };
+  });
+  const overlap = (a: Box, b: Box) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+  const placed: Box[] = [];
+  const cost = (b: Box) => hidden.reduce((a, h) => a + overlap(b, h), 0) * 3 + placed.reduce((a, h) => a + overlap(b, h), 0) * 4
+    + (b.x0 < 10 || b.x1 > PX - 10 || b.y0 < 10 || b.y1 > H - 10 ? 1e7 : 0);
+
+  // town names, quiet, behind everything else
+  g.save(); font(g, 78, 'body', 600); g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const l of trip.map?.labels ?? []) {
+    const [x, y] = P(l);
+    if (x < 80 || x > PX - 80 || y < 50 || y > H - 50) continue;
+    const tw = g.measureText(l.name).width, box = { x0: x - tw / 2 - 10, x1: x + tw / 2 + 10, y0: y - 45, y1: y + 45 };
+    if (cost(box) > tw * 20) continue;
+    placed.push(box);
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 16; g.strokeText(l.name, x, y);
+    g.fillStyle = hexA(ink, 0.55); g.fillText(l.name, x, y);
+  }
+  g.restore();
+
+  // legs: roads for the car and the shuttle (their real shape when known), dotted paths on foot
+  const labels: { x: number; y: number; mode: string; text: string }[] = [];
+  slots.forEach((s, i) => {
+    const leg = s.stop.legToNext, next = slots[i + 1];
+    if (!leg || !next) return;
+    const geo = leg.path && !s.edge ? leg.path.map(([lat, lng]) => P({ lat, lng })) : [];
+    const pts: Pt[] = [at(s), ...geo.slice(1, -1), at(next)];
+    const line = () => { g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); };
+    if (leg.mode === 'walk') {
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 9; g.setLineDash([0.1, 24]); line(); g.stroke(); g.setLineDash([]);
+    } else if (leg.mode === 'transit') {
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 10; g.setLineDash([28, 20]); line(); g.stroke(); g.setLineDash([]);
+    } else {
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 20; line(); g.stroke();
+      g.strokeStyle = '#FFD9BF'; g.lineWidth = 8; line(); g.stroke();
+    }
+    // label halfway along the line, nudged off the models
+    const seg = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+    const total = seg.reduce((a, b) => a + b, 0);
+    const pointAt = (frac: number): Pt => {
+      let left = total * frac;
+      for (let k = 0; k < seg.length; k++) { if (left <= seg[k] || k === seg.length - 1) { const u = seg[k] ? Math.min(1, left / seg[k]) : 0; return [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * u, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * u]; } left -= seg[k]; }
+      return pts[0];
+    };
+    if (!s.edge && leg.mode === 'walk' && leg.minutes <= 2) return; // next door: the dotted line says enough
+    const text = s.edge ? `${durTxt(leg.minutes)} da ${s.stop.town ?? s.stop.name}` : durTxt(leg.minutes);
+    font(g, 72, 'body', 700);
+    const lw = g.measureText(text).width + 136, lh = 100;
+    // try points along the line, on it and to either side, and keep the one nothing covers
+    let best: Pt = pointAt(0.5), bestCost = Infinity;
+    for (const fr of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
+      const [px0, py0] = pointAt(fr);
+      for (const off of [0, -110, 110, -200, 200]) {
+        const c = cost({ x0: px0 - lw / 2, x1: px0 + lw / 2, y0: py0 + off - lh / 2, y1: py0 + off + lh / 2 }) + Math.abs(off) * 40 + Math.abs(fr - 0.5) * 4000;
+        if (c < bestCost) { bestCost = c; best = [px0, py0 + off]; }
+      }
+    }
+    placed.push({ x0: best[0] - lw / 2, x1: best[0] + lw / 2, y0: best[1] - lh / 2, y1: best[1] + lh / 2 });
+    labels.push({ x: best[0], y: best[1], mode: leg.mode === 'taxi' ? 'drive' : leg.mode, text });
+  });
+
+  // where a model had to step aside: a small dot at the real place and a thread to the model
+  for (const s of slots) {
+    if (s.ax == null || s.ad == null) continue;
+    const [x, y] = at(s), [ax, ay] = at({ x: s.ax, d: s.ad });
+    if (Math.hypot(x - ax, y - ay) < 40) continue;
+    g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 4; g.setLineDash([10, 10]);
+    g.beginPath(); g.moveTo(ax, ay); g.lineTo(x, y); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(ax, ay, 11, 0, Math.PI * 2); g.fill();
+    g.fillStyle = hexA(ink, 0.6); g.beginPath(); g.arc(ax, ay, 5, 0, Math.PI * 2); g.fill();
+  }
+
+  // soft footprint under each model
+  for (const s of slots) {
+    const [x, y] = at(s);
+    const glow = g.createRadialGradient(x, y + 20, 4, x, y + 20, px(0.09));
+    glow.addColorStop(0, 'rgba(255,255,255,0.4)'); glow.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = glow; g.fillRect(x - px(0.1), y + 20 - px(0.1), px(0.2), px(0.2));
+  }
+
+  // leg labels on top: pictogram + minutes in a white pill
+  for (const l of labels) {
+    font(g, 72, 'body', 700);
+    const tw = g.measureText(l.text).width, h = 100, w = tw + 136;
+    const x = Math.max(12, Math.min(PX - w - 12, l.x - w / 2)), y = Math.max(12, Math.min(H - h - 12, l.y - h / 2));
+    g.fillStyle = 'rgba(60,40,90,0.18)'; g.beginPath(); g.roundRect(x + 3, y + 6, w, h, h / 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.96)'; g.beginPath(); g.roundRect(x, y, w, h, h / 2); g.fill();
+    legIcon(g, l.mode, x + 60, y + h / 2, 60, ink);
+    g.fillStyle = ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(l.text, x + 106, y + h / 2 + 3);
+  }
+
+  // north (the map may be turned to fit the page): a small compass, the letter kept upright
+  g.save(); g.translate(120, H - 130);
+  g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.arc(0, 0, 64, 0, Math.PI * 2); g.fill();
+  g.save(); g.rotate(f.north);
+  g.fillStyle = hexA(ink, 0.8); g.beginPath(); g.moveTo(0, -50); g.lineTo(17, 6); g.lineTo(0, -4); g.lineTo(-17, 6); g.closePath(); g.fill();
+  g.fillStyle = hexA(ink, 0.3); g.beginPath(); g.moveTo(0, 46); g.lineTo(17, 6); g.lineTo(0, 14); g.lineTo(-17, 6); g.closePath(); g.fill();
+  g.restore();
+  font(g, 42, 'body', 700); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('N', Math.sin(f.north) * 92, -Math.cos(f.north) * 92);
+  g.restore();
+}
+
 
 function drawPath(g: CanvasRenderingContext2D, day: Day) {
   const slots = dayLayout(day);

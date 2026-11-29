@@ -174,7 +174,7 @@ export class DaySpread implements SpreadRig {
     // time of day: a live sky on the wall, the path on its own layer over a tinted ground
     if (ctx.tod) {
       this.skyPanel = new THREE.Mesh(new THREE.PlaneGeometry(S, E).translate(0, E / 2, 0), skyMaterial(S / E));
-      const pathTex = canvasTexture(drawPathOverlay(day), 8); this.textures.push(pathTex);
+      const pathTex = canvasTexture(drawPathOverlay(day, t), 8); this.textures.push(pathTex);
       this.pathOverlay = new THREE.Mesh(new THREE.PlaneGeometry(S, E), new THREE.MeshBasicMaterial({ map: pathTex, transparent: true, depthWrite: false }));
       this.group.add(this.skyPanel, this.pathOverlay);
       this.popups.group.traverse((o) => {
@@ -276,6 +276,7 @@ export class DaySpread implements SpreadRig {
       this.skyPanel.quaternion.copy(qB);
       applySky(this.skyPanel.material as THREE.ShaderMaterial, s);
       this.pathOverlay.position.copy(a).multiplyScalar(E / 2).addScaledVector(up, 0.0007);
+      (this.pathOverlay.material as THREE.MeshBasicMaterial).color.setScalar(1 - 0.45 * s.night); // the printed map dims at night too
       this.pathOverlay.quaternion.copy(floorQ);
       this.popups.setTerrainColors([s.hills[0], s.hills[1], s.sea]);
       for (const w of this.windows) w.emissiveIntensity = s.night * 1.5;
