@@ -262,6 +262,40 @@ body.diorama .ribbon, body.diorama .banner, body.diorama .hint { display: none; 
 .dui-tag-ok { background: #b8e3c4; }
 /* the bookings list open on a phone: the lone ‹ would float over the dimmed book */
 .dui.phone[data-mode="pocket"]:has(> .dui-panel.open) .dui-tl { visibility: hidden; }
+/* phones: "Giornata" sits in the stop's bar and opens the whole day's programme */
+.dui-hrow { display: flex; align-items: center; }
+.dui-hrow .dui-h { flex: 1 1 auto; min-width: 0; }
+.dui-panel.bar .dui-hrow .dui-toggle { padding: 12px 4px 12px 16px; column-gap: 8px; }
+.dui-panel.bar .dui-hrow .dui-stop { font-size: 18.5px; }
+.dui-panel.bar .dui-hrow .dui-caret { width: 32px; height: 32px; }
+.dui-progbtn { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 60px; height: 50px;
+  margin: 0 7px 0 2px; padding: 0; border-radius: 16px; border: 1px solid rgb(255 255 255 / .22); background: rgb(255 255 255 / .1); color: #fff;
+  font: 500 11.5px/1 var(--font-body); cursor: pointer; touch-action: manipulation; }
+.dui-progbtn svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.dui-progbtn svg circle { stroke: none; }
+.dui.phone[data-mode="day"] .dui-panel.open.prog { max-height: min(62vh, 560px); }
+/* the day's programme (phones' sheet, and the side panel on wide screens) */
+ul.dui-prog { list-style: none; margin: 12px 0 0; padding: 0; }
+.dui-prog > li { margin: 0; }
+.dui-prog > .dui-pstop + .dui-pstop { margin-top: 6px; }
+.dui-prow { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 16px; border: 0; cursor: pointer;
+  background: rgb(255 255 255 / .08); color: #fff; text-align: left; font: inherit; transition: background 160ms ease; }
+.dui-prow:hover, .dui-prow:focus-visible { background: rgb(255 255 255 / .16); }
+.dui-pstop.on .dui-prow { background: rgb(255 180 138 / .2); box-shadow: inset 0 0 0 1px rgb(255 180 138 / .55); }
+.dui-pstop.past .dui-prow { opacity: .55; }
+.dui-ptime { flex: 0 0 42px; display: grid; gap: 2px; font: 600 15px/1.2 var(--font-body); font-variant-numeric: tabular-nums; color: #ffc2a1; }
+.dui-ptime small { font: 400 12.5px/1.2 var(--font-body); color: #cfc3e6; }
+.dui-pstop.now .dui-ptime { color: #ffb48a; }
+.dui-pstop.now .dui-ptime::after { content: "adesso"; font: 600 10.5px/1 var(--font-body); color: #2a2440; background: #ffb48a; border-radius: 5px; padding: 3px 4px; justify-self: start; margin-top: 2px; }
+.dui-ptext { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.dui-ptext b { font: 600 15.5px/1.25 var(--font-body); }
+.dui-ptags { display: flex; flex-wrap: wrap; gap: 4px; }
+.dui-ptags .dui-tag { margin-left: 0; }
+.dui-tag-b { background: #bcd2ff; }
+.dui-psum { font: 300 13.5px/1.4 var(--font-body); color: #e6ddf3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dui-palt { font: 500 12.5px/1.3 var(--font-body); color: #bcd2ff; }
+/* between two stops: the way there and any free time, on a dotted line under the times */
+.dui-pleg { margin: 0 0 0 32px !important; padding: 7px 0 7px 16px; border-left: 2px dotted rgb(255 255 255 / .32); font: 500 12.5px/1.25 var(--font-body); color: #d9cbef; }
 /* the map page: tighter day rows, so the bookings row fits without scrolling */
 .dui[data-mode="endpaper"] .dui-list { gap: 4px; }
 .dui[data-mode="endpaper"] .dui-row-btn { min-height: 46px; padding-top: 5px; padding-bottom: 5px; }
