@@ -105,12 +105,14 @@
           "properties": {
             "required": { "type": "boolean" },
             "url": { "type": "string", "format": "uri" },
-            "notes": { "type": "string" }
+            "notes": { "type": "string" },
+            "confirmed": { "type": "boolean", "description": "Booked: stays in the pocket with a tick and no longer counts as to do." }
           }
         },
         "tags": { "type": "array", "items": { "type": "string" } },
         "town": { "type": "string", "minLength": 1, "description": "Town for map searches (\"name, town\")." },
         "maps": { "type": "string", "minLength": 3, "description": "Exact Google Maps place query; without it the engine uses the coordinates." },
+        "enRoute": { "type": "boolean", "description": "A stop on the drive to or from the trip (lunch on the motorway): kept off the map framing and routes." },
         "planB": {
           "type": "object",
           "additionalProperties": false,

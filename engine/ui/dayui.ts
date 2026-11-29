@@ -22,6 +22,9 @@ const km = (a: Place, b: Place) => {
   return 12742 * Math.asin(Math.sqrt(h));
 };
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** A table still to book (required and not yet confirmed). */
+const toDo = (s: Stop) => !!s.booking?.required && !s.booking.confirmed;
+const hasBooking = (s: Stop) => !!(s.booking?.required || s.booking?.url || s.booking?.confirmed);
 /** One rhythm for every double tap (bar, timeline dots, models in the book). */
 export const DOUBLE_TAP_MS = 350;
 // move focus programmatically only for people navigating with the keyboard (touch users would see a stray ring)
@@ -206,7 +209,7 @@ export class DayUI {
   private bookings() {
     const n = zoned(this.trip.timezone);
     const ahead = (d: Day, s: Stop) => d.date > n.date || (d.date === n.date && toMin(s.time.end) > n.minutes);
-    return this.trip.days.flatMap((d) => d.stops.filter((s) => (s.booking?.required || s.booking?.url) && ahead(d, s)).map((s) => ({ day: d, stop: s })));
+    return this.trip.days.flatMap((d) => d.stops.filter((s) => hasBooking(s) && ahead(d, s)).map((s) => ({ day: d, stop: s })));
   }
   private travelling() { return this.today() >= this.trip.days[0].date; }
 
@@ -240,7 +243,7 @@ export class DayUI {
     const ti = this.todayIndex();
     this.el.querySelector('.dui-kicker')!.textContent = ti >= 0 ? `OGGI · GIORNO ${ti + 1} DI ${this.trip.days.length}` : left > 1 ? `MANCANO ${left} GIORNI` : left === 1 ? 'SI PARTE DOMANI' : left === 0 ? 'SI PARTE OGGI' : 'IL VIAGGIO';
     this.el.querySelector('.dui-title')!.textContent = this.trip.title;
-    const toBook = this.bookings().filter((b) => b.stop.booking?.required).length;
+    const toBook = this.bookings().filter((b) => toDo(b.stop)).length;
     this.el.querySelector('.dui-pills')!.innerHTML = `<span class="dui-chip">${this.trip.days.length} giorni</span><span class="dui-chip">${this.trip.days.reduce((n, d) => n + d.stops.length, 0)} tappe</span>${toBook ? `<button class="dui-pill" type="button" data-pocket>${toBook} da prenotare</button>` : ''}`;
     this.el.querySelector('[data-pocket]')?.addEventListener('click', () => this.act.goDay(this.trip.days.length));
     this.paintToday();
@@ -288,8 +291,8 @@ export class DayUI {
   showPocket(focusId: string | null = null) {
     this.setMode('pocket'); this.day = null; this.dayIndex = this.trip.days.length;
     const ahead = this.bookings();
-    const toBook = ahead.filter((b) => b.stop.booking?.required).length;
-    const past = this.trip.days.flatMap((d) => d.stops.filter((s) => (s.booking?.required || s.booking?.url) && !ahead.some((a) => a.stop === s)).map((s) => ({ day: d, stop: s, past: true })));
+    const toBook = ahead.filter((b) => toDo(b.stop)).length;
+    const past = this.trip.days.flatMap((d) => d.stops.filter((s) => hasBooking(s) && !ahead.some((a) => a.stop === s)).map((s) => ({ day: d, stop: s, past: true })));
     const list = [...ahead.map((a) => ({ ...a, past: false })), ...past];
     this.el.querySelector('.dui-kicker')!.textContent = 'IN TASCA';
     this.el.querySelector('.dui-title')!.textContent = 'Prenotazioni';
@@ -315,7 +318,7 @@ export class DayUI {
       : `<p class="dui-now">${nowText}</p>`;
     panel.innerHTML = !open ? head : `${head}<ul class="dui-list">${list.map(({ day, stop, past }) => `
       <li class="dui-booking${stop.id === focusId ? ' on' : ''}${past ? ' past' : ''}" data-id="${stop.id}">
-        <b>${esc(stop.name)}${past ? ' <em class="dui-tag dui-tag-past">passata</em>' : ''}</b><small>${esc(shortDate(day.date))}, ${stop.time.start}</small>
+        <b>${esc(stop.name)}${past ? ' <em class="dui-tag dui-tag-past">passata</em>' : stop.booking?.confirmed ? ' <em class="dui-tag dui-tag-ok">prenotato ✓</em>' : ''}</b><small>${esc(shortDate(day.date))}, ${stop.time.start}</small>
         ${stop.booking?.notes ? `<p>${withTel(stop.booking.notes)}</p>` : ''}
         <div class="dui-row">
           <a class="dui-btn primary" href="${mapsUrl(stop as MapsPlace, 'walk', false)}" target="_blank" rel="noopener" aria-label="Google Maps: ${esc(stop.name)}, orari e telefono (si apre fuori dal libro)">Google Maps</a>
@@ -373,6 +376,7 @@ export class DayUI {
     const s = day.stops[i], prev = day.stops[i - 1];
     const moved = this.act.isPlanB(s) || (!!prev && this.act.isPlanB(prev));
     if (prev && !moved) { const l = prev.legToNext; return l ? { ...l, from: `da ${prev.name}` } : null; }
+    if (!prev && s.enRoute) return null;
     const origin = prev ? this.placeOf(prev) : this.trip.base;
     const d = km(origin, this.placeOf(s));
     const mode: TravelMode = d > 2 ? 'drive' : 'walk';
@@ -577,7 +581,7 @@ export class DayUI {
   /** The status line: flags, time, rain; in the compact bar the leave hint goes first, so a narrow screen trims the rest. */
   private nowLine(s: Stop, st: ReturnType<DayUI['status']>, compact: boolean) {
     const planB = this.act.isPlanB(s) && s.planB;
-    const toBook = !planB && s.booking?.required;
+    const toBook = !planB && toDo(s);
     const rain = !s.indoor ? this.act.rainAt(s) : null;
     const wet = rain != null && rain >= 60;
     const hint = compact && st.short ? `<span class="dui-short${st.late ? ' late' : ''}">${esc(st.short)}</span> · ` : '';

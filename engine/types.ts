@@ -2,7 +2,7 @@
 export type ArchetypeId =
   | 'tower' | 'dome' | 'bridge' | 'arch' | 'castle' | 'lighthouse' | 'ferris-wheel'
   | 'colonnade' | 'house-row' | 'tree-cluster' | 'sea-waves' | 'mountain' | 'generic-building'
-  | 'cafe' | 'restaurant';
+  | 'cafe' | 'restaurant' | 'playground';
 
 export interface Place { name: string; lat: number; lng: number }
 
@@ -34,13 +34,16 @@ export interface Stop extends Place {
   indoor: boolean;
   summary: string;
   details?: string;
-  booking?: { required: boolean; url?: string; notes?: string };
+  /** confirmed: the table is booked (stays in the pocket with a tick, no longer counted as to do) */
+  booking?: { required: boolean; url?: string; notes?: string; confirmed?: boolean };
   tags?: string[];
   /** Town for map searches ("name, town"), so Maps opens the place itself. */
   town?: string;
   /** exact Google Maps place query (e.g. "Rocca di Gradara"); else the coordinates are used */
   maps?: string;
   planB?: Place & { archetype: string; summary: string; town?: string; maps?: string };
+  /** a stop on the drive to or from the trip (e.g. lunch on the motorway): kept off the map's framing and its routes */
+  enRoute?: boolean;
   legToNext?: Leg;
 }
 

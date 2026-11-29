@@ -16,7 +16,7 @@ const CW = 0.17, CH = 0.11;
 const BACK_H = 1.9; // back-row card height, in card heights
 
 export const bookings = (trip: Trip) =>
-  trip.days.flatMap((d) => d.stops.filter((s) => s.booking?.required || s.booking?.url).map((s) => ({ day: d, stop: s })));
+  trip.days.flatMap((d) => d.stops.filter((s) => s.booking?.required || s.booking?.url || s.booking?.confirmed).map((s) => ({ day: d, stop: s })));
 
 export class PocketSpread implements SpreadRig {
   readonly group = new THREE.Group();

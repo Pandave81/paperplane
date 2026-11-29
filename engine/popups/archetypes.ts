@@ -169,6 +169,56 @@ export const ARCHETYPES: Record<ArchetypeId, ArchetypeDef> = {
         ink: 'M50,18 L22,34 H34 Z M50,18 L44,34 H56 Z M50,18 L66,34 H78 Z' },
     ],
   },
+  // Generic children's playground (reusable on any trip): A-frame swings, slide with ladder, a tree.
+  // Explicit hexes keep the four-colour playground reading on any theme.
+  playground: {
+    id: 'playground',
+    panels: [
+      {
+        "path": "M44,100 L46,74 C34,78 18,74 14,62 C4,58 4,40 14,34 C12,20 26,10 38,14 C44,2 64,2 70,12 C84,10 96,22 90,36 C100,44 98,62 86,66 C80,76 64,78 54,74 L56,100 Z",
+        "hinge": "parallel",
+        "w": 0.36,
+        "h": 0.27,
+        "color": 1,
+        "ink": "M26,50 Q34,43 42,50 Q34,46.5 26,50 Z M56,28 Q64,21 72,28 Q64,24.5 56,28 Z M62,56 Q70,49 78,56 Q70,52.5 62,56 Z",
+        "dx": 0.21,
+        "dz": -0.03,
+        "hex": "#7DC59A"
+      },
+      {
+        "path": "M31.8,7 H33 V76.07 Q38,77.93 43,76.07 V7 H57 V76.07 Q62,77.93 67,76.07 V7 H68.2 V75.58 L71,74 V78 Q62,84 53,78 V74 L55.8,75.58 V10 H44.2 V75.58 L47,74 V78 Q38,84 29,78 V74 L31.8,75.58 Z",
+        "hinge": "parallel",
+        "w": 0.58,
+        "h": 0.26,
+        "color": "accent",
+        "dx": -0.21,
+        "dz": -0.002,
+        "hex": "#FF8E9B"
+      },
+      {
+        "path": "M0,100 L11.6,11 H8 V4 H92 V11 H88.4 L100,100 H95 L85.5,27.2 L76,100 H71 L82.6,11 H17.4 L29,100 H24 L14.5,27.2 L5,100 Z",
+        "hinge": "parallel",
+        "w": 0.58,
+        "h": 0.26,
+        "color": 0,
+        "ink": "M13,17.5 a1.5,2 0 1 0 3,0 a1.5,2 0 1 0 -3,0 Z M84,17.5 a1.5,2 0 1 0 3,0 a1.5,2 0 1 0 -3,0 Z",
+        "dx": -0.21,
+        "dz": 0,
+        "hex": "#8DB4EA"
+      },
+      {
+        "path": "M4,100 L18.7,14 Q20,4 29,4 Q37,4 37,12 V18 H34 V12.5 Q34,7.5 29,7.5 Q23.5,7.5 22.5,14 L21,28 H30 C52,28 62,86 84,88 H97 Q100,88 100,92 V100 H93 V96 H84 C60,94 50,35 30,35 L27.1,35 L16,100 Z",
+        "hinge": "parallel",
+        "w": 0.42,
+        "h": 0.18,
+        "color": 2,
+        "ink": "M17.8,37 H23.8 L22.1,47 H16.1 Z M15.5,50 H21.5 L19.5,62 H13.5 Z M13,65 H19 L16.9,77 H10.9 Z M10.4,80 H16.4 L13,100 H7 Z M32,30.5 C52,30.5 62,88.5 84,90.5 H96 V93 H84 C60,91 50,33 32,33 Z",
+        "dx": 0.3,
+        "dz": 0.04,
+        "hex": "#FFD27A"
+      }
+    ],
+  },
   restaurant: {
     id: 'restaurant',
     panels: [

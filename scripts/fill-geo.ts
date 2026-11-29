@@ -97,7 +97,7 @@ for (const day of draft.days) {
   }
   for (const s of day.stops) {
     const km = haversineKm(draft.base, s);
-    if (km > 60) console.warn(`! ${s.id} ${s.name} is ${km.toFixed(0)} km from base — check geocoding`);
+    if (km > 60 && !s.enRoute) console.warn(`! ${s.id} ${s.name} is ${km.toFixed(0)} km from base — check geocoding`); // stops on the drive may be far
   }
 }
 draft.generatedAt = new Date().toISOString();

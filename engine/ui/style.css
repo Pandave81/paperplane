@@ -259,6 +259,7 @@ body.diorama .ribbon, body.diorama .banner, body.diorama .hint { display: none; 
 .dui-booking .dui-row { margin-top: 10px; flex-wrap: wrap; }
 .dui-booking.past { opacity: .55; }
 .dui-tag-past { background: rgb(255 255 255 / .7); }
+.dui-tag-ok { background: #b8e3c4; }
 /* the bookings list open on a phone: the lone ‹ would float over the dimmed book */
 .dui.phone[data-mode="pocket"]:has(> .dui-panel.open) .dui-tl { visibility: hidden; }
 /* the map page: tighter day rows, so the bookings row fits without scrolling */

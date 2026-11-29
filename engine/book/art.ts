@@ -218,7 +218,7 @@ export function drawEndpaperWall(trip: Trip, t: Theme): { canvas: HTMLCanvasElem
   band(g, 0, 0, PX, px(0.05), t);
   // map area
   const mx = px(0.05), my = px(0.09), mw = PX - 2 * mx, mh = px(0.4);
-  const pts = trip.days.flatMap((d) => d.stops).concat([{ ...trip.base } as any]);
+  const pts = trip.days.flatMap((d) => d.stops.filter((s) => !s.enRoute)).concat([{ ...trip.base } as any]);
   const lat0 = Math.min(...pts.map((p) => p.lat)), lat1 = Math.max(...pts.map((p) => p.lat));
   const lng0 = Math.min(...pts.map((p) => p.lng)), lng1 = Math.max(...pts.map((p) => p.lng));
   const kx = Math.cos(((lat0 + lat1) / 2) * Math.PI / 180);
@@ -645,7 +645,8 @@ export function drawDioramaMap(trip: Trip, t: Theme): { canvas: HTMLCanvasElemen
     const r = Math.hypot(dx, dy), k = r > 0 ? Math.pow(r, 0.5) / r : 0;
     return [dx * k, dy * k] as const;
   };
-  const all = trip.days.flatMap((d) => d.stops).map(local).concat([[0, 0] as const]);
+  const onMap = (d: Trip['days'][number]) => d.stops.filter((s) => !s.enRoute);
+  const all = trip.days.flatMap(onMap).map(local).concat([[0, 0] as const]);
   const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
   const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
   const mx = px(0.12), my = px(0.09), mw = PX - 2 * mx, mh = H - 2 * my;
@@ -696,7 +697,8 @@ export function drawDioramaMap(trip: Trip, t: Theme): { canvas: HTMLCanvasElemen
 
   trip.days.forEach((d, i) => {
     const col = DAY_COLORS[i % DAY_COLORS.length];
-    const pts = d.stops.map(proj);
+    const pts = onMap(d).map(proj);
+    if (!pts.length) return;
     g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 22; smoothLine(pts);
     g.strokeStyle = col; g.lineWidth = 10; smoothLine(pts);
     for (const [sx, sy] of pts) { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(sx, sy, 15, 0, Math.PI * 2); g.fill(); g.fillStyle = col; g.beginPath(); g.arc(sx, sy, 8, 0, Math.PI * 2); g.fill(); }
@@ -704,7 +706,7 @@ export function drawDioramaMap(trip: Trip, t: Theme): { canvas: HTMLCanvasElemen
 
   // Areas the pins must keep clear of: stops, town names, the base marker with its pill.
   type Box = { x: number; y: number; w: number; h: number };
-  const boxes: Box[] = trip.days.flatMap((d) => d.stops.map(proj)).map(([x, y]) => ({ x: x - 16, y: y - 16, w: 32, h: 32 }));
+  const boxes: Box[] = trip.days.flatMap((d) => onMap(d).map(proj)).map(([x, y]) => ({ x: x - 16, y: y - 16, w: 32, h: 32 }));
   const overlaps = (b: Box) => boxes.some((o) => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
   // town names: dark ink in a white halo (readable on pink and on the sea), just above their point
   g.save();
@@ -727,7 +729,8 @@ export function drawDioramaMap(trip: Trip, t: Theme): { canvas: HTMLCanvasElemen
   const hits: MapHit[] = [];
   trip.days.forEach((d, i) => {
     const col = DAY_COLORS[i % DAY_COLORS.length];
-    const [sx, sy] = proj(d.stops[Math.floor(d.stops.length / 2)]);
+    const near = onMap(d).length ? onMap(d) : d.stops;
+    const [sx, sy] = proj(near[Math.floor(near.length / 2)]);
     font(g, 54, 'body', 600);
     const lw = g.measureText(d.title).width + 56;
     let x = 0, y = 0, left = false, box: Box = { x: 0, y: 0, w: 0, h: 0 };
