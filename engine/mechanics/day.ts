@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import type { Day, Stop, Theme } from '../types.ts';
 import { DayPopups, type StopRig } from '../popups/rig.ts';
 import { drawDial, drawFlap, drawSky, drawTab, type Sky } from '../book/art.ts';
-import { E, S, WALL } from '../book/layout.ts';
+import { craft, E, S, WALL } from '../book/layout.ts';
+const CARD = new THREE.Color('#F1EFEA'); // paper craft floor: pale card
 import { canvasTexture, paperMaterial } from '../materials/paper.ts';
 import { Spring, reducedMotion } from '../core/spring.ts';
 import { store } from '../core/store.ts';
@@ -281,7 +282,7 @@ export class DaySpread implements SpreadRig {
       this.popups.setTerrainColors([s.hills[0], s.hills[1], s.sea]);
       for (const w of this.windows) w.emissiveIntensity = s.night * 1.5;
       const fm = this.ctx.floorMat?.();
-      if (fm) fm.color.copy(s.groundNear).lerp(s.groundFar, 0.5);
+      if (fm) { fm.color.copy(s.groundNear).lerp(s.groundFar, 0.5); if (craft()) fm.color.lerp(CARD, 0.6); } // paper craft: a pale card, as in a model
     }
     return moving;
   }

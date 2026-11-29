@@ -1,7 +1,7 @@
 // Printed page art, drawn on 2D canvases and mapped onto the leaves.
 // Everything here is "ink on paper": flat colour, no gradients, slight wobble.
 import type { Day, Theme, Trip } from '../types.ts';
-import { dayLayout, dayMapFrame, mapPages, E, FOOT, K, PX, S, WALL } from './layout.ts';
+import { craft, dayLayout, dayMapFrame, mapPages, E, FOOT, K, PX, S, WALL } from './layout.ts';
 import { fmtDayLong, fmtRange, daysUntil } from '../core/time.ts';
 
 export interface WeatherDay { min: number; max: number; code: number; rainMax: number; kind: 'forecast' | 'climate'; ageH?: number }
@@ -563,6 +563,39 @@ function legIcon(g: CanvasRenderingContext2D, mode: string, x: number, y: number
   g.restore();
 }
 
+/** Text the day's map printed (town names, minute pills), in floor-canvas px: props keep clear of it. */
+export const mapBoxes = new WeakMap<Day, { x0: number; y0: number; x1: number; y1: number }[]>();
+
+/** The day's sea on the floor canvas (px): the coast densified and projected, closed on the side away from the base. */
+export function daySea(day: Day, trip: Trip): { sea: Path2D; shore: (readonly [number, number])[] } | null {
+  const coast = trip.map?.coast ?? [];
+  if (coast.length < 2) return null;
+  const f = dayMapFrame(day, trip);
+  type Pt = readonly [number, number];
+  const P = (p: { lat: number; lng: number }): Pt => { const [x, d] = f.proj(p); return [(x + S / 2) * K, d * K]; };
+  const shore: Pt[] = [];
+  coast.forEach(([lat, lng], i) => {
+    const [pLat, pLng] = coast[Math.max(0, i - 1)];
+    for (let k = i ? 1 : 12; k <= 12; k++) shore.push(P({ lat: pLat + ((lat - pLat) * k) / 12, lng: pLng + ((lng - pLng) * k) / 12 }));
+  });
+  const far = 6 * (PX + H);
+  const onward = (a: Pt, b: Pt): Pt => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + ((b[0] - a[0]) / l) * far, b[1] + ((b[1] - a[1]) / l) * far]; };
+  const s0 = onward(shore[1], shore[0]), s1 = onward(shore[shore.length - 2], shore[shore.length - 1]);
+  const side = (turn: 1 | -1) => {
+    const p = new Path2D();
+    [s0, ...shore, s1].forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+    const a0 = Math.atan2(s1[1] - H / 2, s1[0] - PX / 2), a1 = Math.atan2(s0[1] - H / 2, s0[0] - PX / 2);
+    const da = ((((a1 - a0) * turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * turn;
+    for (let k = 0; k <= 32; k++) { const a = a0 + (da * k) / 32; p.lineTo(PX / 2 + Math.cos(a) * 2 * far, H / 2 + Math.sin(a) * 2 * far); }
+    p.closePath();
+    return p;
+  };
+  const [bx, by] = P(trip.base);
+  const probe = document.createElement('canvas').getContext('2d')!;
+  const sea = [side(1), side(-1)].find((p) => !probe.isPointInPath(p, bx, by)) ?? side(1);
+  return { sea, shore };
+}
+
 function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme | undefined) {
   const f = dayMapFrame(day, trip);
   const slots = dayLayout(day);
@@ -573,30 +606,23 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
   g.lineCap = 'round'; g.lineJoin = 'round';
 
   // sea: the coast densified and projected like everything else, closed on the side away from the land
-  const coast = trip.map?.coast ?? [];
-  if (coast.length > 1) {
-    const shore: Pt[] = [];
-    coast.forEach(([lat, lng], i) => {
-      const [pLat, pLng] = coast[Math.max(0, i - 1)];
-      for (let k = i ? 1 : 12; k <= 12; k++) shore.push(P({ lat: pLat + ((lat - pLat) * k) / 12, lng: pLng + ((lng - pLng) * k) / 12 }));
-    });
-    const far = 6 * (PX + H);
-    const onward = (a: Pt, b: Pt): Pt => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + ((b[0] - a[0]) / l) * far, b[1] + ((b[1] - a[1]) / l) * far]; };
-    const s0 = onward(shore[1], shore[0]), s1 = onward(shore[shore.length - 2], shore[shore.length - 1]);
-    const side = (turn: 1 | -1) => {
-      const p = new Path2D();
-      [s0, ...shore, s1].forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
-      const a0 = Math.atan2(s1[1] - H / 2, s1[0] - PX / 2), a1 = Math.atan2(s0[1] - H / 2, s0[0] - PX / 2);
-      const da = ((((a1 - a0) * turn) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) * turn;
-      for (let k = 0; k <= 32; k++) { const a = a0 + (da * k) / 32; p.lineTo(PX / 2 + Math.cos(a) * 2 * far, H / 2 + Math.sin(a) * 2 * far); }
-      p.closePath();
-      return p;
-    };
-    const [bx, by] = P(trip.base);
-    const sea = [side(1), side(-1)].find((p) => !g.isPointInPath(p, bx, by)) ?? side(1);
-    g.fillStyle = hexA(t?.look?.sea ?? '#8FA6E2', 0.42); g.fill(sea);
-    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 26; g.beginPath(); shore.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 6; g.stroke();
+  const water = daySea(day, trip);
+  if (water) {
+    const { sea, shore } = water;
+    const edge = () => { g.beginPath(); shore.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); };
+    if (craft()) {
+      // cut card: a deep blue sheet under the land, the land's cut edge casting a soft shadow on it
+      g.fillStyle = t?.look?.sea ? shadeHex(t.look.sea, -0.18) : '#4F78C8'; g.fill(sea);
+      g.save(); g.clip(sea);
+      edge(); g.strokeStyle = 'rgba(16,30,70,0.16)'; g.lineWidth = 70; g.stroke();
+      g.strokeStyle = 'rgba(16,30,70,0.22)'; g.lineWidth = 30; g.stroke();
+      g.restore();
+      edge(); g.strokeStyle = '#FFFFFF'; g.lineWidth = 9; g.stroke();
+    } else {
+      g.fillStyle = hexA(t?.look?.sea ?? '#8FA6E2', 0.42); g.fill(sea);
+      edge(); g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 26; g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 6; g.stroke();
+    }
   }
 
   // a standing model hides the strip of floor behind it (toward the spine): text must keep out of it
@@ -664,6 +690,8 @@ function drawDayMap(g: CanvasRenderingContext2D, day: Day, trip: Trip, t: Theme 
     labels.push({ x: best[0], y: best[1], mode: leg.mode === 'taxi' ? 'drive' : leg.mode, text });
   });
 
+  mapBoxes.set(day, placed.slice());
+
   // where a model had to step aside: a small dot at the real place and a thread to the model
   for (const s of slots) {
     if (s.ax == null || s.ad == null) continue;
@@ -729,6 +757,12 @@ function drawPath(g: CanvasRenderingContext2D, day: Day) {
 function hexA(hex: string, a: number) {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+}
+/** k < 0 darkens toward black, k > 0 lightens toward white. */
+function shadeHex(hex: string, k: number) {
+  const n = parseInt(hex.slice(1), 16), to = k < 0 ? 0 : 255, a = Math.abs(k);
+  const c = (v: number) => Math.round(v + (to - v) * a);
+  return `rgb(${c((n >> 16) & 255)},${c((n >> 8) & 255)},${c(n & 255)})`;
 }
 
 // ── Diorama: cover, endpaper map, credits, pocket ─────────────────────

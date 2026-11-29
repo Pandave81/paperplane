@@ -6,7 +6,8 @@ import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import type { Day, Stop, Theme } from '../types.ts';
 import { archetypePanels, type ColorSlot, type PanelDef } from './archetypes.ts';
 import { drawPanel } from '../book/art.ts';
-import { dayLayout, FOOT, mapPages, type StopSlot } from '../book/layout.ts';
+import { craft, dayLayout, FOOT, mapPages, type StopSlot } from '../book/layout.ts';
+import { dayProps, PROP_PANELS } from '../book/props.ts';
 import { terrainPanels } from './terrain.ts';
 import { canvasTexture, paperMaterial } from '../materials/paper.ts';
 import { parallelPose, strutPose } from './fold.ts';
@@ -54,20 +55,21 @@ function toPanelSpace(geo: THREE.BufferGeometry, w: number, h: number, zScale: n
 
 /** Diorama volume: the silhouette extruded with a soft bevel, plus cut windows as closed ink shapes. */
 function volume(path: string, ink: string | undefined, w: number, h: number, depth: number) {
-  const key = `${path}|${ink}|${w}|${h}|${depth}`;
+  const bev = craft() ? 0.22 : 0.8; // paper craft: crisp folded edges instead of a soft toy bevel
+  const key = `${path}|${ink}|${w}|${h}|${depth}|${bev}`;
   const hit = volCache.get(key);
   if (hit) return hit;
   const loader = new SVGLoader();
   const shapes = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${path}"/></svg>`).paths.flatMap((p) => p.toShapes());
   const D = 10; // extrude depth in path units, rescaled to `depth` world units
-  const body = toPanelSpace(new THREE.ExtrudeGeometry(shapes, { depth: D, bevelEnabled: true, bevelThickness: 0.8, bevelSize: 0.8, bevelSegments: 2, curveSegments: 8 }), w, h, depth / D);
+  const body = toPanelSpace(new THREE.ExtrudeGeometry(shapes, { depth: D, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: craft() ? 1 : 2, curveSegments: 8 }), w, h, depth / D);
   let windows: THREE.BufferGeometry | null = null;
   if (ink) {
     const closed = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${ink}"/></svg>`).paths
       .flatMap((p) => { p.subPaths = p.subPaths.filter((sp) => sp.autoClose); return p.toShapes(); });
     if (closed.length) {
       windows = toPanelSpace(new THREE.ExtrudeGeometry(closed, { depth: 1, bevelEnabled: false, curveSegments: 4 }), w, h, 0.001);
-      windows.translate(0, 0, 0.0021 + 0.0008); // sit proud of the bevelled front face
+      windows.translate(0, 0, (craft() ? bev * (depth / D) : 0.0021) + 0.0008); // sit proud of the bevelled front face
     }
   }
   body.userData.cached = true;
@@ -94,7 +96,7 @@ function buildPanels(panels: PanelDef[], slot: { x: number; d: number; scale?: n
       const terrain = p.w > 2;
       const base = p.hex ?? colorOf(t, p.color);
       const v = volume(p.path, terrain ? undefined : p.ink, w, h, terrain ? 0.006 : FOOT * 0.13);
-      mesh = new THREE.Mesh(v.body, new THREE.MeshStandardMaterial({ color: base, roughness: 0.82, metalness: 0 }));
+      mesh = new THREE.Mesh(v.body, craft() ? paperMaterial({ color: base, grain: 1.6 }) : new THREE.MeshStandardMaterial({ color: base, roughness: 0.82, metalness: 0 }));
       if (v.windows) {
         const winMat = new THREE.MeshStandardMaterial({ color: shade(base, t.palette.shadow, 0.28), roughness: 0.9, emissive: '#FFD27A', emissiveIntensity: 0 });
         winMat.name = 'window'; // lit at night by the time of day
@@ -257,6 +259,7 @@ export class DayPopups {
   readonly group = new THREE.Group();
   readonly rigs: StopRig[];
   private terrain: PanelRig[];
+  private props: PanelRig[] = [];
   constructor(day: Day, dayIndex: number, t: Theme) {
     // generic food stops: the day index plus how many came before on the same page picks the facade
     this.rigs = dayLayout(day).map((slot, i) => new StopRig(slot, t, dayIndex,
@@ -264,6 +267,9 @@ export class DayPopups {
     for (const r of this.rigs) this.group.add(r.group);
     const terrain = mapPages() ? 'hills' : day.terrain ?? t.terrain; // map pages draw the sea on the floor
     this.terrain = terrainPanels({ ...t, terrain }).flatMap((p) => buildPanels([p], { x: 0, d: p.d }, t, this.group, null));
+    // paper craft: cut-out trees on the land and boats on the sea, standing like the backdrop layers
+    const trip = mapPages();
+    if (craft() && trip) for (const pr of dayProps(day, trip)) this.props.push(...buildPanels(PROP_PANELS[pr.kind](pr.v), { x: pr.x, d: pr.d, scale: pr.s }, t, this.group, null));
   }
   /** Diorama: recolour the backdrop layers (back ridge, front ridge, sea). */
   setTerrainColors(colors: THREE.Color[]) {
@@ -272,13 +278,13 @@ export class DayPopups {
 
   pose(a: THREE.Vector3, b: THREE.Vector3, qA: THREE.Quaternion, qB: THREE.Quaternion, theta: number, thetaMax: number, dt: number): boolean {
     let moving = false;
-    for (const r of this.terrain) parallelPose(a, qB, r.d, r.x, r.mesh.position, r.mesh.quaternion);
+    for (const r of [...this.terrain, ...this.props]) parallelPose(a, qB, r.d, r.x, r.mesh.position, r.mesh.quaternion);
     for (const r of this.rigs) moving = r.pose(a, b, qA, qB, theta, thetaMax, dt) || moving;
     return moving;
   }
   dispose() {
     this.rigs.forEach((r) => r.dispose());
-    for (const r of this.terrain) { (r.mesh.material as THREE.MeshStandardMaterial).map?.dispose(); (r.mesh.material as THREE.Material).dispose(); }
+    for (const r of [...this.terrain, ...this.props]) { (r.mesh.material as THREE.MeshStandardMaterial).map?.dispose(); (r.mesh.material as THREE.Material).dispose(); }
     this.group.removeFromParent();
   }
 }

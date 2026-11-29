@@ -22,6 +22,10 @@ export interface StopSlot { stop: Stop; index: number; x: number; d: number; sca
 let mapTrip: Trip | null = null;
 export const setMapPages = (trip: Trip | null) => { mapTrip = trip; };
 export const mapPages = () => mapTrip;
+/** Paper craft look (preview: ?carta): paper-grain models with crisp edges, cut-card sea, paper trees and boats. */
+let craftOn = false;
+export const setCraft = (on: boolean) => { craftOn = on; };
+export const craft = () => craftOn;
 
 type LL = { lat: number; lng: number };
 /** north: the direction of north on the page, as an angle from "away from the reader" (radians, clockwise) */
