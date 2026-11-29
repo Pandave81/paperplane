@@ -427,10 +427,10 @@
           },
           "indoor": false,
           "summary": "Si apre il Natale pesarese: accensione dell'albero in Piazza del Popolo e attività nel centro.",
-          "details": "Orario non ancora pubblicato. Nelle edizioni precedenti l'accensione era in serata, verso le 18. Controllare comune.pesaro.pu.it nei giorni prima.",
+          "details": "Accensione alle 18:00, annunciata a fine novembre: si accendono anche le luci del centro. In piazza dovrebbe tornare il mercatino di Natale (annunciato dalla stampa, orari da confermare). Arrivare qualche minuto prima per vedere bene.",
           "booking": {
             "required": false,
-            "notes": "Verificare l'orario"
+            "notes": "Programma su comune.pesaro.pu.it"
           },
           "tags": [
             "natale",
@@ -448,7 +448,37 @@
           "maps": "Piazza del Popolo, Pesaro",
           "town": "Pesaro",
           "lat": 43.90941,
-          "lng": 12.91296
+          "lng": 12.91296,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 7,
+            "distanceKm": 0.5,
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.90941,12.91296&destination=43.91138,12.90892&travelmode=walking"
+          }
+        },
+        {
+          "id": "d2s7",
+          "name": "Trattoria da Sante",
+          "archetype": "restaurant",
+          "time": {
+            "start": "19:30",
+            "end": "21:00"
+          },
+          "indoor": true,
+          "summary": "Cena di pesce in trattoria: tagliolini allo scoglio e frittura di paranza.",
+          "details": "Trattoria del centro, a pochi minuti a piedi da Piazza del Popolo. Il sabato è aperta a cena dalle 19:30 alle 22:30 (sito ufficiale).",
+          "booking": {
+            "required": true,
+            "notes": "Prenotare: 0721 33676"
+          },
+          "tags": [
+            "cena",
+            "pesce"
+          ],
+          "maps": "Trattoria da Sante, Via Giovanni Bovio 27, Pesaro",
+          "town": "Pesaro",
+          "lat": 43.91138,
+          "lng": 12.90892
         }
       ]
     },
@@ -601,7 +631,78 @@
           "maps": "Fortezza Albornoz, Urbino",
           "town": "Urbino",
           "lat": 43.72626,
-          "lng": 12.63321
+          "lng": 12.63321,
+          "legToNext": {
+            "mode": "drive",
+            "minutes": 49,
+            "distanceKm": 35.6,
+            "note": "Rientro a Pesaro e pausa in hotel per il riposo del bimbo",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.72626,12.63321&destination=43.90941,12.91296&travelmode=driving"
+          }
+        },
+        {
+          "id": "d3s6",
+          "name": "Natale in centro",
+          "archetype": "piazza-popolo-albero",
+          "time": {
+            "start": "17:00",
+            "end": "19:00"
+          },
+          "indoor": false,
+          "summary": "L'albero acceso in Piazza del Popolo, le luci del centro e la pista di ghiaccio davanti al Teatro Rossini.",
+          "details": "La pista è in piazzale Lazzarini, a 5 minuti a piedi dalla piazza: la domenica è aperta 10-12 e 14-24, 10 euro l'ora con i pattini e 5 euro gli aiuti a forma di orso o di balena per i più piccoli. Gli spettacoli del weekend di solito escono pochi giorni prima su comune.pesaro.pu.it.",
+          "booking": {
+            "required": false,
+            "notes": "Programma su comune.pesaro.pu.it"
+          },
+          "tags": [
+            "natale",
+            "bambini"
+          ],
+          "planB": {
+            "name": "Lo Schiaccianoci",
+            "archetype": "generic-building",
+            "summary": "Se piove: il balletto dello Schiaccianoci alle 17:00 all'Auditorium Scavolini, in viale dei Partigiani. Biglietti online.",
+            "maps": "Auditorium Scavolini, Viale dei Partigiani 42, Pesaro",
+            "town": "Pesaro",
+            "lat": 43.91393,
+            "lng": 12.91166
+          },
+          "maps": "Piazza del Popolo, Pesaro",
+          "town": "Pesaro",
+          "lat": 43.90941,
+          "lng": 12.91296,
+          "legToNext": {
+            "mode": "walk",
+            "minutes": 12,
+            "distanceKm": 0.9,
+            "note": "A piedi verso il mare, fino alla Palla",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.90941,12.91296&destination=43.91371,12.91939&travelmode=walking"
+          }
+        },
+        {
+          "id": "d3s7",
+          "name": "Nostrano",
+          "archetype": "restaurant",
+          "time": {
+            "start": "19:30",
+            "end": "21:30"
+          },
+          "indoor": true,
+          "summary": "Cena stellata sul lungomare, accanto alla Palla: cucina di mare creativa dello chef Stefano Ciotti.",
+          "details": "Una stella Michelin, confermata nella guida 2027. Menu degustazione da 80 euro (quello sul sito è estivo, a dicembre può cambiare) oppure alla carta, più comodo con il bimbo. Prima del dolce portano album e pennarelli da colorare. In alternativa, in centro: Lo Scudiero (via Baldassini 2), aperto anche la domenica sera.",
+          "booking": {
+            "required": true,
+            "notes": "Prenotare presto, è il ponte: 0721 639813 o dal sito nostranoristorante.it. Chiedere il seggiolone."
+          },
+          "tags": [
+            "cena",
+            "stellato"
+          ],
+          "maps": "Nostrano, Piazzale della Libertà 7, Pesaro",
+          "town": "Pesaro",
+          "lat": 43.91371,
+          "lng": 12.91939
         }
       ]
     },
@@ -735,7 +836,38 @@
           "maps": "Candelara, Pesaro",
           "town": "Pesaro",
           "lat": 43.8586,
-          "lng": 12.88975
+          "lng": 12.88975,
+          "legToNext": {
+            "mode": "drive",
+            "minutes": 24,
+            "distanceKm": 12.7,
+            "note": "In auto sulla Panoramica: strada buia e con curve, con calma",
+            "mapsUrl": "https://www.google.com/maps/dir/?api=1&origin=43.8586,12.88975&destination=43.92721,12.87727&travelmode=driving"
+          }
+        },
+        {
+          "id": "d4s5",
+          "name": "Gibas",
+          "archetype": "restaurant",
+          "time": {
+            "start": "19:30",
+            "end": "21:00"
+          },
+          "indoor": true,
+          "summary": "Pesce dell'Adriatico sulla Panoramica del San Bartolo: in carta il passatello al sugo di brodetto.",
+          "details": "Segnalato dalla Guida Michelin, fascia di prezzo media. Il lunedì è aperto a cena dalle 19:30 alle 22:30 (Guida Michelin). Se a Candelara siete andati con la navetta, serve l'auto per arrivarci. In alternativa, in città: Osteria Del Viale (viale Trieste 203), osteria di famiglia con tagliolini e ravioli di pesce; orari da confermare.",
+          "booking": {
+            "required": true,
+            "notes": "Prenotare: 0721 405344"
+          },
+          "tags": [
+            "cena",
+            "pesce"
+          ],
+          "maps": "Gibas ristorante, Strada Panoramica Adriatica, Pesaro",
+          "town": "Pesaro",
+          "lat": 43.92721,
+          "lng": 12.87727
         }
       ]
     },
@@ -1375,5 +1507,5 @@
       ]
     }
   },
-  "generatedAt": "2026-11-29T08:41:54.272Z"
+  "generatedAt": "2026-11-29T13:35:24.339Z"
 }
