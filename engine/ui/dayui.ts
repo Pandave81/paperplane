@@ -650,7 +650,8 @@ export class DayUI {
       const into = this.legInto(d, j + 1);
       const free = toMin(next.time.start) - (into?.minutes ?? 0) - toMin(x.time.end);
       const bits = [into ? `${dur(into.minutes)} ${MODE[into.mode]}` : '', free >= 30 ? `pausa di ${dur(free)}` : ''].filter(Boolean);
-      return row + (bits.length ? `<li class="dui-pleg">${bits.join(' · ')}</li>` : '');
+      const note = into?.note ? `<span class="dui-pnote">${esc(into.note)}</span>` : '';
+      return row + (bits.length || note ? `<li class="dui-pleg">${bits.join(' · ')}${note}</li>` : '');
     }).join('')}</ul>`;
   }
 
